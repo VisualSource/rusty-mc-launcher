@@ -84,7 +84,7 @@ export const LoaderVersionSelector: React.FC<{
 					const output = [];
 					const target = `${version}-`;
 					for (const item of doc.querySelectorAll("version")) {
-						if (item.textContent?.startsWith(version)) {
+						if (item.textContent?.startsWith(target)) {
 							output.push(item.textContent.replace(target, ""));
 						}
 					}
@@ -101,9 +101,12 @@ export const LoaderVersionSelector: React.FC<{
 					const errorNode = doc.querySelector("parseerror");
 					if (errorNode) return [];
 
-					const [_, minor, patch] = version.split(".");
+					// legacy 1.X.Y -> "X.Y.", year based YY.D.H -> "YY.D.H." (NeoForge appends .build)
+					const legacy = version.startsWith("1.");
+					const parts = (legacy ? version.slice(2) : version).split(".");
+					while (parts.length < (legacy ? 2 : 3)) parts.push("0");
 					const output = [];
-					const target = `${minor}.${patch?.length ? patch : "0"}`;
+					const target = `${parts.join(".")}.`;
 					for (const item of doc.querySelectorAll("version")) {
 						if (item.textContent?.startsWith(target)) {
 							output.push(item.textContent);

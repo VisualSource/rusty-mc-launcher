@@ -15,12 +15,19 @@ const NEOFORGE_INSTALLER_FINISH_MESSAGE: &str =
 
 use super::utils::{self};
 
-pub async fn get_latest_neoforge_version(minecraft_version: &str) -> Result<String> {
-    let (_, major, _, minor) =
-        lazy_regex::regex_captures!(r"\d\.(?<major>\d+)(\.(?<minor>\d+))?", minecraft_version)
-            .ok_or_else(|| Error::NotFound("Failed to find captures".to_string()))?;
+/// NeoForge version prefix for a minecraft version:
+/// legacy `1.X[.Y]` -> `X.Y`, year based `YY.D[.H]` -> `YY.D.H` (NeoForge appends `.build`)
+fn neoforge_prefix(minecraft_version: &str) -> String {
+    let (mut parts, len): (Vec<&str>, usize) = match minecraft_version.strip_prefix("1.") {
+        Some(rest) => (rest.split('.').collect(), 2),
+        None => (minecraft_version.split('.').collect(), 3),
+    };
+    parts.resize(len, "0");
+    parts.join(".")
+}
 
-    let minor = if minor.is_empty() { "0" } else { minor };
+pub async fn get_latest_neoforge_version(minecraft_version: &str) -> Result<String> {
+    let prefix = neoforge_prefix(minecraft_version);
 
     let response = utils::REQUEST_CLIENT
         .get(NEOFORGE_VERSION_LIST_URL)
@@ -30,8 +37,8 @@ pub async fn get_latest_neoforge_version(minecraft_version: &str) -> Result<Stri
     let data = response.text().await?;
 
     let regex = regex::Regex::new(&format!(
-        r"<version>(?<loader_version>{}\.{}\.(?<value>\d+)(-beta)?)</version>",
-        major, minor
+        r"<version>(?<loader_version>{}\.(?<value>\d+)(-beta)?)</version>",
+        regex::escape(&prefix)
     ))?;
     let caps = regex
         .captures_iter(&data)
@@ -214,4 +221,18 @@ pub async fn run_installer(
         .map_err(|err| Error::Generic(err.to_string()))?;
 
     Ok(loader_version)
+}
+
+#[cfg(test)]
+mod tests {
+    use super::neoforge_prefix;
+
+    #[test]
+    fn test_neoforge_prefix() {
+        assert_eq!(neoforge_prefix("1.20.4"), "20.4");
+        assert_eq!(neoforge_prefix("1.21"), "21.0");
+        assert_eq!(neoforge_prefix("1.21.10"), "21.10");
+        assert_eq!(neoforge_prefix("26.1"), "26.1.0");
+        assert_eq!(neoforge_prefix("26.1.1"), "26.1.1");
+    }
 }
