@@ -1,5 +1,32 @@
-# v0.10.0
-**Full Changelog**: [https://github.com/VisualSource/rusty-mc-launcher/compare/v0.10.0...v0.10.1](https://github.com/VisualSource/rusty-mc-launcher/compare/v0.10.1...v0.10.1)
+# v0.11.0
+**Full Changelog**: [https://github.com/VisualSource/rusty-mc-launcher/compare/v0.10.1...v0.11.0](https://github.com/VisualSource/rusty-mc-launcher/compare/v0.10.1...v0.11.0)
+
+### New
+ - NeoForge support for the new year-based Minecraft versions (e.g. 26.1).
+
+### Changes
+ - Microsoft and Modrinth logins now finish inside the login window, without the "open rmcl://" prompt.
+ - The launcher now starts without an internet connection.
+ - Modpack updates keep your current mods until the new version is fully installed.
+ - Downloads retry faster and no longer save a server error page as the file.
+ - Rebuilt drag and drop in the home layout editor.
+ - Updated javascript and rust deps.
+
+### Fixes
+ - Security: fixed a malicious modpack being able to write files outside its profile folder.
+ - Fix login failing for accounts with an apostrophe in their name.
+ - Fix profiles with an apostrophe in their name failing to save or copy.
+ - Fix importing profiles from the official launcher.
+ - Fix copy profile not copying the profile's files.
+ - Fix creating a profile with options copied from another profile.
+ - Fix the game possibly freezing after writing a lot of console output.
+ - Fix the game rarely being stopped at launch with a "launch timeout".
+ - Fix removed mods staying installed when their file name contained a "+".
+ - Fix modpack config files being renamed when their name contained "overrides".
+ - Fix the home sidebar not updating when collapsed.
+
+# v0.10.1
+**Full Changelog**: [https://github.com/VisualSource/rusty-mc-launcher/compare/v0.10.0...v0.10.1](https://github.com/VisualSource/rusty-mc-launcher/compare/v0.10.0...v0.10.1)
 
 ### Changes
  - Order completed queue items by date.

@@ -15,59 +15,46 @@ jobs:
 
     runs-on: ${{ matrix.platform }}
     steps:
-      - uses: actions/checkout@v4
-      - name: setup node
-        uses: actions/setup-node@v4
+      - uses: actions/checkout@v7
+      - name: Install pnpm
+        uses: pnpm/action-setup@v6
         with:
-          node-version: 21
-      - uses: pnpm/action-setup@v4
-        name: Install pnpm
-        id: pnpm-install
+          version: 12
+          cache: true
+      - name: Setup node
+        uses: actions/setup-node@v7
         with:
-          version: 10
-          run_install: false
-      - name: Get pnpm store directory
-        id: pnpm-cache
-        shell: bash
-        run: |
-          echo "STORE_PATH=$(pnpm store path)" >> $GITHUB_OUTPUT
-      - uses: actions/cache@v4
-        name: Setup pnpm cache
-        with:
-          path: ${{ steps.pnpm-cache.outputs.STORE_PATH }}
-          key: ${{ runner.os }}-pnpm-store-${{ hashFiles('**/pnpm-lock.yaml') }}
-          restore-keys: |
-            ${{ runner.os }}-pnpm-store-
-      - name: install Rust stable
+          # vite 8 requires node ^20.19.0 || >=22.12.0
+          node-version: lts/*
+      - name: Install Rust stable
         uses: dtolnay/rust-toolchain@stable
-      - name: install frontend dependencies
-        run: pnpm install
       - name: Cache rust
         uses: Swatinem/rust-cache@v2
         with:
-          workspaces: |
-            src-tauri
-            launcher-lib
-      - uses: tauri-apps/tauri-action@v0
+          # launcher-lib is a path dependency and builds into src-tauri/target
+          workspaces: src-tauri
+      - name: Install frontend dependencies
+        run: pnpm install --frozen-lockfile
+      - uses: tauri-apps/tauri-action@v1
         env:
-          MCL_LOG: "INFO"
+          # no database in CI: sqlx::query! macros use the checked in launcher-lib/.sqlx data
+          SQLX_OFFLINE: "true"
           TAURI_SIGNING_PRIVATE_KEY_PASSWORD: ${{ secrets.TAURI_KEY_PASSWORD }}
           TAURI_SIGNING_PRIVATE_KEY: ${{ secrets.TAURI_PRIVATE_KEY }}
 
-          VITE_CLIENT_ID: ${{ secrets.PUBLIC_VITE_CLIENT_ID  }}
-          VITE_AUTHORITY: ${{ secrets.PUBLIC_VITE_AUTHORITY  }}
+          VITE_CLIENT_ID: ${{ secrets.PUBLIC_VITE_CLIENT_ID }}
+          VITE_AUTHORITY: ${{ secrets.PUBLIC_VITE_AUTHORITY }}
 
           VITE_MODRINTH_CLIENT_SECRET: ${{ secrets.PUBLIC_VITE_MODRINTH_CLIENT_SECRET }}
           VITE_MODRINTH_SCOPES: ${{ vars.VITE_MODRINTH_SCOPES }}
           VITE_MODRINTH_CLIENT_ID: ${{ vars.VITE_MODRINTH_CLIENT_ID }}
           VITE_SHAKE_APIKEY: ${{ secrets.VITE_SHAKE_APIKEY }}
-          VITE_REDIRECT_URI: ${{ secrets.PUBLIC_VITE_AUTHORITY  }}
           VITE_GITHUB: ${{ secrets.PUBLIC_VITE_GITHUB }}
           VITE_GITHUB_API_VERSION: ${{ vars.VITE_GITHUB_API_VERSION }}
           VITE_REACT_DEVTOOLS: ${{ vars.VITE_REACT_DEVTOOLS }}
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         with:
-          includeUpdaterJson: true
+          uploadUpdaterJson: true
           tagName: v__VERSION__ # the action automatically replaces \_\_VERSION\_\_ with the app version
           releaseName: "App v__VERSION__"
           releaseBody: "View patch on Github or View patch notes in app"
