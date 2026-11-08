@@ -63,7 +63,21 @@ pub async fn mr_authenticate<R: tauri::Runtime>(
         ],
     )?;
 
+    let nav_handle = app.clone();
     let window = WebviewWindowBuilder::new(&app, "rm-login", WebviewUrl::External(url))
+        // catch the redirect in-app so WebView2 never shows the "open rmcl://" prompt
+        .on_navigation(move |url| {
+            if !is_modrinth_callback(url) {
+                return true;
+            }
+            let (handle, url) = (nav_handle.clone(), url.clone());
+            tauri::async_runtime::spawn(async move {
+                if let Err(err) = validate_modrinth_code(handle, url).await {
+                    log::error!("{}", err);
+                }
+            });
+            false
+        })
         .title("Login")
         .inner_size(484.0, 600.0)
         .focused(true)

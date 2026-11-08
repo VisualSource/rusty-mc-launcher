@@ -1,4 +1,6 @@
-use super::desktop::{AUTHORITY, AuthAppState, EVENT_LOGIN_WINDOW_DESTORYED};
+use super::desktop::{
+    AUTHORITY, AuthAppState, EVENT_LOGIN_WINDOW_DESTORYED, is_microsoft_callback, validate_code,
+};
 use crate::{error::Result, plugins::auth::desktop::AuthResponse};
 use tauri::{Emitter, Manager, State, WebviewUrl, WebviewWindowBuilder, WindowEvent};
 
@@ -32,7 +34,21 @@ pub async fn authenticate<R: tauri::Runtime>(
     let mut sl = state.lock().await;
     let url = sl.generate_url(scopes)?;
 
+    let nav_handle = app.clone();
     let window = WebviewWindowBuilder::new(&app, "login", WebviewUrl::External(url))
+        // catch the redirect in-app so WebView2 never shows the "open rmcl://" prompt
+        .on_navigation(move |url| {
+            if !is_microsoft_callback(url) {
+                return true;
+            }
+            let (handle, url) = (nav_handle.clone(), url.clone());
+            tauri::async_runtime::spawn(async move {
+                if let Err(err) = validate_code(handle, url).await {
+                    log::error!("{}", err);
+                }
+            });
+            false
+        })
         .title("Login")
         .inner_size(484.0, 600.0)
         .focused(true)
