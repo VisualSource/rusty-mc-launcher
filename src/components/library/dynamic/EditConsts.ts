@@ -60,10 +60,6 @@ export const OPTIONS: Record<
 
 export const STORAGE_KEY = "home-layout" as const;
 
-export const ItemTypes = {
-	CARD: "card",
-} as const;
-
 export type Card = {
 	id: string;
 	type: keyof typeof OPTIONS;

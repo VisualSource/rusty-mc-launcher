@@ -1,19 +1,23 @@
-import { memo, useCallback, useState } from "react";
+import { DragDropProvider } from "@dnd-kit/react";
+import { isSortable } from "@dnd-kit/react/sortable";
 import update from "immutability-helper";
 import { Plus } from "lucide-react";
-import { useDrop } from "react-dnd";
-
+import { memo, useCallback, useState } from "react";
+import { Button } from "@/components/ui/button";
+import { Command, CommandItem, CommandList } from "@/components/ui/command";
 import {
 	Popover,
 	PopoverContent,
 	PopoverTrigger,
 } from "@/components/ui/popover";
-import { OPTIONS, ItemTypes, type Card, STORAGE_KEY } from "../EditConsts";
-import { Command, CommandItem, CommandList } from "@/components/ui/command";
 import { queryClient } from "@/lib/api/queryClient";
-import { Button } from "@/components/ui/button";
-import { CardItem } from "./CardItem";
 import { nanoid } from "@/lib/nanoid";
+import { type Card, OPTIONS, STORAGE_KEY } from "../EditConsts";
+import { CardItem } from "./CardItem";
+
+type DragEndHandler = React.ComponentProps<
+	typeof DragDropProvider
+>["onDragEnd"];
 
 const getLocalState = () => {
 	try {
@@ -44,20 +48,26 @@ export const EditContainer: React.FC<{
 		[cards],
 	);
 
-	const moveCard = useCallback(
-		(id: string, atIndex: number) => {
-			const { card, index } = findCard(id);
+	// dnd-kit reorders the DOM while dragging; commit the new order once on drop
+	const onDragEnd = useCallback(
+		(event: Parameters<NonNullable<DragEndHandler>>[0]) => {
+			const { source } = event.operation;
+			if (event.canceled || !isSortable(source)) return;
+			const { initialIndex, index } = source;
+			if (initialIndex === index) return;
 
-			setCards((e) =>
-				update(e, {
+			setCards((data) => {
+				const next = update(data, {
 					$splice: [
-						[index, 1],
-						[atIndex, 0, card],
+						[initialIndex, 1],
+						[index, 0, data[initialIndex]],
 					],
-				}),
-			);
+				});
+				localStorage.setItem(STORAGE_KEY, JSON.stringify(next));
+				return next;
+			});
 		},
-		[findCard],
+		[],
 	);
 
 	const deleteCard = useCallback(
@@ -74,10 +84,6 @@ export const EditContainer: React.FC<{
 		},
 		[findCard],
 	);
-
-	const writeState = useCallback(() => {
-		localStorage.setItem(STORAGE_KEY, JSON.stringify(cards));
-	}, [cards]);
 
 	const addCard = useCallback((id: string, type: string) => {
 		setCards((data) => {
@@ -102,9 +108,8 @@ export const EditContainer: React.FC<{
 		[findCard],
 	);
 
-	const [, drop] = useDrop(() => ({ accept: ItemTypes.CARD }));
 	return (
-		<div className="container space-y-4" ref={drop}>
+		<div className="container space-y-4">
 			<Button
 				onClick={() => {
 					queryClient.invalidateQueries({ queryKey: ["HOME_LAYOUT"] });
@@ -116,18 +121,17 @@ export const EditContainer: React.FC<{
 				Done
 			</Button>
 
-			{cards.map((card) => (
-				<CardItem
-					key={card.id}
-					id={card.id}
-					type={card.type}
-					findCard={findCard}
-					moveRow={moveCard}
-					writeState={writeState}
-					deleteCard={deleteCard}
-					updateCard={updateCard}
-				/>
-			))}
+			<DragDropProvider onDragEnd={onDragEnd}>
+				{cards.map((card, index) => (
+					<CardItem
+						key={card.id}
+						card={card}
+						index={index}
+						deleteCard={deleteCard}
+						updateCard={updateCard}
+					/>
+				))}
+			</DragDropProvider>
 
 			<Popover open={popoverOpen} onOpenChange={setPopoverOpen}>
 				<PopoverTrigger asChild>
