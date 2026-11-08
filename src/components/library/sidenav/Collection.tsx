@@ -15,8 +15,8 @@ const Collection: React.FC<{
 
 	return (
 		<AccordionItem value={name} className="border-none" >
-			<AccordionTrigger className="flex w-full items-center bg-linear-to-r from-accent/40 from-10% to-accent px-1 py-0.5 text-foreground" >
-				<span className="inline-block text-xs w-1/2 @4xs/main:w-auto @4xs/main:text-sm @3xs:text-base text-ellipsis overflow-hidden whitespace-nowrap">
+			<AccordionTrigger className="from-accent/40 to-accent text-foreground flex w-full items-center bg-linear-to-r from-10% px-1 py-0.5" >
+				<span className="@4xs/main:w-auto @4xs/main:text-sm inline-block w-1/2 overflow-hidden text-xs text-ellipsis whitespace-nowrap @3xs:text-base">
 					{name} ({collections.length})
 				</span>
 			</AccordionTrigger>

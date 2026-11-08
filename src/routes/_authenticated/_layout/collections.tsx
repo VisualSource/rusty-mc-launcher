@@ -30,7 +30,7 @@ function Collections() {
 	const mutation = useCategoriesMutation();
 
 	return (
-		<div className="flex flex-wrap gap-4 p-2 overflow-y-scroll scrollbar">
+		<div className="scrollbar flex flex-wrap gap-4 overflow-y-scroll p-2">
 			{categories.map((collection) => (
 				<CollectionItem key={collection.metadata} collection={collection} />
 			))}
@@ -38,7 +38,7 @@ function Collections() {
 				<DialogTrigger asChild>
 					<button
 						type="button"
-						className="flex aspect-square h-44 items-center justify-center rounded-lg bg-accent shadow-lg hover:hover:scale-105"
+						className="bg-accent flex aspect-square h-44 items-center justify-center rounded-lg shadow-lg hover:hover:scale-105"
 						title="Add Collection"
 					>
 						<Plus className="h-12 w-12 text-zinc-50" />

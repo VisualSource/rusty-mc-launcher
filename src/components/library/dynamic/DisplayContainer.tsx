@@ -37,7 +37,7 @@ export const DisplayContainer: React.FC<{
 				title="Edit"
 				size="sm"
 				variant="ghost"
-				className="z-50 fixed right-4"
+				className="fixed right-4 z-50"
 			>
 				<Settings2 />
 			</Button>

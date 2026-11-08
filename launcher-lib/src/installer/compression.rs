@@ -87,15 +87,14 @@ pub async fn extract_file_to(
         .position(|item| item.filename().as_str().is_ok_and(|x| x == filename))
         .ok_or(Error::NotFound("Failed to get index of file".to_string()))?;
 
-    extract_file_at(archive, file_index, outdir, None, override_file).await
+    extract_file_at(archive, file_index, outdir, "", override_file).await
 }
 
-/// Extract a directory in the archive
+/// Extract a directory in the archive into outdir, without the `dir` prefix
 pub async fn extract_dir(
     archive: &mut Archive,
     dir: &str,
     outdir: &Path,
-    modpath: Option<fn(&str) -> String>,
     override_files: bool,
 ) -> Result<()> {
     for index in 0..archive.file().entries().len() {
@@ -108,7 +107,7 @@ pub async fn extract_dir(
         let file_name = entry.filename().as_str()?;
         if file_name.starts_with(dir) {
             debug!("Extracting file {}", file_name);
-            extract_file_at(archive, index, outdir, modpath, override_files).await?;
+            extract_file_at(archive, index, outdir, dir, override_files).await?;
         }
     }
 
@@ -118,7 +117,7 @@ pub async fn extract_dir(
 /// Extract all files from archive
 pub async fn extract_all(archive: &mut Archive, outdir: &Path, override_files: bool) -> Result<()> {
     for index in 0..archive.file().entries().len() {
-        extract_file_at(archive, index, outdir, None, override_files).await?;
+        extract_file_at(archive, index, outdir, "", override_files).await?;
     }
 
     Ok(())
@@ -128,7 +127,7 @@ async fn extract_file_at(
     archive: &mut Archive,
     index: usize,
     outdir: &Path,
-    modpath: Option<fn(&str) -> String>,
+    strip_prefix: &str,
     override_file: bool,
 ) -> Result<u64> {
     let entry = archive
@@ -139,13 +138,8 @@ async fn extract_file_at(
 
     let filename = entry.filename().as_str()?;
 
-    let file_path = if let Some(modpath) = modpath {
-        outdir
-            .join(sanitize_file_path(&modpath(filename)))
-            .normalize()
-    } else {
-        outdir.join(sanitize_file_path(filename)).normalize()
-    };
+    let filename = filename.strip_prefix(strip_prefix).unwrap_or(filename);
+    let file_path = outdir.join(sanitize_file_path(filename)).normalize();
 
     debug!("Extracting file to {}", file_path.to_string_lossy());
 
@@ -229,7 +223,7 @@ mod tests {
         .await
         .expect("Failed to open archive");
 
-        extract_dir(&mut archive, "maven", &file.join("libraries"), None, false)
+        extract_dir(&mut archive, "maven", &file.join("libraries"), false)
             .await
             .expect("Failed to extract");
     }

@@ -29,10 +29,10 @@ const CollectionItem: React.FC<{
 		<Dialog open={open} onOpenChange={setOpen}>
 			<DialogTrigger asChild>
 				<button
-					className="flex aspect-square h-44 items-center justify-center rounded-lg bg-accent shadow-lg hover:scale-105"
+					className="bg-accent flex aspect-square h-44 items-center justify-center rounded-lg shadow-lg hover:scale-105"
 					type="button"
 				>
-					<TypographyH4 className="line-clamp-3 text-wrap text-lg text-zinc-50">
+					<TypographyH4 className="line-clamp-3 text-lg text-wrap text-zinc-50">
 						{collection.value}
 					</TypographyH4>
 				</button>

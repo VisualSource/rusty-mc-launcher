@@ -51,6 +51,21 @@ const DisplayState: React.FC<{
 	}
 };
 
+// outside the component: React Compiler can't lower `throw` inside try/catch
+const toLaunchAuth = (result: AuthenticationResultExtended | null) => {
+	if (!result) throw new Error("Failed to get token");
+	const accessToken = result.tokens.mcAccessToken;
+	if (!accessToken) throw new Error("Missing token");
+	if (!result.account.name || !result.account.id || !result.account.xuid)
+		throw new Error("Missing launch params");
+	return {
+		auth_access_token: accessToken,
+		auth_player_name: result.account.name,
+		auth_uuid: result.account.id,
+		auth_xuid: result.account.xuid,
+	};
+};
+
 const PlayButton: React.FC<Props> = ({ profile, className, ...props }) => {
 	const { acquireToken } = useUser();
 	const isRunning = useIsRunning(profile.id);
@@ -66,26 +81,12 @@ const PlayButton: React.FC<Props> = ({ profile, className, ...props }) => {
 					return;
 				}
 				try {
-					const result =
-						(await acquireToken()) as AuthenticationResultExtended | null;
-					if (!result) throw new Error("Failed to get token");
-					const accessToken = result.tokens.mcAccessToken;
-					if (!accessToken) throw new Error("Missing token");
-					if (
-						!result.account.name ||
-						!result.account.id ||
-						!result.account.xuid
-					)
-						throw new Error("Missing launch params");
+					const auth = toLaunchAuth(
+						(await acquireToken()) as AuthenticationResultExtended | null,
+					);
 
 					await toastAwaitProimse(
-						launchGame({
-							auth_access_token: accessToken,
-							auth_player_name: result.account.name,
-							auth_uuid: result.account.id,
-							auth_xuid: result.account?.xuid,
-							profile_id: profile.id,
-						}).then(() =>
+						launchGame({ ...auth, profile_id: profile.id }).then(() =>
 							queryClient.invalidateQueries({
 								queryKey: [KEY_PROFILE, profile.id],
 							}),

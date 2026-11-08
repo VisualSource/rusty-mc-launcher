@@ -1,22 +1,13 @@
 use super::desktop::{
-    AUTHORITY, AuthAppState, EVENT_LOGIN_WINDOW_DESTORYED, is_microsoft_callback, validate_code,
+    AuthAppState, EVENT_LOGIN_WINDOW_DESTORYED, get_auth, is_microsoft_callback, validate_code,
 };
 use crate::{error::Result, plugins::auth::desktop::AuthResponse};
 use tauri::{Emitter, Manager, State, WebviewUrl, WebviewWindowBuilder, WindowEvent};
 
 #[tauri::command]
-pub async fn logout<R: tauri::Runtime>(_app: tauri::AppHandle<R>) -> Result<()> {
-    let _logout_url = format!(
-        "{}/oauth2/v2.0/logout?post_logout_redirect_uri=rmcl%3A%2F%2Fms%2Flogout",
-        AUTHORITY
-    );
-    Ok(())
-}
-
-#[tauri::command]
 pub async fn refresh(state: State<'_, AuthAppState>, token: String) -> Result<AuthResponse> {
-    let sl = state.lock().await;
-    sl.refresh(&token).await
+    let mut sl = state.lock().await;
+    get_auth(&mut sl).await?.refresh(&token).await
 }
 
 #[tauri::command]
@@ -32,7 +23,7 @@ pub async fn authenticate<R: tauri::Runtime>(
     }
 
     let mut sl = state.lock().await;
-    let url = sl.generate_url(scopes)?;
+    let url = get_auth(&mut sl).await?.generate_url(scopes)?;
 
     let nav_handle = app.clone();
     let window = WebviewWindowBuilder::new(&app, "login", WebviewUrl::External(url))

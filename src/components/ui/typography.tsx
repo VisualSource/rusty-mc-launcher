@@ -124,7 +124,7 @@ export function TypographySmall({
 	className,
 }: React.PropsWithChildren<{ className?: string }>) {
 	return (
-		<small className={cn("text-sm font-medium leading-none", className)}>
+		<small className={cn("text-sm leading-none font-medium", className)}>
 			{children}
 		</small>
 	);
@@ -137,7 +137,7 @@ export function TypographyMuted({
 }: React.PropsWithChildren<{ asChild?: boolean; className?: string }>) {
 	const Comp = asChild ? Slot : "div";
 	return (
-		<Comp className={cn("text-sm text-muted-foreground", className)}>
+		<Comp className={cn("text-muted-foreground text-sm", className)}>
 			{children}
 		</Comp>
 	);

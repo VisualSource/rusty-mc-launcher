@@ -5,7 +5,7 @@ import { NavbarUpper } from "./NavbarUpper";
 const Navbar = memo(() => {
 	return (
 		<header
-			className="z-50 shrink-0 grow-0 shadow-md border-b"
+			className="z-50 shrink-0 grow-0 border-b shadow-md"
 			data-tauri-drag-region
 		>
 			<NavbarUpper />

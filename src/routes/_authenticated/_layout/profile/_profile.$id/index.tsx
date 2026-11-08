@@ -91,8 +91,8 @@ function ProfileContent() {
 						<TabsTrigger value="Shader">Shader Packs</TabsTrigger>
 					) : null}
 				</TabsList>
-				<div className="mt-2 flex justify-between relative">
-					<div className="flex flex-col justify-center ml-1">
+				<div className="relative mt-2 flex justify-between">
+					<div className="ml-1 flex flex-col justify-center">
 						<div className="font-thin">{content.data?.length ?? 0} Items</div>
 					</div>
 
@@ -170,7 +170,7 @@ function ProfileContent() {
 					</TooltipProvider>
 				</div>
 				<Separator />
-				<div className="pb-2 overflow-y-auto scrollbar h-full">
+				<div className="scrollbar h-full overflow-y-auto pb-2">
 					<ContentTab
 						isModpack={selected === "Mod" && isModpack}
 						content_type={selected}

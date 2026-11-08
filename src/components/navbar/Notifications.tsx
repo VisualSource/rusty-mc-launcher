@@ -25,7 +25,7 @@ export const Notifications = () => {
 				<button
 					type="button"
 					className={cn(
-						"mr-2 flex items-center px-2.5 text-foreground transition-colors group",
+						"text-foreground group mr-2 flex items-center px-2.5 transition-colors",
 						{
 							"bg-chart-2": unreadCount > 0,
 							"bg-accent": unreadCount === 0,
@@ -35,15 +35,15 @@ export const Notifications = () => {
 					{unreadCount > 0 ? (
 						<span className="mr-2 text-sm">{unreadCount}</span>
 					) : null}
-					<Mail className="h-5 w-5 group-hover:scale-110 transition-transform duration-500" />
+					<Mail className="h-5 w-5 transition-transform duration-500 group-hover:scale-110" />
 				</button>
 			</PopoverTrigger>
 			<PopoverContent align="end" sideOffset={4} className="w-80">
 				<div className="flex justify-between">
 					<TypographyH4>Notifications</TypographyH4>
 				</div>
-				<Separator className="mb-4 mt-2" />
-				<div className="max-h-56 pt-4 overflow-y-auto scrollbar">
+				<Separator className="mt-2 mb-4" />
+				<div className="scrollbar max-h-56 overflow-y-auto pt-4">
 					<ul className="min-h-[200px] space-y-2">
 						{system.notifications.map((value) => (
 							<Notification

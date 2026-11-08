@@ -124,7 +124,7 @@ const DisplayItem = memo(
 			<button type="button" onClick={onClick}>
 				<canvas
 					className={cn(
-						"border rounded-lg transition-all hover:scale-105 aspect-square",
+						"aspect-square rounded-lg border transition-all hover:scale-105",
 						{ "bg-accent/75 border-accent-foreground": active },
 					)}
 					width={150}
@@ -256,11 +256,11 @@ const MinecraftSkinControl: React.FC = memo(() => {
 				<Loading />
 			</div>
 			<div
-				className={cn("flex h-full bg-accent/25", { hidden: !content.isReady })}
+				className={cn("bg-accent/25 flex h-full", { hidden: !content.isReady })}
 			>
-				<div className="flex flex-col justify-center items-center w-full relative">
-					<canvas className="w-full h-full" ref={target} />
-					<div className="flex items-center space-x-2 absolute top-0 left-2">
+				<div className="relative flex w-full flex-col items-center justify-center">
+					<canvas className="h-full w-full" ref={target} />
+					<div className="absolute top-0 left-2 flex items-center space-x-2">
 						<Switch
 							checked={content.variant === "SLIM"}
 							onCheckedChange={(value) => {
@@ -303,9 +303,9 @@ const MinecraftSkinControl: React.FC = memo(() => {
 						</Button>
 					</div>
 				</div>
-				<aside className="w-56 border-l overflow-y-scroll space-y-4 pb-2">
+				<aside className="w-56 space-y-4 overflow-y-scroll border-l pb-2">
 					<div className="space-y-4">
-						<h1 className="font-bold mb-0 px-2 py-1.5 bg-accent">Skins</h1>
+						<h1 className="bg-accent mb-0 px-2 py-1.5 font-bold">Skins</h1>
 						<Separator />
 						<div className="flex flex-col items-center space-y-4">
 							{account?.skins.map((e) => (
@@ -359,14 +359,14 @@ const MinecraftSkinControl: React.FC = memo(() => {
 									viewer.current?.loadSkin(cf, { model: "default" });
 								}}
 								type="button"
-								className="w-[125px] h-[125px] border flex items-center justify-center"
+								className="flex h-[125px] w-[125px] items-center justify-center border"
 							>
 								<Plus />
 							</button>
 						</div>
 					</div>
 					<div className="space-y-4">
-						<h1 className="px-2 font-bold mb-0 py-1.5 bg-accent">Capes</h1>
+						<h1 className="bg-accent mb-0 px-2 py-1.5 font-bold">Capes</h1>
 						<Separator />
 						<div className="flex flex-col items-center space-y-4">
 							{account?.capes.map((e) => (
@@ -386,7 +386,7 @@ const MinecraftSkinControl: React.FC = memo(() => {
 									dispatch({ type: "SET_CAPE" });
 								}}
 								className={cn(
-									"w-[125px] h-[125px] border rounded-lg transition-all hover:scale-105 aspect-square",
+									"aspect-square h-[125px] w-[125px] rounded-lg border transition-all hover:scale-105",
 									{
 										"bg-accent/75 border-accent-foreground":
 											!content.activeCapeId,

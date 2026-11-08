@@ -13,14 +13,14 @@ const Fallback: React.FC<FallbackProps> = ({ error, resetErrorBoundary }) => {
 	return (
 		<div
 			role="alert"
-			className="flex flex-col justify-center items-center h-full gap-4"
+			className="flex h-full flex-col items-center justify-center gap-4"
 		>
 			<p>Something went wrong:</p>
 			<Button size="sm" onClick={resetErrorBoundary}>
-				<RefreshCcw className="h-5 w-5 mr-2" />
+				<RefreshCcw className="mr-2 h-5 w-5" />
 				Retry
 			</Button>
-			<pre className="bg-red-500 text-xs text-wrap text-center rounded-lg py-2 px-1.5">
+			<pre className="rounded-lg bg-red-500 px-1.5 py-2 text-center text-xs text-wrap">
 				{(error as Error)?.message}
 			</pre>
 		</div>
@@ -29,15 +29,15 @@ const Fallback: React.FC<FallbackProps> = ({ error, resetErrorBoundary }) => {
 
 const WorkshopHome: React.FC = memo(() => {
 	return (
-		<div className="flex h-full overflow-hidden bg-accent/35">
-			<aside className="w-60 overflow-y-scroll h-full pl-4 space-y-4 scrollbar pb-6">
+		<div className="bg-accent/35 flex h-full overflow-hidden">
+			<aside className="scrollbar h-full w-60 space-y-4 overflow-y-scroll pb-6 pl-4">
 				<ErrorBoundary FallbackComponent={Fallback}>
 					<Suspense fallback={<Loading />}>
 						<SearchFilters />
 					</Suspense>
 				</ErrorBoundary>
 			</aside>
-			<div className="w-full h-full flex flex-col">
+			<div className="flex h-full w-full flex-col">
 				<SearchBar />
 				<SearchContent />
 			</div>

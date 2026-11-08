@@ -1,11 +1,10 @@
-import { useState } from "react";
 import {
 	Carousel,
-	type CarouselApi,
 	CarouselContent,
 	CarouselItem,
 	CarouselNext,
 	CarouselPrevious,
+	useCarousel,
 } from "../ui/carousel";
 import type { Project } from "@/lib/api/modrinth/types.gen";
 import { Separator } from "../ui/separator";
@@ -16,21 +15,19 @@ import { LazyLoadImage } from "react-lazy-load-image-component";
 export const Gallery: React.FC<{
 	gallery: NonNullable<Project["gallery"]>;
 }> = ({ gallery }) => {
-	const [api, setApi] = useState<CarouselApi>();
-
 	const images = gallery.toSorted(
 		(a, b) => (b?.ordering ?? 0) - (a?.ordering ?? 0),
 	);
 
 	return (
-		<Carousel setApi={setApi}>
+		<Carousel>
 			<CarouselContent>
 				{images.map((item, i) => (
 					<CarouselItem key={item?.url}>
-						<div className="flex justify-center items-center h-80">
+						<div className="flex h-80 items-center justify-center">
 							<LazyLoadImage
 								effect="blur"
-								className="object-contain w-full h-full rounded-md"
+								className="h-full w-full rounded-md object-contain"
 								wrapperProps={{
 									style: { transitionDelay: "1s" },
 								}}
@@ -45,31 +42,41 @@ export const Gallery: React.FC<{
 			<Separator className="my-2" />
 
 			<div className="relative flex items-center justify-between px-6">
-				<CarouselPrevious className="relative bottom-0 left-0 right-0 top-0 translate-y-0" />
+				<CarouselPrevious className="relative top-0 right-0 bottom-0 left-0 translate-y-0" />
 
-				<div className="flex gap-4 overflow-hidden">
-					{images.slice(0, 6).map((item, i) => (
-						<button
-							type="button"
-							key={item?.url}
-							onClick={() => api?.scrollTo(i)}
-							className="h-20 w-32"
-						>
-							<Avatar className="rounded-md h-20 w-32">
-								<AvatarFallback className="rounded-md">
-									<Image />
-								</AvatarFallback>
-								<AvatarImage
-									src={item?.url}
-									alt={item?.title ?? `Gallery Image ${i}`}
-								/>
-							</Avatar>
-						</button>
-					))}
-				</div>
-				<CarouselNext className="relative bottom-0 left-0 right-0 top-0 translate-y-0" />
+				<Thumbnails images={images.slice(0, 6)} />
+				<CarouselNext className="relative top-0 right-0 bottom-0 left-0 translate-y-0" />
 			</div>
 			<Separator className="my-2" />
 		</Carousel>
+	);
+};
+
+// inside <Carousel>, so it can read the carousel api from context
+const Thumbnails: React.FC<{
+	images: NonNullable<Project["gallery"]>;
+}> = ({ images }) => {
+	const { api } = useCarousel();
+	return (
+		<div className="flex gap-4 overflow-hidden">
+			{images.map((item, i) => (
+				<button
+					type="button"
+					key={item?.url}
+					onClick={() => api?.scrollTo(i)}
+					className="h-20 w-32"
+				>
+					<Avatar className="h-20 w-32 rounded-md">
+						<AvatarFallback className="rounded-md">
+							<Image />
+						</AvatarFallback>
+						<AvatarImage
+							src={item?.url}
+							alt={item?.title ?? `Gallery Image ${i}`}
+						/>
+					</Avatar>
+				</button>
+			))}
+		</div>
 	);
 };

@@ -120,7 +120,7 @@ const AskDialog: React.FC = () => {
 						{state.options.map((item) => (
 							<CommandItem
 								className={cn({
-									"bg-zinc-400 bg-opacity-50": state.values.find(
+									"bg-opacity-50 bg-zinc-400": state.values.find(
 										(e) => e.id === item.id,
 									)?.value,
 								})}

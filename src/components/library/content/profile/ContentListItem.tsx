@@ -19,7 +19,7 @@ export const ContentListItem: React.FC<{
 }> = ({ item, data, checkForUpdate, uninstall, isModpack }) => {
 	return (
 		<div
-			className="absolute left-0 top-0 inline-flex w-full items-center gap-2 pr-2"
+			className="absolute top-0 left-0 inline-flex w-full items-center gap-2 pr-2"
 			style={{
 				height: `${item.size}px`,
 				transform: `translateY(${item.start}px)`,
@@ -36,7 +36,7 @@ export const ContentListItem: React.FC<{
 					<Link
 						to="/workshop/project/$id"
 						params={{ id: data?.project?.id ?? "" }}
-						className="-mb-1 line-clamp-1 underline font-medium"
+						className="-mb-1 line-clamp-1 font-medium underline"
 					>
 						{data?.project?.title}
 					</Link>
@@ -45,7 +45,7 @@ export const ContentListItem: React.FC<{
 						{data?.project?.title ?? data?.record?.file_name}
 					</h1>
 				)}
-				<TypographyMuted className="text-xs font-mono">
+				<TypographyMuted className="font-mono text-xs">
 					{data?.record?.version
 						? `Version: ${data?.record?.version}`
 						: (data?.record?.file_name ?? "Unknown")}

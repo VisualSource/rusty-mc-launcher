@@ -17,7 +17,7 @@ function Index() {
 	const [editMode, setEditMode] = useState(false);
 
 	return (
-		<div className="ml-4 overflow-y-scroll overflow-x-hidden scrollbar pr-2">
+		<div className="scrollbar ml-4 overflow-x-hidden overflow-y-scroll pr-2">
 			{editMode ? (
 				<Suspense>
 					<EditContainer setEditMode={setEditMode} />

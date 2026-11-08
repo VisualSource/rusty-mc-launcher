@@ -3,9 +3,7 @@ mod desktop;
 mod mr_auth;
 use tokio::sync::Mutex;
 
-use desktop::{
-    AuthAppState, AuthState, EVENT_LOGIN_WINDOW_DESTORYED, is_microsoft_callback, validate_code,
-};
+use desktop::{AuthAppState, EVENT_LOGIN_WINDOW_DESTORYED, is_microsoft_callback, validate_code};
 use tauri::{
     Emitter, Listener, Manager, Runtime,
     plugin::{Builder, TauriPlugin},
@@ -22,8 +20,7 @@ pub fn init<R: Runtime>() -> TauriPlugin<R> {
         .setup(|app, _api| {
             log::debug!("Setup <rmcl-auth> plugin");
 
-            let state = AuthState::new()?;
-            app.manage(Mutex::new(state));
+            app.manage(AuthAppState::new(None));
             app.manage(Mutex::new(ModrinthLoginState::new()));
 
             let app_handle = app.clone();
@@ -35,8 +32,9 @@ pub fn init<R: Runtime>() -> TauriPlugin<R> {
                     }
 
                     let state = handle.state::<AuthAppState>();
-                    let mut auth_state = state.lock().await;
-                    auth_state.flow = None;
+                    if let Some(auth_state) = state.lock().await.as_mut() {
+                        auth_state.flow = None;
+                    }
                 });
                 log::debug!("Login window has been destoryed");
             });
@@ -94,7 +92,6 @@ pub fn init<R: Runtime>() -> TauriPlugin<R> {
         .invoke_handler(tauri::generate_handler![
             commands::refresh,
             commands::authenticate,
-            commands::logout,
             mr_auth::mr_authenticate
         ])
         .build()

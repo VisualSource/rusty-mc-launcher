@@ -35,7 +35,7 @@ const ProfileLog: React.FC<{ profileId: string }> = ({ profileId }) => {
 
 	return (
 		<pre>
-			<code className="text-xs text-inherit overflow-scroll">{data}</code>
+			<code className="overflow-scroll text-xs text-inherit">{data}</code>
 		</pre>
 	);
 }
@@ -60,11 +60,11 @@ const GameCrash: React.FC = () => {
 			<AlertDialogContent className="text-zinc-50">
 				<AlertDialogHeader>
 					<AlertDialogTitle>Crash Notice</AlertDialogTitle>
-					<AlertDialogDescription className="text-center p-4">
+					<AlertDialogDescription className="p-4 text-center">
 						{data.details.length ? data.details : "The game did not exit successfully."} (Exit Code: {data.code})
 					</AlertDialogDescription>
 				</AlertDialogHeader>
-				<div className="max-h-60 scrollbar overflow-scroll px-1 py-2 rounded-lg bg-accent">
+				<div className="scrollbar bg-accent max-h-60 overflow-scroll rounded-lg px-1 py-2">
 					<ErrorBoundary fallback={<div>Failed to load log file.</div>}>
 						<Suspense fallback={<Loading />}>
 							<ProfileLog profileId={data.profile} />

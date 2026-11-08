@@ -10,7 +10,7 @@ use tauri::{
 };
 use tokio_util::sync::CancellationToken;
 
-use minecraft_launcher_lib::{database::RwDatabase, process::Processes};
+use minecraft_launcher_lib::process::Processes;
 use tokio::select;
 
 use crate::error::Error;
@@ -20,17 +20,7 @@ struct PluginGameCancellationToken(CancellationToken);
 pub fn init<R: Runtime>() -> TauriPlugin<R> {
     Builder::<R>::new("rmcl-game")
         .setup(|app, _api| {
-            // rescue processes from cache
-            let processes = tauri::async_runtime::block_on(async {
-                let mut data = Processes::default();
-
-                let db = app.state::<RwDatabase>();
-                data.load_cache(&db).await.map_err(Error::Lib)?;
-
-                Ok::<Processes, Error>(data)
-            })?;
-
-            app.manage(PluginGameState::new(processes));
+            app.manage(PluginGameState::new(Processes::default()));
 
             //
             //  1. On game start as process entry is added to the db.

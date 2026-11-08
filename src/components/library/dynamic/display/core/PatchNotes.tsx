@@ -62,7 +62,7 @@ const PatchNotesRead: React.FC<{
 	});
 	return (
 		<Drawer open={open} onOpenChange={setOpen}>
-			<DrawerContent className="overflow-hidden max-h-screen pb-4">
+			<DrawerContent className="max-h-screen overflow-hidden pb-4">
 				<DrawerHeader>
 					<DrawerTitle>Patch Notes</DrawerTitle>
 					<DrawerDescription>
@@ -76,15 +76,15 @@ const PatchNotesRead: React.FC<{
 						</DrawerClose>
 					</div>
 				</DrawerHeader>
-				<div className="w-full flex justify-center overflow-y-scroll scrollbar pb-4">
-					<div className="max-h-full md:max-w-3xl xl:max-w-5xl prose prose-invert">
+				<div className="scrollbar flex w-full justify-center overflow-y-scroll pb-4">
+					<div className="prose prose-invert max-h-full md:max-w-3xl xl:max-w-5xl">
 						{query.isError ? (
-							<div className="p-2 text-2xl h-full w-full flex justify-center items-center">
+							<div className="flex h-full w-full items-center justify-center p-2 text-2xl">
 								<div className="inline-block px-2">
 									<AlertTriangle />
 								</div>
 								<h1>Failed to load patch notes</h1>
-								<pre className="text-sm text-muted-foreground">
+								<pre className="text-muted-foreground text-sm">
 									<code>{query.error.message}</code>
 								</pre>
 							</div>
@@ -120,9 +120,9 @@ export const PatchNotesSkeletons: React.FC = memo(() => {
 		<>
 			{Array.from({ length: 10 }).map((_, i) => (
 				// biome-ignore lint/suspicious/noArrayIndexKey: static skeleton placeholders have no identity
-				<div className="space-y-3 w-[150px]" key={`fav_profile_skel_${i + 1}`}>
+				<div className="w-[150px] space-y-3" key={`fav_profile_skel_${i + 1}`}>
 					<div className="overflow-hidden rounded-md">
-						<Skeleton className="rounded-lg w-[150px] h-[200px]" />
+						<Skeleton className="h-[200px] w-[150px] rounded-lg" />
 					</div>
 					<div className="space-y-2 text-sm">
 						<Skeleton className="h-6 w-28" />
@@ -161,7 +161,7 @@ const PatchNotes: React.FC = memo(() => {
 						setContentPath(value.contentPath);
 						setOpenNotes(true);
 					}}
-					className="space-y-3 w-[150px]"
+					className="w-[150px] space-y-3"
 					key={value.id}
 				>
 					<div className="overflow-hidden rounded-md">
@@ -169,7 +169,7 @@ const PatchNotes: React.FC = memo(() => {
 							height={150}
 							width={150}
 							effect="blur"
-							className="h-auto w-auto object-cover transition-all! hover:scale-105 aspect-3/4"
+							className="aspect-3/4 h-auto w-auto object-cover transition-all! hover:scale-105"
 							alt={value.image.title}
 							wrapperProps={{
 								style: { transitionDelay: "1s" },
@@ -177,9 +177,9 @@ const PatchNotes: React.FC = memo(() => {
 							src={`https://launchercontent.mojang.com${value.image.url}`}
 						/>
 					</div>
-					<div className="space-y-1 text-sm text-left">
-						<h3 className="font-medium leading-none">{value.title}</h3>
-						<p className="text-xs text-muted-foreground">{value.type}</p>
+					<div className="space-y-1 text-left text-sm">
+						<h3 className="leading-none font-medium">{value.title}</h3>
+						<p className="text-muted-foreground text-xs">{value.type}</p>
 					</div>
 				</button>
 			))}

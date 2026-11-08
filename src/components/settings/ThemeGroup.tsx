@@ -23,7 +23,7 @@ export const ThemeControl: React.FC = () => {
 
 	return (
 		<FormItem>
-			<div className="flex justify-between border-b pb-2 mb-2">
+			<div className="mb-2 flex justify-between border-b pb-2">
 				<div >
 					<FormLabel>Theme</FormLabel>
 					<FormDescription>Select the theme for the dashboard.</FormDescription>
@@ -60,7 +60,7 @@ export const ThemeControl: React.FC = () => {
 				}}
 				defaultValue={currentTheme}
 			>
-				<div className="flex gap-2 flex-wrap">
+				<div className="flex flex-wrap gap-2">
 					<Theme currentValue={currentTheme} value="default" title="Default" />
 					<Theme currentValue={currentTheme} value="t3-chat" title="T3 Chat" />
 					<ErrorBoundary fallback={<div>Failed to load external themes</div>}>

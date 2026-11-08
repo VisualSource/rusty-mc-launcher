@@ -11,16 +11,16 @@ export const MarkedSlider = ({
 	return (
 		<Root
 			className={cn(
-				"relative flex w-full touch-none select-none items-center",
+				"relative flex w-full touch-none items-center select-none",
 				className,
 			)}
 			{...props}
 		>
-			<Track className="relative h-2 w-full grow overflow-hidden rounded-full bg-secondary">
-				<Range className="absolute h-full bg-primary" />
+			<Track className="bg-secondary relative h-2 w-full grow overflow-hidden rounded-full">
+				<Range className="bg-primary absolute h-full" />
 			</Track>
-			<Thumb className="block h-5 w-5 rounded-full border-2 border-primary bg-background ring-offset-background transition-colors focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:pointer-events-none disabled:opacity-50">
-				<div className="absolute left-1/2 top-7 h-4 w-fit -translate-x-1/2 text-center text-xs">
+			<Thumb className="border-primary bg-background ring-offset-background focus-visible:ring-ring block h-5 w-5 rounded-full border-2 transition-colors focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:outline-hidden disabled:pointer-events-none disabled:opacity-50">
+				<div className="absolute top-7 left-1/2 h-4 w-fit -translate-x-1/2 text-center text-xs">
 					{props.value?.[0] ?? 0}
 				</div>
 			</Thumb>

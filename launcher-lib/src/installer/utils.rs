@@ -25,18 +25,25 @@ lazy_static::lazy_static! {
 }
 const FETCH_ATTEMPTS: usize = 5;
 
+/// True if `path` stays inside the folder it is joined to: no `..`, root or drive prefix.
+/// Use on any path that comes from a downloaded file (modpack index, third-party api).
+pub fn is_safe_relative_path(path: &str) -> bool {
+    !path.is_empty()
+        && Path::new(path).components().all(|c| {
+            matches!(
+                c,
+                std::path::Component::Normal(_) | std::path::Component::CurDir
+            )
+        })
+}
+
 /// Gets the sha1 hash of a file.
 pub async fn get_file_hash(path: &Path) -> Result<String> {
-    let mut file = File::open(path)
-        .await?
-        .try_into_std()
-        .map_err(|_| Error::Generic("Failed to open file as std".to_string()))?;
-    let mut hasher = Sha1::new();
-    let size = std::io::copy(&mut file, &mut hasher)?;
-    let file_hash = hasher.finalize();
-    debug!("File at {:?} has size of {} on disk", path, size);
+    // sha1 0.11 no longer implements io::Write, so hash the bytes directly
+    let bytes = tokio::fs::read(path).await?;
+    debug!("File at {:?} has size of {} on disk", path, bytes.len());
 
-    Ok(hex::encode(file_hash))
+    Ok(hex::encode(Sha1::digest(&bytes)))
 }
 
 /// Tries to download file from source.
@@ -57,18 +64,7 @@ pub async fn download_file(
     if output_directory.exists() && output_directory.is_file() {
         if let Some(hash) = sha1 {
             log::debug!("File exists and has sha1 hash");
-            let mut file = File::open(&output_directory)
-                .await?
-                .try_into_std()
-                .map_err(|_| Error::Generic("io error".to_string()))?;
-            let mut hasher = Sha1::new();
-
-            let size = std::io::copy(&mut file, &mut hasher)?;
-
-            let file_hash = hasher.finalize();
-
-            log::debug!("Current size of file on disk: {}", size);
-            if hex::encode(file_hash) == hash {
+            if get_file_hash(output_directory).await? == hash {
                 return Ok(());
             }
         } else {
@@ -84,60 +80,73 @@ pub async fn download_file(
         return Err(Error::NotFound("No download url was provided".to_string()));
     }
 
-    for attempt in 1..=(FETCH_ATTEMPTS + 1) {
+    let mut last_error = Error::Generic(format!("Failed to download {}", source_url));
+    for attempt in 1..=FETCH_ATTEMPTS {
         if attempt > 1 {
+            let wait = 2_000 * attempt as u64;
             log::warn!(
-                "Fetch Attempt {} | Duration {}ms | Task {}",
+                "Fetch Attempt {} | Duration {}ms | Task {} | Error {}",
                 attempt,
-                15_000 * attempt,
-                source_url
+                wait,
+                source_url,
+                last_error
             );
-            tokio::time::sleep(Duration::from_millis(15_000 * (attempt as u64))).await;
+            tokio::time::sleep(Duration::from_millis(wait)).await;
         }
 
-        let mut req = REQUEST_CLIENT.request(reqwest::Method::GET, source_url);
+        let try_download = async {
+            let mut req = REQUEST_CLIENT.request(reqwest::Method::GET, source_url);
+            if let Some(auth_token) = auth {
+                req = req.header(reqwest::header::AUTHORIZATION, auth_token);
+            }
+            // a 404/503 body must not be saved as the file
+            let mut response = req.send().await?.error_for_status()?;
 
-        if let Some(auth_token) = auth {
-            req = req.header(reqwest::header::AUTHORIZATION, auth_token);
-        }
-        let response = req.send().await;
-        match response {
-            Ok(mut result) => match File::create(&output_directory).await {
-                Ok(mut file) => {
-                    let mut hasher = Sha1::new();
-                    while let Some(mut chunk) = result.chunk().await? {
-                        hasher.update(&chunk);
-                        file.write_all_buf(&mut chunk).await?;
-                    }
+            let mut file = File::create(&output_directory).await?;
+            let mut hasher = Sha1::new();
+            while let Some(mut chunk) = response.chunk().await? {
+                hasher.update(&chunk);
+                file.write_all_buf(&mut chunk).await?;
+            }
+            file.shutdown().await?;
 
-                    file.shutdown().await?;
-
-                    if let Some(hash) = sha1 {
-                        let result = hex::encode(hasher.finalize());
-                        if result != hash {
-                            if attempt <= 3 {
-                                continue;
-                            }
-                            return Err(Error::Sha1Error);
-                        }
-                    }
-
-                    return Ok(());
+            if let Some(hash) = sha1 {
+                if hex::encode(hasher.finalize()) != hash {
+                    return Err(Error::Sha1Error);
                 }
-                Err(_) if attempt <= 3 => continue,
-                Err(err) => return Err(err.into()),
-            },
-            Err(_) if attempt <= 3 => continue,
-            Err(err) => return Err(err.into()),
+            }
+            Ok(())
+        };
+
+        match try_download.await {
+            Ok(()) => return Ok(()),
+            Err(err) => last_error = err,
         }
     }
 
-    Ok(())
+    Err(last_error)
 }
 
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn test_is_safe_relative_path() {
+        assert!(is_safe_relative_path("mods/sodium.jar"));
+        assert!(is_safe_relative_path("config/a/b.toml"));
+        assert!(!is_safe_relative_path("../../evil.bat"));
+        assert!(!is_safe_relative_path("mods/../../evil.bat"));
+        assert!(is_safe_relative_path("./mods/x.jar"));
+        assert!(!is_safe_relative_path(""));
+        #[cfg(windows)]
+        {
+            assert!(!is_safe_relative_path("C:\\Windows\\evil.dll"));
+            assert!(!is_safe_relative_path("\\evil.dll"));
+        }
+        #[cfg(not(windows))]
+        assert!(!is_safe_relative_path("/etc/evil"));
+    }
 
     fn init() {
         let _ = env_logger::builder()

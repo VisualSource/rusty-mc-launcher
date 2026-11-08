@@ -35,6 +35,17 @@ export const Route = createLazyFileRoute("/_authenticated/create-profile")({
 
 const resolver = zodResolver(Profile.schema);
 
+// outside the component: React Compiler can't lower `throw` inside try/catch
+async function resolveVersion(version: string) {
+	if (version !== "latest-release") return version;
+	const data = (await fetch(
+		"https://launchermeta.mojang.com/mc/game/version_manifest_v2.json",
+	).then((e) => e.json())) as { latest?: { release?: string } };
+	if (!data.latest?.release)
+		throw new Error("Was unable to get latest-release");
+	return data.latest.release;
+}
+
 function CreateProfile() {
 	const navigate = useNavigate();
 	const form = useForm({
@@ -52,16 +63,7 @@ function CreateProfile() {
 
 	const onSubmit = async (ev: Profile & { copyOptions?: string }) => {
 		try {
-			if (ev.version === "latest-release") {
-				const latest_data = (await fetch(
-					"https://launchermeta.mojang.com/mc/game/version_manifest_v2.json",
-				).then((e) => e.json())) as {
-					latest: { release: string; snapshot: string };
-				};
-				ev.version = latest_data.latest.release;
-			}
-			if (ev.version === "latest-release")
-				throw new Error("Was unable to get latest-release");
+			ev.version = await resolveVersion(ev.version);
 
 			await createProfile(ev, ev.copyOptions);
 
@@ -217,7 +219,7 @@ function CreateProfile() {
 						/>
 					</section>
 
-					<div className="absolute bottom-4 right-4">
+					<div className="absolute right-4 bottom-4">
 						<Button
 							disabled={form.formState.isLoading || form.formState.isSubmitting}
 							type="submit"

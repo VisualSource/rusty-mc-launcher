@@ -1,9 +1,8 @@
 import {
-	useEffect,
 	createContext,
 	useContext,
-	useState,
 	useCallback,
+	useSyncExternalStore,
 } from "react";
 import useEmblaCarousel, {
 	type UseEmblaCarouselType,
@@ -22,7 +21,6 @@ type CarouselProps = {
 	opts?: CarouselOptions;
 	plugins?: CarouselPlugin;
 	orientation?: "horizontal" | "vertical";
-	setApi?: (api: CarouselApi) => void;
 };
 
 type CarouselContextProps = {
@@ -49,7 +47,6 @@ function useCarousel() {
 function Carousel({
 	orientation = "horizontal",
 	opts,
-	setApi,
 	plugins,
 	className,
 	children,
@@ -62,14 +59,24 @@ function Carousel({
 		},
 		plugins,
 	);
-	const [canScrollPrev, setCanScrollPrev] = useState(false);
-	const [canScrollNext, setCanScrollNext] = useState(false);
-
-	const onSelect = useCallback((api: CarouselApi) => {
-		if (!api) return;
-		setCanScrollPrev(api.canScrollPrev());
-		setCanScrollNext(api.canScrollNext());
-	}, []);
+	// embla is an external store: re-read scroll state on its select/reInit events
+	const subscribe = useCallback(
+		(onChange: () => void) => {
+			api?.on("select", onChange).on("reInit", onChange);
+			return () => {
+				api?.off("select", onChange).off("reInit", onChange);
+			};
+		},
+		[api],
+	);
+	const canScrollPrev = useSyncExternalStore(
+		subscribe,
+		() => api?.canScrollPrev() ?? false,
+	);
+	const canScrollNext = useSyncExternalStore(
+		subscribe,
+		() => api?.canScrollNext() ?? false,
+	);
 
 	const scrollPrev = useCallback(() => {
 		api?.scrollPrev();
@@ -91,22 +98,6 @@ function Carousel({
 		},
 		[scrollPrev, scrollNext],
 	);
-
-	useEffect(() => {
-		if (!api || !setApi) return;
-		setApi(api);
-	}, [api, setApi]);
-
-	useEffect(() => {
-		if (!api) return;
-		onSelect(api);
-		api.on("reInit", onSelect);
-		api.on("select", onSelect);
-
-		return () => {
-			api?.off("select", onSelect);
-		};
-	}, [api, onSelect]);
 
 	return (
 		<CarouselContext.Provider
@@ -238,6 +229,7 @@ function CarouselNext({
 
 export {
 	type CarouselApi,
+	useCarousel,
 	Carousel,
 	CarouselContent,
 	CarouselItem,

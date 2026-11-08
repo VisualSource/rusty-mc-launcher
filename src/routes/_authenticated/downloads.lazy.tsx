@@ -49,14 +49,14 @@ function Download() {
 					</div>
 				) : null}
 			</div>
-			<ScrollArea className="container row-span-4 py-2">
+			<ScrollArea className="row-span-4 container py-2">
 				{!queueNext.isError && !queueNext.isLoading ? (
 					<section className="flex w-full flex-col">
 						<SectionDivider
 							label="Up Next"
 							count={queueNext?.data?.length ?? 0}
 						/>
-						<div className="flex flex-col gap-2 pl-4 pt-2">
+						<div className="flex flex-col gap-2 pt-2 pl-4">
 							{queueNext?.data?.length ? (
 								queueNext?.data.map((item) => (
 									<DownloadItem key={item.id} {...item} />

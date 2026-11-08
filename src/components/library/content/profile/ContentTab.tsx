@@ -150,6 +150,7 @@ export const ContentTab: React.FC<{
 		[profile],
 	);
 
+	// biome-ignore lint/nursery/useReactCompiler: TanStack Virtual is incompatible; the compiler skips this component on its own
 	const rowVirtualizer = useVirtualizer({
 		count: data?.length ?? 0,
 		getScrollElement: () => container.current,
@@ -188,7 +189,7 @@ export const ContentTab: React.FC<{
 					</AlertDialogFooter>
 				</AlertDialogContent>
 			</AlertDialog>
-			<div ref={container} className="h-full overflow-y-auto scrollbar">
+			<div ref={container} className="scrollbar h-full overflow-y-auto">
 				{isLoading ? (
 					<div className="flex h-full w-full flex-col items-center justify-center">
 						<div className="flex gap-2">
@@ -219,7 +220,7 @@ export const ContentTab: React.FC<{
 						))}
 					</div>
 				) : (
-					<div className="w-full h-full flex-1 flex flex-col justify-center items-center">
+					<div className="flex h-full w-full flex-1 flex-col items-center justify-center">
 						No content installed
 					</div>
 				)}

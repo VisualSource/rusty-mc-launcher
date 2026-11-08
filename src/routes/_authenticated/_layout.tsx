@@ -1,7 +1,6 @@
-import type { ImperativePanelHandle } from "react-resizable-panels";
 import { Link, Outlet, createFileRoute } from "@tanstack/react-router";
 import { ErrorBoundary } from "react-error-boundary";
-import { Suspense, useRef } from "react";
+import { Suspense, useState } from "react";
 import { Grid2X2 } from "lucide-react";
 
 import {
@@ -18,7 +17,7 @@ export const Route = createFileRoute("/_authenticated/_layout")({
 });
 
 function Layout() {
-	const panel = useRef<ImperativePanelHandle>(null);
+	const [expanded, setExpanded] = useState(true);
 
 	return (
 		<ResizablePanelGroup
@@ -31,19 +30,20 @@ function Layout() {
 				order={0}
 				collapsedSize={0}
 				collapsible
-				ref={panel}
+				onCollapse={() => setExpanded(false)}
+				onExpand={() => setExpanded(true)}
 				defaultSize={22}
 				maxSize={22}
-				className="h-full flex"
+				className="flex h-full"
 			>
-				<div className="overflow-hidden animate-in fade-in-5 grow flex flex-col">
-					{(panel.current?.isExpanded() ?? true) ? (
+				<div className="animate-in fade-in-5 flex grow flex-col overflow-hidden">
+					{expanded ? (
 						<>
 							<div className="flex gap-1.5 bg-zinc-950 p-2 shadow-lg">
 								<Button
 									size="sm"
 									variant="secondary"
-									className="w-full justify-start rounded-sm shrink"
+									className="w-full shrink justify-start rounded-sm"
 									asChild
 								>
 									<Link to="/">HOME</Link>
@@ -72,7 +72,7 @@ function Layout() {
 			<ResizablePanel
 				tagName="section"
 				order={1}
-				className="@container/home-main flex flex-col h-full"
+				className="@container/home-main flex h-full flex-col"
 			>
 				<Outlet />
 			</ResizablePanel>

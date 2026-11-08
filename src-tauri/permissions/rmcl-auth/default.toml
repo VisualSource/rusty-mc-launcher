@@ -1,16 +1,11 @@
 [default]
 description = "Default permissions for the rmcl-auth plugin"
-permissions = ["allow-authenticate","allow-logout","allow-refresh"]
+permissions = ["allow-authenticate","allow-refresh"]
 
 [[permission]]
 identifier = "allow-authenticate"
 description = "Allow to start authentication flow"
 commands.allow = ["authenticate","mr_authenticate"]
-
-[[permission]]
-identifier = "allow-logout"
-description = "Allow logout"
-commands.allow = ["logout"]
 
 [[permission]]
 identifier = "allow-refresh"

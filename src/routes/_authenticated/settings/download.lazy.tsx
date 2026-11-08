@@ -54,7 +54,7 @@ const UpdateCheckBtn: React.FC = () => {
 			}}
 		>
 			{isChecking ? (
-				<span className="inline-flex gap-2 items-center">
+				<span className="inline-flex items-center gap-2">
 					Looking for updates <Loader2 className="animate-spin" />
 				</span>
 			) : (
@@ -145,7 +145,7 @@ function DownloadSettings() {
 		<div className="space-y-6">
 			<div>
 				<h2 className="text-xl font-medium">Downloads</h2>
-				<p className="text-sm text-muted-foreground">
+				<p className="text-muted-foreground text-sm">
 					Install directory's and versions.
 				</p>
 			</div>
@@ -191,13 +191,13 @@ function DownloadSettings() {
 
 			<section>
 				<h3 className="text-lg font-medium">Minecraft Instances</h3>
-				<p className="mt-0 text-muted-foreground text-sm">
+				<p className="text-muted-foreground mt-0 text-sm">
 					All installed versions of minecraft.
 				</p>
-				<ul className="w-full max-h-32 overflow-y-scroll divide-y">
+				<ul className="max-h-32 w-full divide-y overflow-y-scroll">
 					{data.versions.map((version) => (
 						<li className="hover:bg-gray-300/10" key={version.name}>
-							<button type="button" className="p-2 w-full text-left">
+							<button type="button" className="w-full p-2 text-left">
 								{version.name}
 							</button>
 						</li>
@@ -207,13 +207,13 @@ function DownloadSettings() {
 
 			<section>
 				<h3 className="text-lg font-medium">Java Runtimes</h3>
-				<p className="mt-0 text-muted-foreground text-sm">
+				<p className="text-muted-foreground mt-0 text-sm">
 					All installed java versions.
 				</p>
-				<ul className="w-full max-h-32 overflow-y-scroll divide-y">
+				<ul className="max-h-32 w-full divide-y overflow-y-scroll">
 					{data.java.map((version) => (
 						<li className="hover:bg-gray-300/10" key={version.name}>
-							<button type="button" className="p-2 w-full text-left">
+							<button type="button" className="w-full p-2 text-left">
 								{version.name}
 							</button>
 						</li>

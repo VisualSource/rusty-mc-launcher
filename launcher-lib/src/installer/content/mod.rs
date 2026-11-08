@@ -83,12 +83,14 @@ pub struct UpdateContent {
 
 async fn download_files(output_direcotry: &std::path::Path, files: Vec<InstallFile>) -> Result<()> {
     let result = futures::stream::iter(files.into_iter().map(|file| async move {
-        let name = file
-            .url
-            .split('/')
-            .last()
-            .ok_or_else(|| Error::NotFound("Failed to get file name".to_string()))?;
-        let file_dir = output_direcotry.join(name);
+        // same name the db stores, so uninstall can find the file
+        if !utils::is_safe_relative_path(&file.filename) || file.filename.contains(['/', '\\']) {
+            return Err(Error::Generic(format!(
+                "File name is not allowed: {}",
+                file.filename
+            )));
+        }
+        let file_dir = output_direcotry.join(&file.filename);
         utils::download_file(&file.url, &file_dir, None, Some(&file.sha1)).await?;
 
         Ok(())
@@ -151,215 +153,141 @@ pub async fn install_content(
 
     let profile_direcotry = root.join("profiles").join(&config.profile);
 
-    match config.content_type {
-        ContentType::Resourcepack => {
-            on_event
-                .send(crate::events::DownloadEvent::Started {
-                    max_progress: 3,
-                    message: "Installing Resource Pack".to_string(),
-                })
-                .map_err(|err| Error::Generic(err.to_string()))?;
+    let (folder, label) = match config.content_type {
+        ContentType::Resourcepack => ("resourcepacks", "Installing Resource Pack"),
+        ContentType::Shader => ("shaderpacks", "Installing Shader pack"),
+        ContentType::Mod => ("mods", "Installing Mod"),
+        ContentType::Modpack => return install_modpack(config, icon, db, on_event, &root).await,
+    };
 
-            let resource_packs = profile_direcotry.join("resourcepacks");
+    on_event
+        .send(crate::events::DownloadEvent::Started {
+            max_progress: 3,
+            message: label.to_string(),
+        })
+        .map_err(|err| Error::Generic(err.to_string()))?;
 
-            if !resource_packs.exists() {
-                fs::create_dir_all(&resource_packs).await?;
-            }
-
-            on_event
-                .send(crate::events::DownloadEvent::Progress {
-                    amount: Some(1),
-                    message: None,
-                })
-                .map_err(|err| Error::Generic(err.to_string()))?;
-
-            download_files(&resource_packs, config.files.clone()).await?;
-
-            on_event
-                .send(crate::events::DownloadEvent::Progress {
-                    amount: Some(1),
-                    message: None,
-                })
-                .map_err(|err| Error::Generic(err.to_string()))?;
-
-            let wdb = db.write().await;
-            for item in config.files {
-                sqlx::query("INSERT INTO profile_content ('id','sha1','profile','file_name','version','type') VALUES (?,?,?,?,?,'Resourcepack')")
-                .bind(item.id).bind(item.sha1).bind(&config.profile).bind(item.filename).bind(item.version).execute(&wdb.0).await?;
-            }
-
-            on_event
-                .send(crate::events::DownloadEvent::Progress {
-                    amount: Some(1),
-                    message: None,
-                })
-                .map_err(|err| Error::Generic(err.to_string()))?;
-
-            Ok(())
-        }
-        ContentType::Shader => {
-            on_event
-                .send(crate::events::DownloadEvent::Started {
-                    max_progress: 3,
-                    message: "Installing Shader pack".to_string(),
-                })
-                .map_err(|err| Error::Generic(err.to_string()))?;
-
-            let shader_directory = profile_direcotry.join("shaderpacks");
-
-            if !shader_directory.exists() {
-                fs::create_dir_all(&shader_directory).await?;
-            }
-
-            on_event
-                .send(crate::events::DownloadEvent::Progress {
-                    amount: Some(1),
-                    message: None,
-                })
-                .map_err(|err| Error::Generic(err.to_string()))?;
-
-            download_files(&shader_directory, config.files.clone()).await?;
-
-            on_event
-                .send(crate::events::DownloadEvent::Progress {
-                    amount: Some(1),
-                    message: None,
-                })
-                .map_err(|err| Error::Generic(err.to_string()))?;
-
-            let wdb = db.write().await;
-            for item in config.files {
-                sqlx::query("INSERT INTO profile_content ('id','sha1','profile','file_name','version','type') VALUES (?,?,?,?,?,'Shader')")
-                .bind(item.id).bind(item.sha1).bind(&config.profile).bind(item.filename).bind(item.version).execute(&wdb.0).await?;
-            }
-
-            on_event
-                .send(crate::events::DownloadEvent::Progress {
-                    amount: Some(1),
-                    message: None,
-                })
-                .map_err(|err| Error::Generic(err.to_string()))?;
-
-            Ok(())
-        }
-        ContentType::Mod => {
-            on_event
-                .send(crate::events::DownloadEvent::Started {
-                    max_progress: 3,
-                    message: "Installing Mod".to_string(),
-                })
-                .map_err(|err| Error::Generic(err.to_string()))?;
-
-            let mod_direcotry = profile_direcotry.join("mods");
-
-            if !mod_direcotry.exists() {
-                fs::create_dir_all(&mod_direcotry).await?;
-            }
-
-            on_event
-                .send(crate::events::DownloadEvent::Progress {
-                    amount: Some(1),
-                    message: None,
-                })
-                .map_err(|err| Error::Generic(err.to_string()))?;
-
-            download_files(&mod_direcotry, config.files.clone()).await?;
-
-            on_event
-                .send(crate::events::DownloadEvent::Progress {
-                    amount: Some(1),
-                    message: None,
-                })
-                .map_err(|err| Error::Generic(err.to_string()))?;
-
-            let wdb = db.write().await;
-            for item in config.files {
-                sqlx::query("INSERT INTO profile_content ('id','sha1','profile','file_name','version','type') VALUES (?,?,?,?,?,'Mod')")
-                .bind(item.id).bind(item.sha1).bind(&config.profile).bind(item.filename).bind(item.version).execute(&wdb.0).await?;
-            }
-
-            on_event
-                .send(crate::events::DownloadEvent::Progress {
-                    amount: Some(1),
-                    message: None,
-                })
-                .map_err(|err| Error::Generic(err.to_string()))?;
-
-            Ok(())
-        }
-
-        ContentType::Modpack => {
-            on_event
-                .send(crate::events::DownloadEvent::Started {
-                    max_progress: 100,
-                    message: "Installing Modpack".to_string(),
-                })
-                .map_err(|err| Error::Generic(err.to_string()))?;
-
-            let file = config
-                .files
-                .first()
-                .ok_or_else(|| Error::NotFound("Missing download mrpack file".to_string()))?;
-            let mut from_path = false;
-            let file_path = if file.url.starts_with("https://") {
-                let id = uuid::Uuid::new_v4();
-                let temp = std::env::temp_dir().join(format!("{id}.mrpack"));
-                utils::download_file(&file.url, &temp, None, Some(&file.sha1)).await?;
-                temp
-            } else {
-                from_path = true;
-                let item = PathBuf::from_str(&file.url)
-                    .map_err(|_| Error::Generic("Failed to parse path".to_string()))?;
-
-                if !(item.exists() && item.is_file()) {
-                    return Err(Error::NotFound(format!(
-                        "No file found at: {}",
-                        item.to_string_lossy()
-                    )));
-                }
-
-                item
-            };
-
-            on_event
-                .send(crate::events::DownloadEvent::Progress {
-                    amount: Some(2),
-                    message: None,
-                })
-                .map_err(|err| Error::Generic(err.to_string()))?;
-
-            if let Err(err) = mrpack::install_mrpack(
-                db,
-                on_event,
-                &file_path,
-                icon,
-                config.profile,
-                &root,
-                config.project_id,
-            )
-            .await
-            {
-                if !from_path {
-                    tokio::fs::remove_file(&file_path).await?;
-                }
-
-                return Err(err);
-            }
-
-            if !from_path {
-                tokio::fs::remove_file(&file_path).await?;
-            }
-
-            on_event
-                .send(crate::events::DownloadEvent::Progress {
-                    amount: Some(1),
-                    message: None,
-                })
-                .map_err(|err| Error::Generic(err.to_string()))?;
-
-            Ok(())
-        }
+    let content_directory = profile_direcotry.join(folder);
+    if !content_directory.exists() {
+        fs::create_dir_all(&content_directory).await?;
     }
+
+    on_event
+        .send(crate::events::DownloadEvent::Progress {
+            amount: Some(1),
+            message: None,
+        })
+        .map_err(|err| Error::Generic(err.to_string()))?;
+
+    download_files(&content_directory, config.files.clone()).await?;
+
+    on_event
+        .send(crate::events::DownloadEvent::Progress {
+            amount: Some(1),
+            message: None,
+        })
+        .map_err(|err| Error::Generic(err.to_string()))?;
+
+    let content_type = config.content_type.as_string();
+    let wdb = db.write().await;
+    for item in config.files {
+        sqlx::query("INSERT INTO profile_content ('id','sha1','profile','file_name','version','type') VALUES (?,?,?,?,?,?)")
+            .bind(item.id)
+            .bind(item.sha1)
+            .bind(&config.profile)
+            .bind(item.filename)
+            .bind(item.version)
+            .bind(&content_type)
+            .execute(&wdb.0)
+            .await?;
+    }
+
+    on_event
+        .send(crate::events::DownloadEvent::Progress {
+            amount: Some(1),
+            message: None,
+        })
+        .map_err(|err| Error::Generic(err.to_string()))?;
+
+    Ok(())
+}
+
+async fn install_modpack(
+    config: InstallContent,
+    icon: Option<String>,
+    db: &RwDatabase,
+    on_event: &tauri::ipc::Channel<DownloadEvent>,
+    root: &std::path::Path,
+) -> Result<()> {
+    on_event
+        .send(crate::events::DownloadEvent::Started {
+            max_progress: 100,
+            message: "Installing Modpack".to_string(),
+        })
+        .map_err(|err| Error::Generic(err.to_string()))?;
+
+    let file = config
+        .files
+        .first()
+        .ok_or_else(|| Error::NotFound("Missing download mrpack file".to_string()))?;
+    let mut from_path = false;
+    let file_path = if file.url.starts_with("https://") {
+        let id = uuid::Uuid::new_v4();
+        let temp = std::env::temp_dir().join(format!("{id}.mrpack"));
+        utils::download_file(&file.url, &temp, None, Some(&file.sha1)).await?;
+        temp
+    } else {
+        from_path = true;
+        let item = PathBuf::from_str(&file.url)
+            .map_err(|_| Error::Generic("Failed to parse path".to_string()))?;
+
+        if !(item.exists() && item.is_file()) {
+            return Err(Error::NotFound(format!(
+                "No file found at: {}",
+                item.to_string_lossy()
+            )));
+        }
+
+        item
+    };
+
+    on_event
+        .send(crate::events::DownloadEvent::Progress {
+            amount: Some(2),
+            message: None,
+        })
+        .map_err(|err| Error::Generic(err.to_string()))?;
+
+    if let Err(err) = mrpack::install_mrpack(
+        db,
+        on_event,
+        &file_path,
+        icon,
+        config.profile,
+        root,
+        config.project_id,
+    )
+    .await
+    {
+        if !from_path {
+            tokio::fs::remove_file(&file_path).await?;
+        }
+
+        return Err(err);
+    }
+
+    if !from_path {
+        tokio::fs::remove_file(&file_path).await?;
+    }
+
+    on_event
+        .send(crate::events::DownloadEvent::Progress {
+            amount: Some(1),
+            message: None,
+        })
+        .map_err(|err| Error::Generic(err.to_string()))?;
+
+    Ok(())
 }
 
 pub async fn install_update(
@@ -398,17 +326,39 @@ pub async fn install_update(
                 })
                 .map_err(|err| Error::Generic(err.to_string()))?;
 
+            // keep the old mods until the new pack is fully unpacked
             let mod_dir = profile_direcotry.join("mods");
-            if mod_dir.is_dir() && mod_dir.exists() {
-                tokio::fs::remove_dir_all(&mod_dir).await?;
+            let old_mod_dir = profile_direcotry.join("mods.old");
+            if old_mod_dir.exists() {
+                tokio::fs::remove_dir_all(&old_mod_dir).await?;
+            }
+            if mod_dir.is_dir() {
+                tokio::fs::rename(&mod_dir, &old_mod_dir).await?;
             }
 
-            let pack_info =
-                mrpack::unpack_mrpack(on_event, &temp, &profile_direcotry, true).await?;
+            let result = mrpack::unpack_mrpack(on_event, &temp, &profile_direcotry, true).await;
 
-            if temp.is_file() && temp.exists() {
+            if temp.is_file() {
                 tokio::fs::remove_file(&temp).await?;
             }
+
+            let pack_info = match result {
+                Ok(info) => {
+                    if old_mod_dir.exists() {
+                        tokio::fs::remove_dir_all(&old_mod_dir).await?;
+                    }
+                    info
+                }
+                Err(err) => {
+                    if old_mod_dir.exists() {
+                        if mod_dir.exists() {
+                            tokio::fs::remove_dir_all(&mod_dir).await?;
+                        }
+                        tokio::fs::rename(&old_mod_dir, &mod_dir).await?;
+                    }
+                    return Err(err);
+                }
+            };
 
             {
                 let wdb = db.write().await;

@@ -17,7 +17,7 @@ const CollectionDisplay = memo(
 
 		return (
 			<section className="mt-6 space-y-4">
-				<h2 className="text-2xl font-semibold tracking-tight line-clamp-1">
+				<h2 className="line-clamp-1 text-2xl font-semibold tracking-tight">
 					{cat?.value}
 				</h2>
 				<Separator className="my-4" />

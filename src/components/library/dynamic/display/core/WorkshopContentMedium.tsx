@@ -14,16 +14,16 @@ export const WorkshopContentMediumSkeleton: React.FC = memo(() => {
 		<>
 			{Array.from({ length: 8 }).map((_, i) => (
 				// biome-ignore lint/suspicious/noArrayIndexKey: static skeleton placeholders have no identity
-				<div className="space-y-3 w-[200px]" key={`fav_profile_skel_${i + 1}`}>
+				<div className="w-[200px] space-y-3" key={`fav_profile_skel_${i + 1}`}>
 					<div className="space-y-1 text-sm">
 						<Skeleton className="h-[200px] w-[200px]" />
 					</div>
-					<div className="space-y-1 text-sm flex items-center gap-2 px-2">
-						<Skeleton className="rounded-full h-10 w-10 aspect-square" />
+					<div className="flex items-center gap-2 space-y-1 px-2 text-sm">
+						<Skeleton className="aspect-square h-10 w-10 rounded-full" />
 						<Skeleton className="h-10 w-full" />
 					</div>
 					<div className="space-y-1">
-						<Skeleton className="w-full h-10" />
+						<Skeleton className="h-10 w-full" />
 					</div>
 				</div>
 			))}
@@ -59,13 +59,13 @@ const WorkshopContentMedium: React.FC<{ content: string; sort: string }> = ({
 		<>
 			{data.hits.map((value) => (
 				<div
-					className="space-y-3 w-[200px] flex flex-col"
+					className="flex w-[200px] flex-col space-y-3"
 					key={value.project_id}
 				>
-					<div className="overflow-hidden rounded-md h-[200px]">
+					<div className="h-[200px] overflow-hidden rounded-md">
 						<LazyLoadImage
 							effect="blur"
-							className="object-cover transition-all! hover:scale-105 aspect-square h-full w-full"
+							className="aspect-square h-full w-full object-cover transition-all! hover:scale-105"
 							alt={value.title ?? "Unnamed project"}
 							wrapperProps={{
 								style: { transitionDelay: "1s" },
@@ -78,7 +78,7 @@ const WorkshopContentMedium: React.FC<{ content: string; sort: string }> = ({
 							}
 						/>
 					</div>
-					<div className="space-y-1 text-sm flex items-center gap-2 px-2">
+					<div className="flex items-center gap-2 space-y-1 px-2 text-sm">
 						<Avatar>
 							<AvatarImage src={value.icon_url ?? undefined} />
 							<AvatarFallback>
@@ -87,7 +87,7 @@ const WorkshopContentMedium: React.FC<{ content: string; sort: string }> = ({
 						</Avatar>
 						<h3
 							title={value.title}
-							className="font-medium leading-none line-clamp-2"
+							className="line-clamp-2 leading-none font-medium"
 						>
 							{value.title}
 						</h3>

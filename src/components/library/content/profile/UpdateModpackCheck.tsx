@@ -72,7 +72,7 @@ export const UpdateModpackCheck: React.FC<{
 			<TooltipTrigger asChild>
 				<div className="relative">
 					{data.hasUpdate ? (
-						<div className="absolute top-0.5 left-0.5 rounded-full bg-destructive h-2 w-2 animate-pulse" />
+						<div className="bg-destructive absolute top-0.5 left-0.5 h-2 w-2 animate-pulse rounded-full" />
 					) : null}
 					<Button
 						variant="secondary"

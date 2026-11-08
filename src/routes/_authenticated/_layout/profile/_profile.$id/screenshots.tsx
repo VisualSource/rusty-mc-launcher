@@ -44,7 +44,7 @@ function Screenshots() {
 	const query = useSuspenseQuery(profileScreenshotsQueryOptions(params.id));
 
 	return (
-		<div className="grid grid-cols-2 xl:grid-cols-3 2xl:grid-cols-4 3xl:grid-cols-5 grid-rows-none grid-flow-dense h-full overflow-y-scroll gap-4 p-2">
+		<div className="3xl:grid-cols-5 grid h-full grid-flow-dense grid-cols-2 grid-rows-none gap-4 overflow-y-scroll p-2 xl:grid-cols-3 2xl:grid-cols-4">
 			{query.data.length >= 1 ? (
 				query.data.map((e) => (
 					<Avatar
@@ -57,7 +57,7 @@ function Screenshots() {
 								),
 							)
 						}
-						className="my-2 aspect-square h-36 rounded-lg w-full hover:scale-105 transition-all"
+						className="my-2 aspect-square h-36 w-full rounded-lg transition-all hover:scale-105"
 						key={e}
 					>
 						<AvatarFallback className="rounded-lg">
@@ -67,7 +67,7 @@ function Screenshots() {
 					</Avatar>
 				))
 			) : (
-				<div className="flex flex-col justify-center items-center h-full col-span-2">
+				<div className="col-span-2 flex h-full flex-col items-center justify-center">
 					No Screenshots!
 				</div>
 			)}

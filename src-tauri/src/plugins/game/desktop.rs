@@ -1,4 +1,3 @@
-use minecraft_launcher_lib::database::RwDatabase;
 use minecraft_launcher_lib::process::Processes;
 use serde::Serialize;
 use tauri::{AppHandle, Emitter, Manager, Runtime};
@@ -74,16 +73,11 @@ pub async fn process_watcher<R: Runtime>(app: &AppHandle<R>) {
 
     // drop old processes
     if !removable.is_empty() {
-        let db = app.state::<RwDatabase>();
-
         log::debug!("Removing old processes: {:?}", removable);
 
-        let (process_ids, profile_ids) = removable.into_iter().unzip();
+        let (process_ids, profile_ids): (Vec<String>, Vec<String>) = removable.into_iter().unzip();
 
-        let mut state = state.0.write().await;
-        if let Err(err) = state.remove_from_cache(&db, &process_ids).await {
-            log::error!("{}", err);
-        }
+        state.0.write().await.remove_list(&process_ids);
 
         if let Err(err) = app.emit(
             PROCESSES_STATE_EVENT,

@@ -11,17 +11,17 @@ export const CollectionLargeLoading: React.FC = memo(() => {
 		<>
 			{Array.from({ length: 8 }).map((_, i) => (
 				// biome-ignore lint/suspicious/noArrayIndexKey: static skeleton placeholders have no identity
-				<div className="space-y-3 w-[256px]" key={`fav_profile_skel_${i + 1}`}>
+				<div className="w-[256px] space-y-3" key={`fav_profile_skel_${i + 1}`}>
 					<div className="space-y-1 text-sm">
 						<Skeleton className="h-5 w-20" />
 						<Skeleton className="h-4 w-10" />
 					</div>
 					<div className="overflow-hidden rounded-md">
-						<Skeleton className="rounded-lg h-64 w-64" />
+						<Skeleton className="h-64 w-64 rounded-lg" />
 					</div>
 					<div className="flex gap-4">
-						<Skeleton className="w-full h-10" />
-						<Skeleton className="w-full h-10" />
+						<Skeleton className="h-10 w-full" />
+						<Skeleton className="h-10 w-full" />
 					</div>
 				</div>
 			))}
@@ -35,26 +35,26 @@ const CollectionLarge: React.FC<{ cat: string }> = ({ cat }) => {
 	return (
 		<>
 			{data.length === 0 ? (
-				<div className="flex w-full items-center justify-center h-80">
+				<div className="flex h-80 w-full items-center justify-center">
 					No Profiles Yet!
 				</div>
 			) : (
 				data.map((value) => (
-					<div className="space-y-3 w-[256px]" key={value.id}>
+					<div className="w-[256px] space-y-3" key={value.id}>
 						<div className="space-y-1 text-sm">
-							<h3 className="font-medium leading-none text-lg line-clamp-2">
+							<h3 className="line-clamp-2 text-lg leading-none font-medium">
 								{value.name}
 							</h3>
-							<p className="text-xs text-muted-foreground">
+							<p className="text-muted-foreground text-xs">
 								{value.loader.replace(/^\w/, value.loader[0].toUpperCase())}{" "}
 								{value.version}
 							</p>
 						</div>
-						<div className="overflow-hidden rounded-md ">
-							<div className="bg-accent rounded-lg h-64 w-64 flex items-center justify-center">
+						<div className="overflow-hidden rounded-md">
+							<div className="bg-accent flex h-64 w-64 items-center justify-center rounded-lg">
 								{value.icon ? (
 									<img
-										className="h-full object-fill transition-all hover:scale-105 aspect-square"
+										className="aspect-square h-full object-fill transition-all hover:scale-105"
 										src={value.icon}
 										alt={value.name}
 									/>

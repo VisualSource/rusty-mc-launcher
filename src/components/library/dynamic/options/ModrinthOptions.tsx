@@ -12,8 +12,8 @@ function ModrinthOptions({ card, updateCard }: OptsProps) {
 	return (
 		<div className="grid gap-4">
 			<div className="space-y-2">
-				<h4 className="font-medium leading-none">Workshop Display</h4>
-				<p className="text-sm text-muted-foreground">
+				<h4 className="leading-none font-medium">Workshop Display</h4>
+				<p className="text-muted-foreground text-sm">
 					Options for Modrinth workshop content
 				</p>
 			</div>

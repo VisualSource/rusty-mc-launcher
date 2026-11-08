@@ -159,7 +159,7 @@ const SelectProfile: React.FC = () => {
 						{data?.map((profile) => (
 							<CommandItem
 								className={cn({
-									"w-full bg-zinc-600 bg-opacity-50":
+									"bg-opacity-50 w-full bg-zinc-600":
 										state.value?.id === profile.id,
 								})}
 								key={profile.id}
@@ -177,7 +177,7 @@ const SelectProfile: React.FC = () => {
 									</Avatar>
 									<div className="flex flex-col">
 										<h1>{profile.name}</h1>
-										<div className="text-sm italic text-zinc-300">
+										<div className="text-sm text-zinc-300 italic">
 											{profile.loader} {profile.version}
 										</div>
 									</div>
@@ -208,7 +208,7 @@ const SelectProfile: React.FC = () => {
 					/>
 					<label
 						htmlFor="terms"
-						className="text-sm font-medium leading-none peer-disabled:cursor-not-allowed peer-disabled:opacity-70"
+						className="text-sm leading-none font-medium peer-disabled:cursor-not-allowed peer-disabled:opacity-70"
 					>
 						Show all
 					</label>

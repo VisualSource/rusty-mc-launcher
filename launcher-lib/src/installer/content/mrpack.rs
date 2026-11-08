@@ -148,9 +148,6 @@ pub async fn unpack_mrpack(
             "output directory is not a directory".to_string(),
         ));
     }
-    if !output_directory.exists() {
-        tokio::fs::create_dir_all(&output_directory).await?;
-    }
 
     event
         .send(crate::events::DownloadEvent::Progress {
@@ -168,6 +165,17 @@ pub async fn unpack_mrpack(
             None => true,
         })
         .collect::<Vec<PackFile>>();
+
+    // reject the whole pack before downloading anything if a path escapes the profile
+    if let Some(bad) = files
+        .iter()
+        .find(|x| !utils::is_safe_relative_path(&x.path))
+    {
+        return Err(Error::Generic(format!(
+            "Modpack file path is not allowed: {}",
+            bad.path
+        )));
+    }
 
     let data_files = files.clone();
     event
@@ -220,7 +228,6 @@ pub async fn unpack_mrpack(
         &mut archive,
         "overrides",
         output_directory,
-        Some(|file| file.replace("overrides", "")),
         override_existing,
     )
     .await?;
@@ -236,7 +243,6 @@ pub async fn unpack_mrpack(
         &mut archive,
         "client-overrides",
         output_directory,
-        Some(|file| file.replace("client-overrides", "")),
         override_existing,
     )
     .await?;

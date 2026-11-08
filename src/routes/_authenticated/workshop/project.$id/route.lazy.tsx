@@ -50,7 +50,7 @@ export const Route = createLazyFileRoute(
 	component: Project,
 	errorComponent: (error) => <ErrorComponent error={error} />,
 	notFoundComponent: () => (
-		<div className="p-2 text-2xl h-full w-full flex justify-center items-center">
+		<div className="flex h-full w-full items-center justify-center p-2 text-2xl">
 			<div className="inline-block px-2">
 				<AlertTriangle />
 			</div>
@@ -98,7 +98,7 @@ function Project() {
 									rel="noopener noreferrer"
 									target="_blank"
 									href={project.source_url}
-									className="rounded-md hover:bg-zinc-600/50 bg-zinc-600 px-2 py-1 text-sm font-bold inline-flex items-center gap-1"
+									className="inline-flex items-center gap-1 rounded-md bg-zinc-600 px-2 py-1 text-sm font-bold hover:bg-zinc-600/50"
 								>
 									<Code className="h-5 w-5" />
 									Source
@@ -110,7 +110,7 @@ function Project() {
 									rel="noopener noreferrer"
 									target="_blank"
 									href={project.issues_url}
-									className="rounded-md hover:bg-zinc-600/50 bg-zinc-600 px-2 py-1 text-sm font-bold inline-flex items-center gap-1"
+									className="inline-flex items-center gap-1 rounded-md bg-zinc-600 px-2 py-1 text-sm font-bold hover:bg-zinc-600/50"
 								>
 									<Bug className="h-5 w-5" />
 									Issues
@@ -122,7 +122,7 @@ function Project() {
 									rel="noopener noreferrer"
 									target="_blank"
 									href={project.wiki_url}
-									className="rounded-md hover:bg-zinc-600/50 bg-zinc-600 px-2 py-1 text-sm font-bold inline-flex items-center gap-1"
+									className="inline-flex items-center gap-1 rounded-md bg-zinc-600 px-2 py-1 text-sm font-bold hover:bg-zinc-600/50"
 								>
 									<Globe className="h-5 w-5" />
 									Wiki
@@ -134,7 +134,7 @@ function Project() {
 									target="_blank"
 									rel="noopener noreferrer"
 									href={project.discord_url}
-									className="rounded-md hover:bg-zinc-600/50 bg-zinc-600 px-2 py-1 text-sm font-bold inline-flex items-center gap-1"
+									className="inline-flex items-center gap-1 rounded-md bg-zinc-600 px-2 py-1 text-sm font-bold hover:bg-zinc-600/50"
 								>
 									<DiscordLogoIcon className="h-5 w-5" />
 									Discord
@@ -147,7 +147,7 @@ function Project() {
 											href={value.url}
 											target="_blank"
 											key={value.id}
-											className="rounded-md hover:bg-zinc-600/50 bg-zinc-600 px-2 py-1 text-sm font-bold inline-flex items-center gap-1"
+											className="inline-flex items-center gap-1 rounded-md bg-zinc-600 px-2 py-1 text-sm font-bold hover:bg-zinc-600/50"
 											rel="noopener noreferrer"
 										>
 											<DollarSign className="h-5 w-5" />
@@ -165,7 +165,7 @@ function Project() {
 
 				<div className="grid grid-cols-4 gap-8 pt-4">
 					<div className="col-span-3 flex flex-col gap-4">
-						<section className="flex justify-between items-center rounded-lg bg-blue-900/10 p-4 shadow-2xl">
+						<section className="flex items-center justify-between rounded-lg bg-blue-900/10 p-4 shadow-2xl">
 							<TypographyH4>{project.title}</TypographyH4>
 
 							<div className="flex items-center gap-2">
@@ -300,7 +300,7 @@ function Project() {
 								<a
 									target="_blank"
 									rel="noopener noreferrer"
-									className="text-sm text-blue-600 underline ml-4"
+									className="ml-4 text-sm text-blue-600 underline"
 									href={project.license.url ?? ""}
 								>
 									{project.license.name}
@@ -310,8 +310,8 @@ function Project() {
 
 						<section>
 							<TypographyH4>Supports</TypographyH4>
-							<p className="text-sm ml-4">Client Side: {project.client_side}</p>
-							<p className="text-sm ml-4">Server Side: {project.server_side}</p>
+							<p className="ml-4 text-sm">Client Side: {project.client_side}</p>
+							<p className="ml-4 text-sm">Server Side: {project.server_side}</p>
 						</section>
 
 						{project.loaders ? (
@@ -328,7 +328,7 @@ function Project() {
 						{project.game_versions ? (
 							<section>
 								<TypographyH4>Versions</TypographyH4>
-								<div className="ml-4 flex gap-1 flex-wrap">
+								<div className="ml-4 flex flex-wrap gap-1">
 									{project.game_versions
 										.toReversed()
 										.slice(0, 6)

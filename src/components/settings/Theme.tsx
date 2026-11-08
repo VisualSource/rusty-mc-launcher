@@ -13,26 +13,26 @@ export const Theme: React.FC<{
 				<FormControl>
 					<RadioGroupItem value={value} className="sr-only" />
 				</FormControl>
-				<div className="flex flex-col cursor-pointer">
+				<div className="flex cursor-pointer flex-col">
 					<div
 						data-state={currentValue === value ? "checked" : "unchecked"}
-						className="data-[state=checked]:border-primary items-center rounded-md border-2 border-muted bg-popover p-1 hover:bg-accent hover:text-accent-foreground"
+						className="data-[state=checked]:border-primary border-muted bg-popover hover:bg-accent hover:text-accent-foreground items-center rounded-md border-2 p-1"
 					>
 						<div
 							data-theme={value}
-							className="space-y-2 rounded-s bg-background p-2 dark"
+							className="bg-background dark space-y-2 rounded-s p-2"
 						>
-							<div className="space-y-2 rounded-md bg-accent p-2 shadow-xs">
-								<div className="h-2 w-[80px] rounded-lg bg-primary" />
-								<div className="h-2 w-[100px] rounded-lg bg-primary" />
+							<div className="bg-accent space-y-2 rounded-md p-2 shadow-xs">
+								<div className="bg-primary h-2 w-[80px] rounded-lg" />
+								<div className="bg-primary h-2 w-[100px] rounded-lg" />
 							</div>
-							<div className="flex items-center space-x-2 rounded-md bg-primary p-2 shadow-xs">
-								<div className="h-4 w-4 rounded-full bg-primary-foreground" />
-								<div className="h-2 w-[100px] rounded-lg bg-primary-foreground" />
+							<div className="bg-primary flex items-center space-x-2 rounded-md p-2 shadow-xs">
+								<div className="bg-primary-foreground h-4 w-4 rounded-full" />
+								<div className="bg-primary-foreground h-2 w-[100px] rounded-lg" />
 							</div>
-							<div className="flex items-center space-x-2 rounded-md bg-background p-2 shadow-xs">
-								<div className="h-4 w-4 rounded-full bg-accent" />
-								<div className="h-2 w-[100px] rounded-lg bg-accent" />
+							<div className="bg-background flex items-center space-x-2 rounded-md p-2 shadow-xs">
+								<div className="bg-accent h-4 w-4 rounded-full" />
+								<div className="bg-accent h-2 w-[100px] rounded-lg" />
 							</div>
 						</div>
 					</div>

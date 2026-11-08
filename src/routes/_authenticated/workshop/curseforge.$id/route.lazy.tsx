@@ -26,7 +26,7 @@ export const Route = createLazyFileRoute(
 	component: Project,
 	errorComponent: (error) => <ErrorComponent error={error} />,
 	notFoundComponent: () => (
-		<div className="p-2 text-2xl h-full w-full flex justify-center items-center">
+		<div className="flex h-full w-full items-center justify-center p-2 text-2xl">
 			<div className="inline-block px-2">
 				<AlertTriangle />
 			</div>
@@ -42,8 +42,8 @@ function Project() {
 
 	return (
 		<div className="bg-accent/50">
-			<div className="container flex flex-col text-zinc-50 mt-4">
-				<div className="flex items-center gap-4 py-4 rounded-lg bg-blue-900/10 px-4">
+			<div className="container mt-4 flex flex-col text-zinc-50">
+				<div className="flex items-center gap-4 rounded-lg bg-blue-900/10 px-4 py-4">
 					<Avatar className="h-14 w-140">
 						<AvatarFallback className="h-14 w-14">
 							<Image />
@@ -54,13 +54,13 @@ function Project() {
 				</div>
 				<section className="grid grid-cols-4 gap-8 pt-4">
 					<div className="col-span-3 flex flex-col gap-4">
-						<div className="flex gap-2 py-2 px-4 bg-blue-900/10 justify-between">
+						<div className="flex justify-between gap-2 bg-blue-900/10 px-4 py-2">
 							<a
 								title={data.urls.curseforge}
 								rel="noopener noreferrer"
 								target="_blank"
 								href={data.urls.curseforge}
-								className="rounded-md hover:bg-zinc-600/50 bg-zinc-600 px-2 py-1 text-sm font-bold inline-flex items-center gap-1"
+								className="inline-flex items-center gap-1 rounded-md bg-zinc-600 px-2 py-1 text-sm font-bold hover:bg-zinc-600/50"
 							>
 								<Flame className="h-5 w-5" />
 								Curseforge
@@ -118,7 +118,7 @@ function Project() {
 						</section>
 						<section className="space-y-2">
 							<TypographyH4>Categories</TypographyH4>
-							<ul className="space-y-2 ml-4">
+							<ul className="ml-4 space-y-2">
 								{data.categories.map((e) => (
 									<li key={e}>
 										<Badge>{e}</Badge>
@@ -128,7 +128,7 @@ function Project() {
 						</section>
 						<section className="space-y-2">
 							<TypographyH4>Project members</TypographyH4>
-							<ul className="space-y-2 ml-4">
+							<ul className="ml-4 space-y-2">
 								{data.members.map((e) => (
 									<li key={e.id}>
 										<div className="flex items-center gap-2">

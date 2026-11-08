@@ -122,7 +122,7 @@ const DownloadItem: React.FC<QueueItem> = ({
 				</Avatar>
 				<div>
 					<TypographyH4 className="-mb-2">{display_name}</TypographyH4>
-					<span className="text-sm text-accent-foreground font-light">
+					<span className="text-accent-foreground text-sm font-light">
 						{content_type}
 						{completed ? (
 							<span className="text-muted-foreground">

@@ -8,11 +8,25 @@
 			"!**/src/lib/masl/**/*.ts"
 		]
 	},
-	"css": { "parser": { "tailwindDirectives": true } },
-	"assist": { "actions": { "source": { "organizeImports": "on" } } },
+	"css": {
+		"parser": {
+			"tailwindDirectives": true
+		}
+	},
+	"assist": {
+		"actions": {
+			"source": {
+				"organizeImports": "on"
+			}
+		}
+	},
 	"linter": {
 		"enabled": true,
 		"rules": {
+			"nursery": {
+				"useReactCompiler": "error",
+				"useTailwindSortedClasses": "error"
+			},
 			"preset": "recommended"
 		}
 	}

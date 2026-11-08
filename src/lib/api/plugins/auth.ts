@@ -83,7 +83,3 @@ export async function authenticate(scopes: string[]) {
 export async function refresh(token: string): Promise<LoginResponse> {
 	return invoke("plugin:rmcl-auth|refresh", { token });
 }
-
-export async function logout(): Promise<void> {
-	return invoke("plugin:rmcl-auth|logout");
-}

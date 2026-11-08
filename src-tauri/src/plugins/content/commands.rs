@@ -61,9 +61,7 @@ pub async fn create_profile(
 
     let new_profile = root_dir.join(&profile);
 
-    if !root_dir.exists() {
-        tokio::fs::create_dir_all(&new_profile).await?;
-    }
+    tokio::fs::create_dir_all(&new_profile).await?;
 
     if let Some(options) = copy_from {
         if !options.ends_with("options.txt") {
@@ -133,18 +131,16 @@ pub async fn copy_profile(
     let old = root.join(old_profile);
     let new = root.join(new_profile);
 
-    if !(new.exists() && new.is_dir()) {
+    // old profile never launched, nothing to copy
+    if !old.is_dir() {
         tokio::fs::create_dir_all(&new).await?;
-    }
-
-    // old dir does not exist or not a dir
-    // so just ignore
-    if !(old.is_dir() && old.exists()) {
         return Ok(());
     }
 
-    if let Err(err) = copy_dir::copy_dir(&old, &new) {
-        log::error!("{}", err);
+    // copy_dir refuses an existing target, so `new` must not be created first
+    let failed = copy_dir::copy_dir(&old, &new)?;
+    if let Some(err) = failed.into_iter().next() {
+        return Err(Error::Io(err));
     }
 
     Ok(())

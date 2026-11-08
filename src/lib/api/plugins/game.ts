@@ -19,11 +19,6 @@ export async function launchGame(config: LaunchConfig) {
 		throw new Error(error as string);
 	}
 }
-export async function isRunning(id: string): Promise<boolean> {
-	return invoke<boolean>("plugin:rmcl-game|is_running", {
-		id,
-	});
-}
 export async function stop(id: string) {
 	return invoke<void>("plugin:rmcl-game|stop", {
 		id,

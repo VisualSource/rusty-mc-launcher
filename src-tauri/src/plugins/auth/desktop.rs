@@ -21,7 +21,7 @@ use tauri::{Emitter, Manager, Url};
 use tauri_plugin_http::reqwest::{ClientBuilder, redirect::Policy};
 use tokio::sync::Mutex;
 
-pub type AuthAppState = Mutex<AuthState>;
+pub type AuthAppState = Mutex<Option<AuthState>>;
 pub type AuthResponse = StandardTokenResponse<
     IdTokenFields<
         EmptyAdditionalClaims,
@@ -78,15 +78,18 @@ pub struct AuthState {
 }
 
 impl AuthState {
-    pub fn new() -> Result<Self> {
+    async fn new() -> Result<Self> {
         let client_id = ClientId::new(env!("VITE_CLIENT_ID").to_string());
-        let http_client = tauri_plugin_http::reqwest::blocking::ClientBuilder::new().build()?;
-        let provider: CoreProviderMetadata = http_client.get(AUTHORITY).send()?.json()?;
+        let http_client = ClientBuilder::new().build()?;
+        let provider: CoreProviderMetadata =
+            http_client.get(AUTHORITY).send().await?.json().await?;
 
         let jwks: JsonWebKeySet<CoreJsonWebKey> = http_client
             .get(provider.jwks_uri().to_string())
-            .send()?
-            .json()?;
+            .send()
+            .await?
+            .json()
+            .await?;
         let provider = provider.set_jwks(jwks);
 
         let client = CoreClient::from_provider_metadata(provider, client_id, None)
@@ -237,7 +240,6 @@ impl AuthState {
         params.insert("client_id", self.client.client_id().as_str());
         params.insert("scope", SCOPES_SUBSET);
         params.insert("grant_type", "refresh_token");
-        params.insert("refresh_type", "refresh_token");
         params.insert("refresh_token", refresh_token);
 
         let response = http_client.post(token_url).form(&params).send().await?;
@@ -258,6 +260,14 @@ impl AuthState {
     }
 }
 
+/// Fetch Microsoft's login metadata on first use, so the app still starts offline.
+pub async fn get_auth(state: &mut Option<AuthState>) -> Result<&mut AuthState> {
+    if state.is_none() {
+        *state = Some(AuthState::new().await?);
+    }
+    Ok(state.as_mut().expect("auth state was just set"))
+}
+
 pub fn is_microsoft_callback(url: &Url) -> bool {
     url.as_str().starts_with(CALLBACK_URI)
 }
@@ -266,7 +276,10 @@ pub async fn validate_code<R: tauri::Runtime>(app: tauri::AppHandle<R>, url: Url
     let state = app.state::<AuthAppState>();
     let mut ls = state.lock().await;
 
-    let result = ls.validate(url).await;
+    let result = match ls.as_mut() {
+        Some(auth) => auth.validate(url).await,
+        None => Err(Error::Reason("Invalid flow".to_string())),
+    };
 
     match result {
         Ok(data) => {

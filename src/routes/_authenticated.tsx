@@ -19,14 +19,14 @@ export const Route = createFileRoute("/_authenticated")({
 
 		if (masl.inProgress === "startup") {
 			return (
-				<div className="h-full flex items-center justify-center w-full bg-accent relative">
+				<div className="bg-accent relative flex h-full w-full items-center justify-center">
 					<img
 						src={bg}
 						alt="tricky-trials"
 						className="h-full w-full object-fill"
 					/>
-					<div className="absolute w-full h-full flex items-center justify-center gap-2">
-						<div className="bg-accent/90 shadow-lg flex flex-col items-center gap-4 rounded-lg px-8 py-4">
+					<div className="absolute flex h-full w-full items-center justify-center gap-2">
+						<div className="bg-accent/90 flex flex-col items-center gap-4 rounded-lg px-8 py-4 shadow-lg">
 							<span className="animate-spin">
 								<Loader2 className="h-8 w-8" />
 							</span>
@@ -38,7 +38,7 @@ export const Route = createFileRoute("/_authenticated")({
 		}
 		if (!isAuth) {
 			return (
-				<div className="h-full flex items-center justify-center w-full bg-accent relative">
+				<div className="bg-accent relative flex h-full w-full items-center justify-center">
 					<img
 						src={bg}
 						alt="tricky-trials"

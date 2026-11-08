@@ -98,7 +98,7 @@ function GameSettings() {
 		<div className="space-y-6">
 			<div>
 				<h3 className="text-lg font-medium">Game</h3>
-				<p className="text-sm text-muted-foreground">Edit game settings.</p>
+				<p className="text-muted-foreground text-sm">Edit game settings.</p>
 			</div>
 			<Separator />
 			<div className="space-y-4">
@@ -112,7 +112,7 @@ function GameSettings() {
 							control={form.control}
 							render={({ field }) => (
 								<FormItem>
-									<div className="flex-col gap-2 flex">
+									<div className="flex flex-col gap-2">
 										<FormLabel>Copy Options From</FormLabel>
 										<FormControl>
 											<div className="flex gap-2">

@@ -12,7 +12,7 @@ const Description: React.FC<{ value: Partial<ToastData> }> = ({ value }) => {
 		(typeof value.error === "string" || value.error instanceof Error)
 	)
 		return (
-			<pre className="text-xs text-red-600 break-words text-wrap max-w-64">
+			<pre className="max-w-64 text-xs text-wrap break-words text-red-600">
 				<code>{(value.error as Error)?.message ?? value.error}</code>
 			</pre>
 		);
@@ -28,9 +28,9 @@ export const Notification: React.FC<{
 	remove: (id: Id) => void;
 }> = ({ item, remove }) => {
 	return (
-		<li className="flex items-center justify-between rounded-lg px-4 py-1 border relative overflow-hidden">
+		<li className="relative flex items-center justify-between overflow-hidden rounded-lg border px-4 py-1">
 			{item.read ? null : (
-				<div className="absolute top-0.5 left-0.5 rounded-full bg-destructive h-2 w-2" />
+				<div className="bg-destructive absolute top-0.5 left-0.5 h-2 w-2 rounded-full" />
 			)}
 			<div className="flex flex-col">
 				<div className="flex flex-col">
@@ -45,7 +45,7 @@ export const Notification: React.FC<{
 						) : null}
 					</div>
 				</div>
-				<div className="flex justify-between items-center">
+				<div className="flex items-center justify-between">
 					<span className="text-muted-foreground text-xs">
 						{formatRelative(new Date(item.createdAt), new Date())}
 					</span>

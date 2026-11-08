@@ -1,12 +1,46 @@
 {
   "files": [],
   "compilerOptions": {
-    "baseUrl": ".",
     "paths": {
-      "@/*": ["./src/*"],
+      "@/*": [
+        "./src/*"
+      ],
+      "@masl/*": [
+        "./src/lib/masl/*"
+      ],
+      "@context/*": [
+        "./src/context/*"
+      ],
+      "@system/*": [
+        "./src/lib/system/*"
+      ],
+      "@component/*": [
+        "./src/components"
+      ],
+      "@lib/*": [
+        "./src/components/ui"
+      ],
+      "@hook/*": [
+        "./src/hooks/*"
+      ],
+      "@hooks/*": [
+        "./src/hooks/*"
+      ],
+      "@auth/*": [
+        "./src/lib/auth/*"
+      ],
+      "@page/*": [
+        "./src/pages/*"
+      ],
+      "@util/*": [
+        "./src/utils/*"
+      ]
     }
   },
-  "exclude": ["launcher-lib/","src-tauri/"],
+  "exclude": [
+    "launcher-lib/",
+    "src-tauri/"
+  ],
   "references": [
     {
       "path": "./tsconfig.app.json"

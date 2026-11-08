@@ -13,9 +13,9 @@ export const SearchContentCard: React.FC<{ project: ProjectResult }> = memo(
 	({ project }) => {
 		return (
 			<Link to="/workshop/project/$id" params={{ id: project.project_id }}>
-				<Card className="h-full flex flex-col">
-					<CardHeader className="flex-row gap-4 space-y-0 pb-2 flex">
-						<div className="flex justify-center items-center">
+				<Card className="flex h-full flex-col">
+					<CardHeader className="flex flex-row gap-4 space-y-0 pb-2">
+						<div className="flex items-center justify-center">
 							<Avatar className="h-15 w-15">
 								<AvatarFallback>
 									<FileImage />
@@ -27,14 +27,14 @@ export const SearchContentCard: React.FC<{ project: ProjectResult }> = memo(
 							<TypographyH4 className="line-clamp-1">
 								{project.title ?? "Unknown Project"}
 							</TypographyH4>
-							<span className="text-sm text-muted-foreground">
+							<span className="text-muted-foreground text-sm">
 								By <span className="underline">{project.author}</span>
 							</span>
 						</div>
 					</CardHeader>
 					<CardContent className="flex grow flex-col">
-						<div className="col-span-3 flex flex-col gap-2 justify-between h-full">
-							<p className="line-clamp-5 text-sm xl:text-base xl:py-2">
+						<div className="col-span-3 flex h-full flex-col justify-between gap-2">
+							<p className="line-clamp-5 text-sm xl:py-2 xl:text-base">
 								{project.description}
 							</p>
 							<div className="space-y-1">
@@ -43,10 +43,10 @@ export const SearchContentCard: React.FC<{ project: ProjectResult }> = memo(
 										<Badge key={`${project.project_id}_${cat}`}>{cat}</Badge>
 									))}
 								</div>
-								<div className="flex items-center gap-2 flex-wrap">
+								<div className="flex flex-wrap items-center gap-2">
 									<div className="flex items-center" title="Downloads">
 										<Download className="mr-1 h-5 w-5" />
-										<span className="text-sm xl:text-lg font-bold">
+										<span className="text-sm font-bold xl:text-lg">
 											{project.downloads.toLocaleString(undefined, {
 												notation: "compact",
 												maximumFractionDigits: 2,
@@ -55,7 +55,7 @@ export const SearchContentCard: React.FC<{ project: ProjectResult }> = memo(
 									</div>
 									<div className="flex items-center" title="Follows">
 										<Heart className="mr-1 h-5 w-5" />
-										<span className="text-sm xl:text-lg font-bold">
+										<span className="text-sm font-bold xl:text-lg">
 											{project.follows.toLocaleString()}
 										</span>
 									</div>

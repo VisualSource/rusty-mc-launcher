@@ -60,19 +60,19 @@ export const NavbarUpper: React.FC = memo(() => {
 					<DropdownMenuContent>
 						<DropdownMenuItem asChild>
 							<Link to="/settings">
-								<Settings className="h-4 w-4 mr-2" />
+								<Settings className="mr-2 h-4 w-4" />
 								Settings
 							</Link>
 						</DropdownMenuItem>
 						<DropdownMenuItem
 							onClick={() => Shake.show(ShakeScreen.NEW_TICKET)}
 						>
-							<Bug className="h-4 w-4 mr-2" />
+							<Bug className="mr-2 h-4 w-4" />
 							Bug Report
 						</DropdownMenuItem>
 						<DropdownMenuSeparator />
 						<DropdownMenuItem onClick={() => exit()}>
-							<DoorOpen className="h-4 w-4 mr-2" />
+							<DoorOpen className="mr-2 h-4 w-4" />
 							Exit
 						</DropdownMenuItem>
 					</DropdownMenuContent>
@@ -86,7 +86,7 @@ export const NavbarUpper: React.FC = memo(() => {
 					<DropdownMenuContent align="start">
 						<DropdownMenuItem>
 							<Link to="/patch-notes" className="flex items-center">
-								<ScrollText className="h-4 w-4 mr-2" />
+								<ScrollText className="mr-2 h-4 w-4" />
 								Patch Notes
 							</Link>
 						</DropdownMenuItem>
@@ -111,7 +111,7 @@ export const NavbarUpper: React.FC = memo(() => {
 				<DropdownMenu>
 					<DropdownMenuTrigger asChild>
 						<button
-							className="mr-2 flex items-center rounded-s-none justify-center px-3 bg-accent-foreground text-accent rounded-e-lg"
+							className="bg-accent-foreground text-accent mr-2 flex items-center justify-center rounded-s-none rounded-e-lg px-3"
 							type="button"
 						>
 							<span className="mr-1 text-sm">
@@ -129,19 +129,19 @@ export const NavbarUpper: React.FC = memo(() => {
 							<DropdownMenuItem
 								onClick={() => login().catch((e) => console.error(e))}
 							>
-								<LogIn className="h-4 w-4 mr-2" />
+								<LogIn className="mr-2 h-4 w-4" />
 								Login
 							</DropdownMenuItem>
 						</UnauthenticatedTemplate>
 						<AuthenticatedTemplate>
 							<DropdownMenuItem asChild>
 								<Link to="/settings/accounts">
-									<Users2 className="h-4 w-4 mr-2" />
+									<Users2 className="mr-2 h-4 w-4" />
 									Accounts
 								</Link>
 							</DropdownMenuItem>
 							<DropdownMenuItem onClick={() => logout()}>
-								<LogOut className="h-4 w-4 mr-2" /> Signout
+								<LogOut className="mr-2 h-4 w-4" /> Signout
 							</DropdownMenuItem>
 						</AuthenticatedTemplate>
 					</DropdownMenuContent>

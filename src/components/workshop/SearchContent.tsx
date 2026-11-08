@@ -79,22 +79,22 @@ export const SearchContent: React.FC = () => {
 						<CardHeader className="flex-row gap-4 space-y-0 pb-2">
 							<Skeleton className="h-12 w-12 rounded-full" />
 							<div>
-								<Skeleton className="h-5 w-32 mt-1 mb-2" />
-								<span className="text-sm text-muted-foreground">
+								<Skeleton className="mt-1 mb-2 h-5 w-32" />
+								<span className="text-muted-foreground text-sm">
 									<Skeleton className="h-4 w-24" />
 								</span>
 							</div>
 						</CardHeader>
 						<CardContent className="flex grow flex-col">
-							<div className="col-span-3 flex flex-col gap-2 justify-between h-full">
-								<Skeleton className="w-full h-16" />
+							<div className="col-span-3 flex h-full flex-col justify-between gap-2">
+								<Skeleton className="h-16 w-full" />
 								<div className="space-y-1">
 									<div className="flex flex-wrap gap-1">
 										<Skeleton className="h-5 w-10" />
 										<Skeleton className="h-5 w-10" />
 										<Skeleton className="h-5 w-10" />
 									</div>
-									<div className="flex items-center gap-2 flex-wrap" />
+									<div className="flex flex-wrap items-center gap-2" />
 								</div>
 							</div>
 						</CardContent>
@@ -123,7 +123,7 @@ export const SearchContent: React.FC = () => {
 		);
 
 	return (
-		<div className="w-full h-full overflow-y-scroll flex flex-col scrollbar relative">
+		<div className="scrollbar relative flex h-full w-full flex-col overflow-y-scroll">
 			<WorkshopPagination
 				isPlaceHolder={isPlaceholderData}
 				offsetNext={data?.next ?? 0}
@@ -135,7 +135,7 @@ export const SearchContent: React.FC = () => {
 				maxPages={data?.maxPages ?? 0}
 				items={data?.links ?? []}
 			/>
-			<div className="grid flex-1 grid-flow-row grid-cols-1 gap-4 px-4 sm:grid-cols-3 xl:grid-cols-3 grow">
+			<div className="grid flex-1 grow grid-flow-row grid-cols-1 gap-4 px-4 sm:grid-cols-3 xl:grid-cols-3">
 				{data.hits.map((e) => (
 					<SearchContentCard key={e.project_id} project={e} />
 				))}

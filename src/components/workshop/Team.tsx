@@ -19,7 +19,7 @@ export const Team: React.FC<{ id: string }> = ({ id }) => {
 	});
 
 	return (
-		<ul className="space-y-2 ml-4">
+		<ul className="ml-4 space-y-2">
 			{data
 				.toSorted((a, b) => (b.ordering ?? 0) - (a.ordering ?? 0))
 				.map((e) => (

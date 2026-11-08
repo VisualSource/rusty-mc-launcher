@@ -45,8 +45,8 @@ export const JVMArgForm: React.FC<{
 	return (
 		<div className="space-y-4" ref={ref}>
 			<Separator />
-			<div className="flex flex-col gap-4 items-center mb-8">
-				<Label className="text-left w-full">Max Memory</Label>
+			<div className="mb-8 flex flex-col items-center gap-4">
+				<Label className="w-full text-left">Max Memory</Label>
 
 				<Suspense>
 					<MemorySlider
@@ -56,8 +56,8 @@ export const JVMArgForm: React.FC<{
 				</Suspense>
 			</div>
 
-			<div className="space-y-4 mt-4">
-				<div className="flex justify-between items-center">
+			<div className="mt-4 space-y-4">
+				<div className="flex items-center justify-between">
 					<Label>Other Jvm Args</Label>
 					<Dialog onOpenChange={setShowDialog} open={showDialog}>
 						<DialogTrigger asChild>
@@ -95,7 +95,7 @@ export const JVMArgForm: React.FC<{
 					</Dialog>
 				</div>
 
-				<div className="flex flex-wrap gap-2 bg-input rounded-md shadow p-4">
+				<div className="bg-input flex flex-wrap gap-2 rounded-md p-4 shadow">
 					{state.args.map((e) => (
 						<Badge
 							onClick={() => {
@@ -103,7 +103,7 @@ export const JVMArgForm: React.FC<{
 								if (idx === -1) return;
 								change(state, { args: { $splice: [[idx, 1]] } });
 							}}
-							className="select-none cursor-alias"
+							className="cursor-alias select-none"
 							key={e}
 						>
 							{e}

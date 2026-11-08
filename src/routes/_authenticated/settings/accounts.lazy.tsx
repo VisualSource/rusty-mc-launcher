@@ -28,7 +28,7 @@ function AccountsSettings() {
 		<div className="space-y-6">
 			<div>
 				<h3 className="text-lg font-medium">Accounts</h3>
-				<p className="text-sm text-muted-foreground">
+				<p className="text-muted-foreground text-sm">
 					Update your account settings.
 				</p>
 			</div>
@@ -43,11 +43,11 @@ function AccountsSettings() {
 									key={acc.homeAccountId}
 									className="flex flex-row items-center justify-between rounded-lg border p-4"
 								>
-									<div className="flex gap-2 items-center">
+									<div className="flex items-center gap-2">
 										{(acc as Account).id ? (
 											<div
 												className={cn(
-													"h-12 w-12 border rounded-lg overflow-hidden",
+													"h-12 w-12 overflow-hidden rounded-lg border",
 													{
 														"border-accent-foreground":
 															account?.homeAccountId === acc.homeAccountId,
@@ -84,7 +84,7 @@ function AccountsSettings() {
 					</ul>
 				</div>
 				<div>
-					<div className="flex justify-between items-center mb-4 ">
+					<div className="mb-4 flex items-center justify-between">
 						<div className="mr-1">
 							<h3 className="text-lg font-medium">Modrinth Account</h3>
 						</div>
@@ -105,11 +105,11 @@ function AccountsSettings() {
 						>
 							{modrinthAccount ? (
 								<>
-									<LogOut className="h-4 w-4 mr-2" /> Logout
+									<LogOut className="mr-2 h-4 w-4" /> Logout
 								</>
 							) : (
 								<>
-									<LogIn className="h-4 w-4 mr-2" /> Login
+									<LogIn className="mr-2 h-4 w-4" /> Login
 								</>
 							)}
 						</Button>

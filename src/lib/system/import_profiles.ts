@@ -136,7 +136,7 @@ const import_profiles = async () => {
 					e.loader_version,
 					e.java_args,
 					e.resolution_width,
-					e.resolution_width,
+					e.resolution_height,
 					e.state,
 				]),
 			)};`;

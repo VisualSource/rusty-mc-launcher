@@ -142,7 +142,7 @@ const Footer = memo(() => {
 	};
 
 	return (
-		<footer className="flex h-16 shrink-0 grow-0 bg-background text-foreground shadow-sm border-t">
+		<footer className="bg-background text-foreground flex h-16 shrink-0 grow-0 border-t shadow-sm">
 			<AuthenticatedTemplate>
 				<div className="flex h-full w-full shrink items-center justify-start">
 					<Dialog open={openDialog} onOpenChange={setOpen}>
@@ -177,7 +177,7 @@ const Footer = memo(() => {
 													/>
 													<Label
 														htmlFor="modrinth"
-														className="flex flex-col items-center justify-between rounded-md border-2 border-muted bg-popover p-4 hover:bg-accent hover:text-accent-foreground peer-data-[state=checked]:border-primary [&:has([data-state=checked])]:border-primary"
+														className="border-muted bg-popover hover:bg-accent hover:text-accent-foreground peer-data-[state=checked]:border-primary [&:has([data-state=checked])]:border-primary flex flex-col items-center justify-between rounded-md border-2 p-4"
 													>
 														Modrinth
 													</Label>
@@ -190,7 +190,7 @@ const Footer = memo(() => {
 													/>
 													<Label
 														htmlFor="curseforge"
-														className="flex flex-col items-center justify-between rounded-md border-2 border-muted bg-popover p-4 hover:bg-accent hover:text-accent-foreground peer-data-[state=checked]:border-primary [&:has([data-state=checked])]:border-primary"
+														className="border-muted bg-popover hover:bg-accent hover:text-accent-foreground peer-data-[state=checked]:border-primary [&:has([data-state=checked])]:border-primary flex flex-col items-center justify-between rounded-md border-2 p-4"
 													>
 														CurseForge
 													</Label>
@@ -208,10 +208,10 @@ const Footer = memo(() => {
 							<DropdownMenuTrigger asChild>
 								<Button
 									variant="ghost"
-									className="group dark:hover:bg-transparent ml-2"
+									className="group ml-2 dark:hover:bg-transparent"
 								>
 									<PlusSquare className="text-muted-foreground group-hover:text-foreground transition-colors" />
-									<TypographyMuted className="transition-colors dark:group-hover:text-foreground">
+									<TypographyMuted className="dark:group-hover:text-foreground transition-colors">
 										Add
 									</TypographyMuted>
 								</Button>
@@ -267,7 +267,7 @@ const Footer = memo(() => {
 													{Math.floor(100 * (progress.amount / progress.max))}%
 												</span>
 											</TypographyMuted>
-											<Loader2 className="animate-spin h-4 w-4" />
+											<Loader2 className="h-4 w-4 animate-spin" />
 										</div>
 									</div>
 									<Progress
@@ -278,7 +278,7 @@ const Footer = memo(() => {
 							</div>
 						) : (
 							<div className="group inline-flex gap-2">
-								<Download className="group-hover:text-foreground text-muted-foreground  transition-colors" />
+								<Download className="group-hover:text-foreground text-muted-foreground transition-colors" />
 								<TypographyMuted className="group-hover:text-foreground transition-colors">
 									Manage Downloads
 								</TypographyMuted>

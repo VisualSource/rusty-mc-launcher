@@ -14,7 +14,7 @@ export const Toast: React.FC<ToastContentProps<ToastData>> = ({
 	closeToast,
 }) => {
 	return (
-		<div className="flex flex-col w-full">
+		<div className="flex w-full flex-col">
 			<div className="text-sm font-semibold [&+div]:text-xs">{data.title}</div>
 			<div className="text-sm opacity-90">{data.description}</div>
 			{showCloseBtn ? <ToastClose onClick={closeToast} /> : null}
@@ -30,7 +30,7 @@ const ToastClose: React.FC<React.ComponentProps<"button">> = ({
 		<button
 			type="button"
 			className={cn(
-				"absolute right-2 top-2 rounded-md p-1 text-foreground/50 opacity-0 transition-opacity hover:text-foreground focus:opacity-100 focus:outline-hidden focus:ring-2 group-hover:opacity-100 group-[.destructive]:text-red-300 hover:group-[.destructive]:text-red-50 focus:group-[.destructive]:ring-red-400 focus:group-[.destructive]:ring-offset-red-600",
+				"text-foreground/50 hover:text-foreground absolute top-2 right-2 rounded-md p-1 opacity-0 transition-opacity group-hover:opacity-100 group-[.destructive]:text-red-300 hover:group-[.destructive]:text-red-50 focus:opacity-100 focus:ring-2 focus:outline-hidden focus:group-[.destructive]:ring-red-400 focus:group-[.destructive]:ring-offset-red-600",
 				className,
 			)}
 			{...props}

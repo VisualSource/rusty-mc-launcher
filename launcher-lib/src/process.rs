@@ -7,7 +7,6 @@ use tokio::{
 use uuid::Uuid;
 
 use crate::{
-    database::RwDatabase,
     error::{Error, Result},
     launcher::logs,
 };
@@ -39,7 +38,7 @@ impl Processes {
         self.ptu.keys().cloned().collect::<Vec<String>>()
     }
 
-    pub fn remove_list(&mut self, uuids: &Vec<&String>) {
+    pub fn remove_list(&mut self, uuids: &[String]) {
         for uuid in uuids {
             self.remove(uuid);
         }
@@ -59,77 +58,6 @@ impl Processes {
             None
         }
     }
-
-    pub async fn remove_from_cache(
-        &mut self,
-        rwdb: &RwDatabase,
-        items: &Vec<String>,
-    ) -> Result<()> {
-        let db = rwdb.write().await;
-
-        for uuid in items {
-            self.remove(uuid);
-            sqlx::query!("DELETE FROM processes WHERE uuid = ?", uuid)
-                .execute(&db.0)
-                .await?;
-        }
-
-        Ok(())
-    }
-
-    /// Loads processes from db.
-    pub async fn load_cache(&mut self, rwdb: &RwDatabase) -> Result<()> {
-        let db = rwdb.write().await;
-
-        let processes: Vec<Process> = sqlx::query_as("SELECT * FROM processes;")
-            .fetch_all(&db.0)
-            .await?;
-        // delete old processes
-        sqlx::query("DELETE FROM processes;").execute(&db.0).await?;
-
-        let system = sysinfo::System::new();
-        for mut cache in processes {
-            if let Some(process) = system.process(sysinfo::Pid::from_u32(cache.pid as u32)) {
-                let name = process.name().to_string_lossy().to_string();
-                if cache.name != name {
-                    continue;
-                }
-                if let Some(exe) = process.exe() {
-                    if cache.exe != exe.to_string_lossy() {
-                        continue;
-                    }
-                } else {
-                    continue;
-                }
-
-                self.ptu
-                    .insert(cache.profile_id.clone(), cache.uuid.clone());
-
-                cache.child = InstanceType::Partial(process.pid().as_u32());
-                self.insert(cache);
-            }
-        }
-
-        Ok(())
-    }
-    pub async fn cache(&self, dbrw: &RwDatabase) -> Result<()> {
-        let db = dbrw.write().await;
-
-        for item in self.state.values() {
-            sqlx::query!(
-                "INSERT INTO processes VALUES (?,?,?,?,?);",
-                item.uuid,
-                item.pid,
-                item.name,
-                item.exe,
-                item.profile_id
-            )
-            .execute(&db.0)
-            .await?;
-        }
-
-        Ok(())
-    }
 }
 
 fn get_modified_time(file: &Path, now: &std::time::SystemTime) -> std::io::Result<bool> {
@@ -139,16 +67,14 @@ fn get_modified_time(file: &Path, now: &std::time::SystemTime) -> std::io::Resul
     Ok(&modified > now)
 }
 
-#[derive(Debug, sqlx::FromRow)]
+#[derive(Debug)]
 pub struct Process {
     pub pid: i64,
     pub uuid: String,
     pub name: String,
     pub exe: String,
     pub profile_id: String,
-    #[sqlx(skip)]
     pub child: InstanceType,
-    #[sqlx(skip)]
     pub startup_watcher: Option<tokio_util::sync::CancellationToken>,
 }
 
@@ -167,8 +93,9 @@ impl Process {
 
         let ps = Command::new(&exe)
             .current_dir(game_directory)
-            .stdout(std::process::Stdio::piped())
-            .stderr(std::process::Stdio::piped())
+            // nothing reads these; a full pipe would block the game. readiness comes from latest.log
+            .stdout(std::process::Stdio::null())
+            .stderr(std::process::Stdio::null())
             .args(args)
             .spawn()?;
 
@@ -177,7 +104,7 @@ impl Process {
         // =======================
 
         let pid = sysinfo::Pid::from_u32(ps.id().unwrap_or_default());
-        let mut system = sysinfo::System::new();
+        let mut system = sysinfo::System::new().map_err(|err| Error::Generic(err.to_string()))?;
 
         system.refresh_processes(sysinfo::ProcessesToUpdate::All, true);
 
@@ -206,11 +133,13 @@ impl Process {
         task::spawn(async move {
             let mut interval = tokio::time::interval(Duration::from_millis(250));
             let watched = pid;
-            // default is wait about 1min
+            // default is about 5 min (1200 ticks of 250ms)
             let max_ticks = max_wait_to_start.unwrap_or(1200) + 8;
             let mut log_file_ready = false;
             let mut tick_count = 0;
             let mut cursor = 0;
+            // unfinished last line of the previous read
+            let mut partial = String::new();
 
             'watcher: loop {
                 interval.tick().await;
@@ -243,7 +172,12 @@ impl Process {
                     match logs::get_latest_log_cursor(&log_file, cursor).await {
                         Ok(result) => {
                             cursor = result.cursor;
-                            for x in result.line.split('\n') {
+                            partial.push_str(&result.line);
+                            let complete = match partial.rfind('\n') {
+                                Some(end) => partial.drain(..=end).collect::<String>(),
+                                None => String::new(),
+                            };
+                            for x in complete.split('\n') {
                                 if x.contains("[Render thread/INFO]: Sound engine started") {
                                     log::debug!("Game is ready!");
                                     if let Err(err) = on_ready.send("ok".to_string()) {
@@ -264,11 +198,12 @@ impl Process {
                 }
 
                 if tick_count >= max_ticks {
-                    let mut system = sysinfo::System::new();
-                    system.refresh_processes(sysinfo::ProcessesToUpdate::All, true);
+                    if let Ok(mut system) = sysinfo::System::new() {
+                        system.refresh_processes(sysinfo::ProcessesToUpdate::All, true);
 
-                    if let Some(process) = system.process(watched) {
-                        process.kill();
+                        if let Some(process) = system.process(watched) {
+                            process.kill();
+                        }
                     }
 
                     log::debug!("Game failed to launch killing.");
@@ -299,7 +234,8 @@ impl Process {
                 Ok(child.try_wait()?.map(|x| x.code().unwrap_or_default()))
             }
             InstanceType::Partial(pid) => {
-                let mut system = sysinfo::System::new();
+                let mut system =
+                    sysinfo::System::new().map_err(|err| Error::Generic(err.to_string()))?;
                 let id = sysinfo::Pid::from_u32(*pid);
                 if system.refresh_processes(sysinfo::ProcessesToUpdate::Some(&[id]), true) == 0 {
                     return Ok(Some(0));
@@ -326,7 +262,8 @@ impl Process {
             InstanceType::Unknown => Err(Error::Generic("No active instance".to_string())),
             InstanceType::Full(child) => Ok(child.kill().await?),
             InstanceType::Partial(pid) => {
-                let mut system = sysinfo::System::new();
+                let mut system =
+                    sysinfo::System::new().map_err(|err| Error::Generic(err.to_string()))?;
                 let id = sysinfo::Pid::from_u32(*pid);
                 if system.refresh_processes(sysinfo::ProcessesToUpdate::Some(&[id]), true) == 1 {
                     if let Some(process) = system.process(id) {

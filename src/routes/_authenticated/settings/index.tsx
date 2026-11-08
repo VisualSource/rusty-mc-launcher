@@ -42,7 +42,7 @@ function SystemSettings() {
 		<div className="space-y-6">
 			<div>
 				<h3 className="text-lg font-medium">System</h3>
-				<p className="text-sm text-muted-foreground">
+				<p className="text-muted-foreground text-sm">
 					General application settings.
 				</p>
 			</div>
@@ -64,15 +64,15 @@ function SystemSettings() {
 					<table>
 						<tbody>
 							<tr>
-								<td className="text-left pr-4">App Name</td>
+								<td className="pr-4 text-left">App Name</td>
 								<td className="text-muted-foreground">{data.name}</td>
 							</tr>
 							<tr>
-								<td className="text-left pr-4">App Version</td>
+								<td className="pr-4 text-left">App Version</td>
 								<td className="text-muted-foreground">{data.version}</td>
 							</tr>
 							<tr>
-								<td className="text-left pr-4">Tauri Version</td>
+								<td className="pr-4 text-left">Tauri Version</td>
 								<td className="text-muted-foreground">{data.tauri}</td>
 							</tr>
 						</tbody>

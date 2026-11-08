@@ -49,8 +49,6 @@ fn main() {
             ))?;
             handle.plugin(tauri_plugin_updater::Builder::new().build())?;
             handle.plugin(tauri_plugin_dialog::init())?;
-
-            handle.plugin(tauri_plugin_dialog::init())?;
             handle.plugin(tauri_plugin_fs::init())?;
             handle.plugin(tauri_plugin_http::init())?;
             handle.plugin(tauri_plugin_opener::init())?;

@@ -48,7 +48,7 @@ const Index: React.FC = () => {
 	return (
 		<>
 			<Navbar />
-			<main className="overflow-x-hidden flex-1 flex flex-col scrollbar">
+			<main className="scrollbar flex flex-1 flex-col overflow-x-hidden">
 				<Outlet />
 			</main>
 			<Footer />
@@ -70,8 +70,8 @@ const Index: React.FC = () => {
 
 const ErrorPage: React.FC<ErrorComponentProps> = ({ error }) => {
 	return (
-		<div className="w-full h-full flex flex-col justify-center items-center gap-4">
-			<div className="flex flex-col justify-center items-center gap-4">
+		<div className="flex h-full w-full flex-col items-center justify-center gap-4">
+			<div className="flex flex-col items-center justify-center gap-4">
 				<AlertTriangle className="h-20 w-20 text-red-500" />
 				<TypographyH1 className="select-none">
 					Something went very wrong
@@ -83,10 +83,10 @@ const ErrorPage: React.FC<ErrorComponentProps> = ({ error }) => {
 			</Button>
 
 			<details className="h-14 w-96">
-				<summary className="text-sm text-muted-foreground">Show Error</summary>
+				<summary className="text-muted-foreground text-sm">Show Error</summary>
 
-				<div className="border rounded-lg p-2 bg-zinc-800">
-					<code className="text-red-500 text-sm italic">{error.message}</code>
+				<div className="rounded-lg border bg-zinc-800 p-2">
+					<code className="text-sm text-red-500 italic">{error.message}</code>
 				</div>
 			</details>
 		</div>

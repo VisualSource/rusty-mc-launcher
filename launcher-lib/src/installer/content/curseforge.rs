@@ -20,7 +20,7 @@ use crate::{
 use futures::StreamExt;
 use normalize_path::NormalizePath;
 use serde::Deserialize;
-use std::{os::windows::fs::MetadataExt, path::PathBuf, str::FromStr, time::Duration};
+use std::{path::PathBuf, str::FromStr, time::Duration};
 use tauri::Url;
 use urlencoding::encode;
 use uuid::Uuid;
@@ -186,6 +186,9 @@ pub async fn install_curseforge_modpack(
                 .get(project_file)
                 .ok_or_else(|| Error::Generic("Failed to get project file".to_string()))?;
 
+            if !utils::is_safe_relative_path(&version.name) || version.name.contains(['/', '\\']) {
+                return Err(Error::Generic(format!("File name is not allowed: {}", version.name)));
+            }
             let output = content_dir.join(&version.name).normalize();
 
             let id_s = version.id.to_string();
@@ -200,7 +203,7 @@ pub async fn install_curseforge_modpack(
             utils::download_file(&download_url, &output, None, None).await?;
 
             let file_meta = tokio::fs::metadata(&output).await?;
-            let on_disk = file_meta.file_size();
+            let on_disk = file_meta.len();
             if on_disk != version.filesize {
                 return Err(Error::Generic(format!(
                     "On disk file size does not match expected file size. {} bytes | {} bytes for {}",
@@ -255,15 +258,7 @@ pub async fn install_curseforge_modpack(
         insert_bluk_profile_content(data, &wdb).await?;
     }
 
-    compression::extract_dir(
-        &mut archive,
-        &pack.overrides,
-        &profile_direcotry,
-        // TODO: use pack.overrides prop to replace the file path rather then have it hard coded
-        Some(|file| file.replace("overrides", "")),
-        false,
-    )
-    .await?;
+    compression::extract_dir(&mut archive, &pack.overrides, &profile_direcotry, false).await?;
 
     on_event
         .send(crate::events::DownloadEvent::Progress {

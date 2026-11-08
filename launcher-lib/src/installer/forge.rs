@@ -279,14 +279,7 @@ pub async fn run_installer(
         log::debug!("Extracting files from dir");
         // extract libs in installer jar
         let libraries_directory = runtime_directory.join("libraries");
-        compression::extract_dir(
-            &mut archive,
-            "maven",
-            &libraries_directory,
-            Some(|filepath| filepath.replace("maven", "")),
-            false,
-        )
-        .await?;
+        compression::extract_dir(&mut archive, "maven", &libraries_directory, false).await?;
 
         log::debug!("Extract file client.lzma");
         // extract client.lzma

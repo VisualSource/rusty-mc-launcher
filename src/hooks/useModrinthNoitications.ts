@@ -128,7 +128,7 @@ export const useModrinthNotifications = () => {
 			.then(() =>
 				queryClient.invalidateQueries({ queryKey: [NOTIFICATION_KEY] }),
 			);
-	}, [modrinthUser, data?.notifcations, modrinth.readNotifications]);
+	}, [modrinthUser, data?.notifcations, modrinth]);
 
 	const clear = useCallback(() => {
 		if (!modrinthUser) return;
@@ -139,7 +139,7 @@ export const useModrinthNotifications = () => {
 			.then(() =>
 				queryClient.invalidateQueries({ queryKey: [NOTIFICATION_KEY] }),
 			);
-	}, [modrinthUser, data?.notifcations, modrinth.deleteNotifications]);
+	}, [modrinthUser, data?.notifcations, modrinth]);
 
 	const remove = useCallback(
 		(id: Id) => {
@@ -150,7 +150,7 @@ export const useModrinthNotifications = () => {
 				}),
 			);
 		},
-		[modrinthUser, modrinth.deleteNotification],
+		[modrinthUser, modrinth],
 	);
 
 	return {

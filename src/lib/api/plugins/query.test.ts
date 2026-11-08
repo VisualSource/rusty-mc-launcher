@@ -1,6 +1,6 @@
 import { expect, test, describe, afterEach, beforeEach } from "vitest";
 import { mockIPC, clearMocks } from "@tauri-apps/api/mocks";
-import { query, type QueryResult } from "./query";
+import { query, transaction, bulk, type QueryResult } from "./query";
 
 // Window object is required for testing ipc.
 // this function below is a modified version of the one in tauri mocks module
@@ -111,5 +111,27 @@ describe("Query Plugin", () => {
         const value = await stmt.get();
 
         expect(value).toStrictEqual(new ExampleClass({ a: "c", b: "d" }));
+    });
+
+    test("transaction() escapes values and fills bulk()", async () => {
+        let sent = "";
+        //@ts-ignore
+        mockIPC((cmd, args) => {
+            if (cmd === "plugin:rmcl-query|execute") {
+                sent = (args as { query: string }).query;
+                return [0, 0];
+            }
+            return null;
+        });
+
+        await transaction((tx) => {
+            tx`INSERT INTO profiles (name, note) VALUES (${"Steve's pack"}, ${"$' $& $2"});`;
+            tx`INSERT INTO t (a, b) VALUES ${bulk([["x", 1], [null, true]])};`;
+        });
+
+        expect(sent).toBe(
+            "BEGIN;INSERT INTO profiles (name, note) VALUES ('Steve''s pack', '$'' $& $2');" +
+            "INSERT INTO t (a, b) VALUES ('x',1),(NULL,TRUE);;COMMIT;",
+        );
     });
 });

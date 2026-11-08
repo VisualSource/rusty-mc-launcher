@@ -26,7 +26,7 @@ export const MemorySlider: React.FC<{
     const [state, setState] = useState([value]);
 
     return (
-        <div className="grow items-center w-full my-2">
+        <div className="my-2 w-full grow items-center">
             <MarkedSlider
                 name={name}
                 onValueCommit={(value) => onChange(value[0])}
@@ -36,13 +36,13 @@ export const MemorySlider: React.FC<{
                 max={max}
                 step={1}
             />
-            <div className="mt-1.5 flex flex-row relative w-full">
+            <div className="relative mt-1.5 flex w-full flex-row">
                 {ticks.map((v) => (
                     <span
                         key={`maxMemory-${v}`}
                         style={{ width: `${100 / ticks.length}%`, maxWidth: "none" }}
-                        className={cn("text-sm font-light text-center", {
-                            "text-10 opacity-40 select-none touch-none":
+                        className={cn("text-center text-sm font-light", {
+                            "text-10 touch-none opacity-40 select-none":
                                 v >= 0 && v <= max,
                         })}
                         role="presentation"

@@ -6591,22 +6591,16 @@
           "markdownDescription": "Denies the restart command without any pre-configured scope."
         },
         {
-          "description": "Default permissions for the rmcl-auth plugin\n#### This default permission set includes:\n\n- `allow-authenticate`\n- `allow-logout`\n- `allow-refresh`",
+          "description": "Default permissions for the rmcl-auth plugin\n#### This default permission set includes:\n\n- `allow-authenticate`\n- `allow-refresh`",
           "type": "string",
           "const": "rmcl-auth:default",
-          "markdownDescription": "Default permissions for the rmcl-auth plugin\n#### This default permission set includes:\n\n- `allow-authenticate`\n- `allow-logout`\n- `allow-refresh`"
+          "markdownDescription": "Default permissions for the rmcl-auth plugin\n#### This default permission set includes:\n\n- `allow-authenticate`\n- `allow-refresh`"
         },
         {
           "description": "Allow to start authentication flow",
           "type": "string",
           "const": "rmcl-auth:allow-authenticate",
           "markdownDescription": "Allow to start authentication flow"
-        },
-        {
-          "description": "Allow logout",
-          "type": "string",
-          "const": "rmcl-auth:allow-logout",
-          "markdownDescription": "Allow logout"
         },
         {
           "description": "Allow refresh",

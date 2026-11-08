@@ -104,7 +104,7 @@ export const EditContainer: React.FC<{
 
 	const [, drop] = useDrop(() => ({ accept: ItemTypes.CARD }));
 	return (
-		<div className="space-y-4 container" ref={drop}>
+		<div className="container space-y-4" ref={drop}>
 			<Button
 				onClick={() => {
 					queryClient.invalidateQueries({ queryKey: ["HOME_LAYOUT"] });

@@ -41,7 +41,7 @@ export const Route = createFileRoute(
 		),
 	pendingComponent: () => <Loading />,
 	notFoundComponent: () => (
-		<div className="p-2 text-2xl h-full w-full flex justify-center items-center">
+		<div className="flex h-full w-full items-center justify-center p-2 text-2xl">
 			<div className="inline-block px-2">
 				<AlertTriangle />
 			</div>
@@ -59,7 +59,7 @@ function ProfilePage() {
 	return (
 		<div className="grid h-full grid-cols-12 p-2">
 			<div className="col-span-3 h-full space-y-4 rounded-lg bg-zinc-900 p-2 shadow-md">
-				<div className="flex gap-2 justify-center">
+				<div className="flex justify-center gap-2">
 					<Avatar className="h-28 w-28 rounded-3xl bg-zinc-600 shadow-xl">
 						<AvatarFallback className="rounded-none bg-transparent">
 							<Box className="h-14 w-14" />
@@ -68,14 +68,14 @@ function ProfilePage() {
 					</Avatar>
 				</div>
 				<div>
-					<h1 className="line-clamp-2 text-wrap text-lg font-bold">
+					<h1 className="line-clamp-2 text-lg font-bold text-wrap">
 						{data.name}
 					</h1>
 					<p className="flex text-sm">
 						{data.loader.replace(/^./, data.loader[0].toUpperCase())}{" "}
 						{data.version}
 					</p>
-					<span className="text-xs text-muted-foreground">
+					<span className="text-muted-foreground text-xs">
 						<span className="font-bold">Last Played: </span>
 						<span>
 							{data.last_played

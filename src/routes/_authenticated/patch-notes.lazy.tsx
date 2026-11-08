@@ -27,7 +27,7 @@ function PatchNotes() {
 	if (error) throw error;
 	// 			className="prose prose-invert container max-w-(--breakpoint-md)"
 	return (
-		<div className="w-full h-full flex flex-col bg-accent/50 overflow-y-auto scrollbar py-4">
+		<div className="bg-accent/50 scrollbar flex h-full w-full flex-col overflow-y-auto py-4">
 			<article className="prose prose-invert container max-w-(--breakpoint-md)">
 				<ReactMarkdown
 					components={{

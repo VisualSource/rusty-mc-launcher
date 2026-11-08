@@ -1,5 +1,5 @@
 import debounce from "lodash.debounce";
-import { memo, useCallback } from "react";
+import { memo, useMemo } from "react";
 
 import {
 	Select,
@@ -15,31 +15,32 @@ import { Label } from "../ui/label";
 
 export const SearchBar: React.FC = memo(() => {
 	const search = useSearch();
-	const queryHandler = useCallback(
-		debounce(
-			(
-				ev:
-					| React.FormEvent<HTMLFormElement>
-					| React.ChangeEvent<HTMLInputElement>,
-			) => {
-				let query = "";
-				if (ev.type === "submit") {
-					const data = new FormData(ev.target as HTMLFormElement);
-					query = data.get("query")?.toString() ?? "";
-				} else {
-					query = (ev.target as HTMLInputElement).value;
-				}
+	const queryHandler = useMemo(
+		() =>
+			debounce(
+				(
+					ev:
+						| React.FormEvent<HTMLFormElement>
+						| React.ChangeEvent<HTMLInputElement>,
+				) => {
+					let query = "";
+					if (ev.type === "submit") {
+						const data = new FormData(ev.target as HTMLFormElement);
+						query = data.get("query")?.toString() ?? "";
+					} else {
+						query = (ev.target as HTMLInputElement).value;
+					}
 
-				searchManager.setOffset(0).setQuery(query).update();
-			},
-			500,
-		),
+					searchManager.setOffset(0).setQuery(query).update();
+				},
+				500,
+			),
 		[],
 	);
 
 	return (
 		<header className="flex px-4 py-4">
-			<search className="flex w-full gap-4 items-center">
+			<search className="flex w-full items-center gap-4">
 				<form
 					className="w-full"
 					onSubmit={(ev) => {

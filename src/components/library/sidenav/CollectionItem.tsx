@@ -10,7 +10,7 @@ const CollectionItem: React.FC<{
 	icon: string;
 }> = memo(({ uuid, name, icon }) => {
 	return (
-		<li className="py-1 pl-3 pr-1 text-foreground hover:bg-accent/30 @4xs/main:pl-5">
+		<li className="text-foreground hover:bg-accent/30 @4xs/main:pl-5 py-1 pr-1 pl-3">
 			<Link
 				to="/profile/$id"
 				params={{ id: uuid }}
