@@ -6,7 +6,7 @@ import { ask } from "@tauri-apps/plugin-dialog";
 import { join } from "@tauri-apps/api/path";
 import { useForm } from "react-hook-form";
 import { useEffect, useRef } from "react";
-import debounce from "lodash.debounce";
+import { debounce } from "es-toolkit/function";
 
 import {
 	AlertDialog,
