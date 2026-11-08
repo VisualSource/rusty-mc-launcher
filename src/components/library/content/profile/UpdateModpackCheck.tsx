@@ -49,7 +49,7 @@ export const UpdateModpackCheck: React.FC<{
 					});
 					if (error) throw error;
 					const version = versions?.at(0);
-					if (!version || !version?.version_number)
+					if (!version?.version_number)
 						throw new Error("Failed to get lastest version for modpack");
 
 					const hasUpdate =

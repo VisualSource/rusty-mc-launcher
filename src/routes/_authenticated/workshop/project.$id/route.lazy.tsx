@@ -318,8 +318,8 @@ function Project() {
 							<section>
 								<TypographyH4>Mod Loaders</TypographyH4>
 								<div className="ml-4">
-									{project.loaders?.map((value, i) => (
-										<Badge key={`${value}_${i + 1}`}>{value}</Badge>
+									{project.loaders?.map((value) => (
+										<Badge key={value}>{value}</Badge>
 									))}
 								</div>
 							</section>
@@ -332,8 +332,8 @@ function Project() {
 									{project.game_versions
 										.toReversed()
 										.slice(0, 6)
-										.map((value, i) => (
-											<Badge key={`${value}_${i + 1}`}>{value}</Badge>
+										.map((value) => (
+											<Badge key={value}>{value}</Badge>
 										))}
 								</div>
 								<details>
@@ -341,8 +341,8 @@ function Project() {
 									{project.game_versions
 										.toReversed()
 										.slice(6)
-										.map((value, i) => (
-											<Badge key={`${value}_${i + 1}`}>{value}</Badge>
+										.map((value) => (
+											<Badge key={value}>{value}</Badge>
 										))}
 								</details>
 							</section>

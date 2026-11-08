@@ -79,7 +79,10 @@ export const SearchBar: React.FC = memo(() => {
 				<Select
 					defaultValue={search.limit.toString()}
 					onValueChange={(e) => {
-						searchManager.setLimit(Number.parseInt(e)).setOffset(0).update();
+						searchManager
+							.setLimit(Number.parseInt(e, 10))
+							.setOffset(0)
+							.update();
 					}}
 				>
 					<SelectTrigger className="max-w-min">

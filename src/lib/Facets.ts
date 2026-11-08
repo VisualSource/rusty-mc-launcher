@@ -60,7 +60,7 @@ export class Facets {
 		return this;
 	}
 	public toggleVersion(name: string): this {
-		const idx = this.facets.versions.findIndex((e) => e === name);
+		const idx = this.facets.versions.indexOf(name);
 		if (idx === -1) {
 			this.facets.versions.push(name);
 			return this;
@@ -69,7 +69,7 @@ export class Facets {
 		return this;
 	}
 	public toggleLoader(name: string): this {
-		const idx = this.facets.loaders.findIndex((e) => e === name);
+		const idx = this.facets.loaders.indexOf(name);
 		if (idx === -1) {
 			this.facets.loaders.push(name);
 			return this;
@@ -78,7 +78,7 @@ export class Facets {
 		return this;
 	}
 	public toggleCategory(name: string): this {
-		const idx = this.facets.categories.findIndex((e) => e === name);
+		const idx = this.facets.categories.indexOf(name);
 		if (idx === -1) {
 			this.facets.categories.push(name);
 			return this;

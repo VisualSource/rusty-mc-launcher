@@ -90,11 +90,16 @@ function AccountsSettings() {
 						</div>
 						<Button
 							onClick={() =>
-								modrinthAccount ? modrinth.logout() : toastAwaitProimse(modrinth.loginPopup(), {
-									loading: "Logging in",
-									error: "Failed to login",
-									success: { title: "Success", text: "Logged into your modrinth account!" }
-								})
+								modrinthAccount
+									? modrinth.logout()
+									: toastAwaitProimse(modrinth.loginPopup(), {
+											loading: "Logging in",
+											error: "Failed to login",
+											success: {
+												title: "Success",
+												text: "Logged into your modrinth account!",
+											},
+										})
 							}
 							size="sm"
 						>
@@ -114,35 +119,29 @@ function AccountsSettings() {
 							<li className="flex flex-row items-center justify-center rounded-lg border p-4">
 								Loading Account Details
 							</li>
+						) : modrinthAccount ? (
+							<li
+								key={modrinthAccount.id}
+								className="flex flex-row items-center gap-4 rounded-lg border p-4"
+							>
+								<Avatar>
+									<AvatarFallback>
+										<User2 />
+									</AvatarFallback>
+									<AvatarImage src={modrinthAccount.avatar_url} />
+								</Avatar>
+								<div className="flex flex-col">
+									<span className="text-lg">{modrinthAccount.username}</span>
+									<span className="text-muted-foreground text-sm">
+										{modrinthAccount.name ?? modrinthAccount.email}
+									</span>
+								</div>
+							</li>
 						) : (
-							<>
-								{modrinthAccount ? (
-									<li
-										key={modrinthAccount.id}
-										className="flex flex-row items-center gap-4 rounded-lg border p-4"
-									>
-										<Avatar>
-											<AvatarFallback>
-												<User2 />
-											</AvatarFallback>
-											<AvatarImage src={modrinthAccount.avatar_url} />
-										</Avatar>
-										<div className="flex flex-col">
-											<span className="text-lg">
-												{modrinthAccount.username}
-											</span>
-											<span className="text-muted-foreground text-sm">
-												{modrinthAccount.name ?? modrinthAccount.email}
-											</span>
-										</div>
-									</li>
-								) : (
-									<li className="flex flex-row items-center justify-center rounded-lg border p-4">
-										<Users2 className="mr-2" />
-										No Modrinth account
-									</li>
-								)}
-							</>
+							<li className="flex flex-row items-center justify-center rounded-lg border p-4">
+								<Users2 className="mr-2" />
+								No Modrinth account
+							</li>
 						)}
 					</ul>
 				</div>

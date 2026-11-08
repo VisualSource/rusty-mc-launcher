@@ -1,5 +1,5 @@
 import { useSuspenseQueries } from "@tanstack/react-query";
-import { memo, useMemo } from "react";
+import { useMemo } from "react";
 
 import {
 	categoryList,

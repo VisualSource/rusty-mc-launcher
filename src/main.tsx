@@ -5,10 +5,10 @@ import { error, info } from "@tauri-apps/plugin-log";
 import { listen } from "@tauri-apps/api/event";
 import { MsalProvider } from "@azure/msal-react";
 import { createRoot } from "react-dom/client";
-import Shake, { } from "@shakebugs/browser";
+import Shake from "@shakebugs/browser";
 import { StrictMode } from "react";
-import '@fontsource-variable/geist';
-import '@fontsource-variable/geist-mono';
+import "@fontsource-variable/geist";
+import "@fontsource-variable/geist-mono";
 
 import { ModrinthProvider } from "./components/providers/ModrinthProvider";
 import { ProcessProvider } from "@component/providers/ProcessProvider";
@@ -51,7 +51,7 @@ listen<string>("rmcl-content-install-failed", (ev) => {
 
 const msa = getPCA();
 const mca = new ModrinthClientApplication();
-mca.initialize().catch(e => console.error(e));
+mca.initialize().catch((e) => console.error(e));
 
 // biome-ignore lint/style/noNonNullAssertion: The dom element with id "root" shall be there.
 const root = createRoot(document.getElementById("root")!);

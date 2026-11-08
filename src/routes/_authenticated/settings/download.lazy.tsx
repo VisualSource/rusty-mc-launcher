@@ -195,11 +195,8 @@ function DownloadSettings() {
 					All installed versions of minecraft.
 				</p>
 				<ul className="w-full max-h-32 overflow-y-scroll divide-y">
-					{data.versions.map((version, key) => (
-						<li
-							className="hover:bg-gray-300/10"
-							key={`${version.name}_${key + 1}`}
-						>
+					{data.versions.map((version) => (
+						<li className="hover:bg-gray-300/10" key={version.name}>
 							<button type="button" className="p-2 w-full text-left">
 								{version.name}
 							</button>
@@ -214,11 +211,8 @@ function DownloadSettings() {
 					All installed java versions.
 				</p>
 				<ul className="w-full max-h-32 overflow-y-scroll divide-y">
-					{data.java.map((version, key) => (
-						<li
-							className="hover:bg-gray-300/10"
-							key={`${version.name}_${key + 1}`}
-						>
+					{data.java.map((version) => (
+						<li className="hover:bg-gray-300/10" key={version.name}>
 							<button type="button" className="p-2 w-full text-left">
 								{version.name}
 							</button>

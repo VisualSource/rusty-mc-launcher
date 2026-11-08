@@ -488,7 +488,7 @@ class CustomPublicClientApplication implements IPublicClientApplication {
 		>,
 	): Promise<AuthenticationResultExtended> {
 		const claims = microsoft.claims;
-		if (!claims || !claims.sub || !claims.preferred_username || !claims.aud)
+		if (!claims?.sub || !claims.preferred_username || !claims.aud)
 			throw new Error("Missing id_token claims");
 
 		const tokens = new Token({

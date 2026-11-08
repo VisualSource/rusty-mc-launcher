@@ -22,7 +22,11 @@ import { Loading } from "@/components/Loading";
 import { Input } from "@/components/ui/input";
 import { toastSuccess } from "@/lib/toast";
 
-type State = { exitOnStart: boolean; copyOptionsFrom?: string, maxLaunchWait?: number };
+type State = {
+	exitOnStart: boolean;
+	copyOptionsFrom?: string;
+	maxLaunchWait?: number;
+};
 
 const OPTION_EXIT_ON_START = "option.exit_on_start";
 const OPTION_COPY_SETTINGS = "option.copy_settings_from";
@@ -56,18 +60,20 @@ function GameSettings() {
 	const form = useForm<State>({
 		async defaultValues() {
 			try {
-				const [exitOnStart, copyOptionsFrom, maxLaunchWait] = await Promise.all([
-					isOption(OPTION_EXIT_ON_START, "TRUE"),
-					getConfig(OPTION_COPY_SETTINGS).then((e) => e?.value),
-					getConfig(OPTION_MAX_LAUNCH_WAIT).then(e => {
-						if (!e?.value) return;
-						const ticks = Number.parseInt(e.value);
-						return millisecondsToMinutes(ticks * 250);
-					})
-				]);
+				const [exitOnStart, copyOptionsFrom, maxLaunchWait] = await Promise.all(
+					[
+						isOption(OPTION_EXIT_ON_START, "TRUE"),
+						getConfig(OPTION_COPY_SETTINGS).then((e) => e?.value),
+						getConfig(OPTION_MAX_LAUNCH_WAIT).then((e) => {
+							if (!e?.value) return;
+							const ticks = Number.parseInt(e.value, 10);
+							return millisecondsToMinutes(ticks * 250);
+						}),
+					],
+				);
 
 				return { exitOnStart, copyOptionsFrom, maxLaunchWait };
-			} catch (error) {
+			} catch (_error) {
 				return { exitOnStart: false };
 			}
 		},
@@ -110,7 +116,11 @@ function GameSettings() {
 										<FormLabel>Copy Options From</FormLabel>
 										<FormControl>
 											<div className="flex gap-2">
-												<Input placeholder="C:\.minecraft\options.txt" readOnly value={field.value} />
+												<Input
+													placeholder="C:\.minecraft\options.txt"
+													readOnly
+													value={field.value}
+												/>
 												<Button
 													title="Open"
 													type="button"
@@ -164,21 +174,32 @@ function GameSettings() {
 							)}
 						/>
 
-						<FormField name="maxLaunchWait" control={form.control} rules={{
-							min: { message: "Min wait time is a 1min", value: 1 },
-							max: { message: "Outside the max wait time", value: 30 },
-						}} render={({ field }) => (
-							<FormItem>
-								<FormLabel>Max Launch Wait</FormLabel>
-								<FormControl>
-									<Input placeholder="1 minute" {...field} type="number" step="1" />
-								</FormControl>
-								<FormDescription>
-									The max amount of time the launcher will wait for minecraft to launch. (Default 5 minutes)
-								</FormDescription>
-								<FormMessage />
-							</FormItem>
-						)} />
+						<FormField
+							name="maxLaunchWait"
+							control={form.control}
+							rules={{
+								min: { message: "Min wait time is a 1min", value: 1 },
+								max: { message: "Outside the max wait time", value: 30 },
+							}}
+							render={({ field }) => (
+								<FormItem>
+									<FormLabel>Max Launch Wait</FormLabel>
+									<FormControl>
+										<Input
+											placeholder="1 minute"
+											{...field}
+											type="number"
+											step="1"
+										/>
+									</FormControl>
+									<FormDescription>
+										The max amount of time the launcher will wait for minecraft
+										to launch. (Default 5 minutes)
+									</FormDescription>
+									<FormMessage />
+								</FormItem>
+							)}
+						/>
 
 						<div className="flex w-full justify-end">
 							<Button type="submit">Save</Button>

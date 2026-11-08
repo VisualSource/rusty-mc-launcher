@@ -25,7 +25,7 @@ const Index: React.FC = () => {
 	useEffect(() => {
 		const listen = onOpenUrl((urls) => {
 			const url = urls.at(0);
-			if (!url || !url.startsWith("rmcl://curseforge/")) return;
+			if (!url?.startsWith("rmcl://curseforge/")) return;
 			const id = url.replace("rmcl://curseforge/", "");
 
 			navigate({

@@ -1,14 +1,11 @@
 import { invoke, type Channel } from "@tauri-apps/api/core";
 import type { z } from "zod";
-import {
-	getCategoriesFromProfile,
-	UNCATEGORIZEDP_GUID,
-} from "@/lib/models/categories";
+import { getCategoriesFromProfile } from "@/lib/models/categories";
 import { ContentType } from "@/lib/models/download_queue";
 import type { Profile } from "@/lib/models/profiles";
-import { bulk, query, transaction } from "./query";
+import { query, transaction } from "./query";
 import { queryClient } from "../queryClient";
-import { CATEGORIES_KEY, CATEGORY_KEY } from "@/hooks/keys";
+import { CATEGORY_KEY } from "@/hooks/keys";
 import { exists } from "@tauri-apps/plugin-fs";
 
 export type DownloadCurrentItem = {
@@ -19,27 +16,27 @@ export type DownloadCurrentItem = {
 };
 export type DownloadEvent =
 	| {
-		event: "init";
-		data: DownloadCurrentItem;
-	}
+			event: "init";
+			data: DownloadCurrentItem;
+	  }
 	| {
-		event: "started";
-		data: {
-			max_progress: number;
-			message: string;
-		};
-	}
+			event: "started";
+			data: {
+				max_progress: number;
+				message: string;
+			};
+	  }
 	| {
-		event: "progress";
-		data: {
-			amount?: number;
-			message?: string;
-		};
-	}
+			event: "progress";
+			data: {
+				amount?: number;
+				message?: string;
+			};
+	  }
 	| { event: "finished"; data: unknown }
 	| { event: "refreshProfile" }
-	| { event: "toast", data: { status: string; message: string } }
-	| { event: "invalidateQuery", data: { query_key: string[] } };
+	| { event: "toast"; data: { status: string; message: string } }
+	| { event: "invalidateQuery"; data: { query_key: string[] } };
 
 export async function registerDownloadListener(
 	channel: Channel<DownloadEvent>,
@@ -123,7 +120,7 @@ export async function copyProfile(oldProfile: Profile, newProfile: string) {
 			${oldProfile.state},
 			${oldProfile.is_modpack});`;
 		tx`CREATE TEMPORARY TABLE copy_profile_row AS SELECT * FROM profile_content WHERE profile = ${oldProfile.id};`;
-		tx`UPDATE copy_profile_row SET profile = ${newProfile};`
+		tx`UPDATE copy_profile_row SET profile = ${newProfile};`;
 		tx`INSERT INTO profile_content SELECT * FROM copy_profile_row;`;
 		tx`DROP TABLE copy_profile_row;`;
 	});

@@ -119,6 +119,7 @@ export const PatchNotesSkeletons: React.FC = memo(() => {
 	return (
 		<>
 			{Array.from({ length: 10 }).map((_, i) => (
+				// biome-ignore lint/suspicious/noArrayIndexKey: static skeleton placeholders have no identity
 				<div className="space-y-3 w-[150px]" key={`fav_profile_skel_${i + 1}`}>
 					<div className="overflow-hidden rounded-md">
 						<Skeleton className="rounded-lg w-[150px] h-[200px]" />

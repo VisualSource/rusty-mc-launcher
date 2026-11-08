@@ -52,16 +52,11 @@ const CategorySelectCore: React.FC<{ profile: string }> = ({ profile }) => {
 					type="button"
 				>
 					{data?.length ? (
-						<>
-							{data.map((item) => (
-								<Badge variant="default" key={item.id}>
-									{
-										categoryList.find((e) => e.metadata === item.category)
-											?.value
-									}
-								</Badge>
-							))}
-						</>
+						data.map((item) => (
+							<Badge variant="default" key={item.id}>
+								{categoryList.find((e) => e.metadata === item.category)?.value}
+							</Badge>
+						))
 					) : (
 						<>Select Categories</>
 					)}

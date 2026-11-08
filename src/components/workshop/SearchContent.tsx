@@ -74,6 +74,7 @@ export const SearchContent: React.FC = () => {
 		return (
 			<>
 				{Array.from({ length: search.limit }).map((_, i) => (
+					// biome-ignore lint/suspicious/noArrayIndexKey: static skeleton placeholders have no identity
 					<Card key={`skeletion_${i + 1}`}>
 						<CardHeader className="flex-row gap-4 space-y-0 pb-2">
 							<Skeleton className="h-12 w-12 rounded-full" />

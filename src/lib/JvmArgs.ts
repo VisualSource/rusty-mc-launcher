@@ -11,7 +11,7 @@ export function parseJVMArgs(value: string | undefined | null) {
 		if (arg) {
 			const target = arg.match(/-Xmx(?<value>\d+)(?<size>[KMGkmg])/);
 			if (target?.groups) {
-				memory = Number.parseInt(target.groups.value);
+				memory = Number.parseInt(target.groups.value, 10);
 			}
 		}
 	}

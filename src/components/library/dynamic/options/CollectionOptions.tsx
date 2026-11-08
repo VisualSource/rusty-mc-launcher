@@ -15,35 +15,33 @@ function CollectionOptions({ card, updateCard }: OptsProps) {
 	const cats = useCategories();
 
 	return (
-		<>
-			<Command>
-				<CommandInput placeholder="Search categories" />
-				<CommandList>
-					<CommandEmpty>No collections found</CommandEmpty>
-					{cats.map((e) => (
-						<CommandItem
-							onSelect={() => {
-								updateCard(card.id, {
-									params: {
-										id: { $set: e.metadata },
-									},
-								});
-							}}
-							key={e.key}
-							value={e.metadata as string}
-						>
-							<Check
-								className={cn(
-									"mr-2 h-4 w-4",
-									card.params.id === e.metadata ? "opacity-100" : "opacity-0",
-								)}
-							/>
-							{e.value}
-						</CommandItem>
-					))}
-				</CommandList>
-			</Command>
-		</>
+		<Command>
+			<CommandInput placeholder="Search categories" />
+			<CommandList>
+				<CommandEmpty>No collections found</CommandEmpty>
+				{cats.map((e) => (
+					<CommandItem
+						onSelect={() => {
+							updateCard(card.id, {
+								params: {
+									id: { $set: e.metadata },
+								},
+							});
+						}}
+						key={e.key}
+						value={e.metadata as string}
+					>
+						<Check
+							className={cn(
+								"mr-2 h-4 w-4",
+								card.params.id === e.metadata ? "opacity-100" : "opacity-0",
+							)}
+						/>
+						{e.value}
+					</CommandItem>
+				))}
+			</CommandList>
+		</Command>
 	);
 }
 

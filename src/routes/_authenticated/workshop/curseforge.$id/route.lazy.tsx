@@ -119,8 +119,8 @@ function Project() {
 						<section className="space-y-2">
 							<TypographyH4>Categories</TypographyH4>
 							<ul className="space-y-2 ml-4">
-								{data.categories.map((e, i) => (
-									<li key={`cat_${i + 1}`}>
+								{data.categories.map((e) => (
+									<li key={e}>
 										<Badge>{e}</Badge>
 									</li>
 								))}
@@ -152,16 +152,16 @@ function Project() {
 								{data.versions_list
 									.toReversed()
 									.slice(0, 6)
-									.map((value, i) => (
-										<Badge key={`${value}_${i + 1}`}>{value}</Badge>
+									.map((value) => (
+										<Badge key={value}>{value}</Badge>
 									))}
 								<details>
 									<summary>View More</summary>
 									{data.versions_list
 										.toReversed()
 										.slice(6)
-										.map((value, i) => (
-											<Badge key={`${value}_${i + 1}`}>{value}</Badge>
+										.map((value) => (
+											<Badge key={value}>{value}</Badge>
 										))}
 								</details>
 							</section>

@@ -125,6 +125,7 @@ function Carousel({
 			<section
 				onKeyDownCapture={handleKeyDown}
 				className={cn("relative", className)}
+				aria-label="Carousel"
 				aria-roledescription="carousel"
 				data-slot="carousel"
 				{...props}
@@ -160,6 +161,7 @@ function CarouselItem({ className, ...props }: React.ComponentProps<"div">) {
 	const { orientation } = useCarousel();
 
 	return (
+		// biome-ignore lint/a11y/useSemanticElements: WAI-ARIA carousel pattern uses role=group for slides; <fieldset> is for forms
 		<div
 			role="group"
 			aria-roledescription="slide"

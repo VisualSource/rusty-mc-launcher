@@ -13,6 +13,7 @@ export const WorkshopContentMediumSkeleton: React.FC = memo(() => {
 	return (
 		<>
 			{Array.from({ length: 8 }).map((_, i) => (
+				// biome-ignore lint/suspicious/noArrayIndexKey: static skeleton placeholders have no identity
 				<div className="space-y-3 w-[200px]" key={`fav_profile_skel_${i + 1}`}>
 					<div className="space-y-1 text-sm">
 						<Skeleton className="h-[200px] w-[200px]" />

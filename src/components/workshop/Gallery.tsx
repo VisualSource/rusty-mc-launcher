@@ -26,7 +26,7 @@ export const Gallery: React.FC<{
 		<Carousel setApi={setApi}>
 			<CarouselContent>
 				{images.map((item, i) => (
-					<CarouselItem key={`carousel_item_${i + 1}`}>
+					<CarouselItem key={item?.url}>
 						<div className="flex justify-center items-center h-80">
 							<LazyLoadImage
 								effect="blur"
@@ -51,7 +51,7 @@ export const Gallery: React.FC<{
 					{images.slice(0, 6).map((item, i) => (
 						<button
 							type="button"
-							key={`preview_image_${i + 1}`}
+							key={item?.url}
 							onClick={() => api?.scrollTo(i)}
 							className="h-20 w-32"
 						>

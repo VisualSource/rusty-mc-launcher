@@ -79,8 +79,8 @@ export const CopyProfileOptions: React.FC<{
 											<span>No Options</span>
 										</SelectItem>
 									) : null}
-									{data.map((item, i) => (
-										<SelectItem key={`Copy-Option-${i + 1}`} value={item.path}>
+									{data.map((item) => (
+										<SelectItem key={item.path} value={item.path}>
 											<div className="flex items-center gap-2">
 												<Avatar className="h-4 w-4">
 													<AvatarFallback>

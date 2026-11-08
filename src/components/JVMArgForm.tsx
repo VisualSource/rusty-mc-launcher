@@ -30,7 +30,10 @@ export const JVMArgForm: React.FC<{
 	const [state, setState] = useState(() => parseJVMArgs(value));
 
 	const change = useCallback(
-		(s: ReturnType<typeof parseJVMArgs>, action: Spec<{ memory: number[]; args: string[]; }, never>) => {
+		(
+			s: ReturnType<typeof parseJVMArgs>,
+			action: Spec<{ memory: number[]; args: string[] }, never>,
+		) => {
 			const newData = update(s, action);
 			setState(newData);
 			onChange(argsToString(newData));
@@ -46,7 +49,10 @@ export const JVMArgForm: React.FC<{
 				<Label className="text-left w-full">Max Memory</Label>
 
 				<Suspense>
-					<MemorySlider value={state.memory[0]} onChange={(v) => change(state, { memory: { $set: [v] } })} />
+					<MemorySlider
+						value={state.memory[0]}
+						onChange={(v) => change(state, { memory: { $set: [v] } })}
+					/>
 				</Suspense>
 			</div>
 
@@ -76,7 +82,8 @@ export const JVMArgForm: React.FC<{
 								<Button
 									type="button"
 									onClick={() => {
-										change(state, { args: { $push: [argValue] } })
+										if (!state.args.includes(argValue))
+											change(state, { args: { $push: [argValue] } });
 										setArgValue("");
 										setShowDialog(false);
 									}}
@@ -89,7 +96,7 @@ export const JVMArgForm: React.FC<{
 				</div>
 
 				<div className="flex flex-wrap gap-2 bg-input rounded-md shadow p-4">
-					{state.args.map((e, i) => (
+					{state.args.map((e) => (
 						<Badge
 							onClick={() => {
 								const idx = state.args.indexOf(e);
@@ -97,7 +104,7 @@ export const JVMArgForm: React.FC<{
 								change(state, { args: { $splice: [[idx, 1]] } });
 							}}
 							className="select-none cursor-alias"
-							key={`${i + 1}`}
+							key={e}
 						>
 							{e}
 						</Badge>

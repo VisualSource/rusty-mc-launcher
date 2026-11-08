@@ -2,6 +2,7 @@ import {
 	useCallback,
 	useContext,
 	useEffect,
+	useRef,
 	useSyncExternalStore,
 } from "react";
 import { CRASH_EVENT, type ProcessCrashEvent } from "@system/processesWatcher";
@@ -18,13 +19,17 @@ export const useCrashEvent = (
 	onCrash: (ev: CustomEvent<ProcessCrashEvent>) => void,
 ) => {
 	const state = useProcessState();
-	const callback = useCallback(onCrash, []);
+	// ref keeps the listener stable while always calling the latest onCrash
+	const onCrashRef = useRef(onCrash);
+	onCrashRef.current = onCrash;
 	useEffect(() => {
+		const callback = (ev: CustomEvent<ProcessCrashEvent>) =>
+			onCrashRef.current(ev);
 		state.addEventListener(CRASH_EVENT, callback as never);
 		return () => {
 			state.removeEventListener(CRASH_EVENT, callback as never);
 		};
-	}, [callback, state]);
+	}, [state]);
 };
 
 export const useIsRunning = (profile: string) => {
