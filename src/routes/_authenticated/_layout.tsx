@@ -1,16 +1,16 @@
-import { Link, Outlet, createFileRoute } from "@tanstack/react-router";
-import { ErrorBoundary } from "react-error-boundary";
-import { Suspense, useState } from "react";
+import { createFileRoute, Link, Outlet } from "@tanstack/react-router";
 import { Grid2X2 } from "lucide-react";
-
-import {
-	ResizablePanelGroup,
-	ResizablePanel,
-	ResizableHandle,
-} from "@/components/ui/resizable";
+import { Suspense, useState } from "react";
+import { ErrorBoundary } from "react-error-boundary";
+import { useDefaultLayout } from "react-resizable-panels";
+import { Loading } from "@/components/Loading";
 import Sidebar, { SidebarError } from "@/components/library/sidenav/Sidebar";
 import { Button } from "@/components/ui/button";
-import { Loading } from "@/components/Loading";
+import {
+	ResizableHandle,
+	ResizablePanel,
+	ResizablePanelGroup,
+} from "@/components/ui/resizable";
 
 export const Route = createFileRoute("/_authenticated/_layout")({
 	component: Layout,
@@ -18,22 +18,26 @@ export const Route = createFileRoute("/_authenticated/_layout")({
 
 function Layout() {
 	const [expanded, setExpanded] = useState(true);
+	// same id as the v3 autoSaveId, so v4 can migrate the saved layout
+	const { defaultLayout, onLayoutChanged } = useDefaultLayout({
+		id: "home-layout",
+		storage: localStorage,
+	});
 
 	return (
 		<ResizablePanelGroup
-			direction="horizontal"
-			autoSave="true"
-			autoSaveId="home-layout"
+			orientation="horizontal"
+			defaultLayout={defaultLayout}
+			onLayoutChanged={onLayoutChanged}
 		>
 			<ResizablePanel
-				tagName="section"
-				order={0}
+				id="sidebar"
 				collapsedSize={0}
 				collapsible
-				onCollapse={() => setExpanded(false)}
-				onExpand={() => setExpanded(true)}
-				defaultSize={22}
-				maxSize={22}
+				onResize={(size) => setExpanded(size.asPercentage > 0)}
+				// v4: plain numbers are pixels, so percentages must be strings
+				defaultSize="22%"
+				maxSize="22%"
 				className="flex h-full"
 			>
 				<div className="animate-in fade-in-5 flex grow flex-col overflow-hidden">
@@ -70,8 +74,7 @@ function Layout() {
 			</ResizablePanel>
 			<ResizableHandle withHandle />
 			<ResizablePanel
-				tagName="section"
-				order={1}
+				id="main"
 				className="@container/home-main flex h-full flex-col"
 			>
 				<Outlet />
