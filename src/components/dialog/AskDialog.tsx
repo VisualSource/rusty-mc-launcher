@@ -12,7 +12,7 @@ import {
 import { Command, CommandEmpty, CommandItem, CommandList } from "../ui/command";
 import { Avatar, AvatarFallback, AvatarImage } from "../ui/avatar";
 import { Button } from "../ui/button";
-import { cn } from "@/lib/utils";
+import { cn } from "cn";
 
 const OPEN_KEY = "rmcl://ask";
 const RETURN_KEY = "rmcl://ask/return";
@@ -52,9 +52,9 @@ type State = {
 } & Config;
 type Action =
 	| {
-			type: "open";
-			value: boolean;
-	  }
+		type: "open";
+		value: boolean;
+	}
 	| { type: "reset"; value: State }
 	| { type: "value"; value: Option[] };
 

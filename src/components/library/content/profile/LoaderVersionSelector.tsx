@@ -26,7 +26,7 @@ import {
 } from "@/components/ui/popover";
 import type { Profile } from "@/lib/models/profiles";
 import { Button } from "@/components/ui/button";
-import { cn } from "@/lib/utils";
+import { cn } from "cn";
 
 type FabricMetadata = {
 	version: string;

@@ -11,7 +11,7 @@ import { Notification } from "./Notification";
 import type { ToastData } from "../ui/toast";
 import { Separator } from "../ui/separator";
 import { Button } from "../ui/button";
-import { cn } from "@/lib/utils";
+import { cn } from "cn";
 
 export const Notifications = () => {
 	const modrinth = useModrinthNotifications();

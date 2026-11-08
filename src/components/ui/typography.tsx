@@ -1,4 +1,4 @@
-import { cn } from "@/lib/utils";
+import { cn } from "cn";
 import { Slot } from "@radix-ui/react-slot";
 
 export function TypographyH1({

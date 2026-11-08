@@ -19,7 +19,7 @@ import { Loading } from "@/components/Loading";
 import { toastAwaitProimse } from "@/lib/toast";
 import { Label } from "@/components/ui/label";
 import useUser from "@/hooks/useUser";
-import { cn } from "@/lib/utils";
+import { cn } from "cn";
 
 type Content = {
 	isReady: boolean;
@@ -34,11 +34,11 @@ type Action =
 	| { type: "SET_CAPE"; id?: string }
 	| { type: "ADD_SKIN"; url: string }
 	| {
-			type: "INIT";
-			activeSkinId?: string;
-			activeCapeId?: string;
-			variant: Skin["variant"];
-	  };
+		type: "INIT";
+		activeSkinId?: string;
+		activeCapeId?: string;
+		variant: Skin["variant"];
+	};
 
 const DEFAULT_NAMES = [
 	"X-Steve",

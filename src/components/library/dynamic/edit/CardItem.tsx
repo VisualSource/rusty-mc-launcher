@@ -10,7 +10,7 @@ import {
 } from "@/components/ui/popover";
 import { type Card, ItemTypes, OPTIONS } from "../EditConsts";
 import { Button } from "@/components/ui/button";
-import { cn } from "@/lib/utils";
+import { cn } from "cn";
 
 type Item = { id: string; originalIndex: number };
 

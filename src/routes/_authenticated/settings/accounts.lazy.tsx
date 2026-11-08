@@ -10,7 +10,7 @@ import type { Account } from "@/lib/models/account";
 import { Button } from "@/components/ui/button";
 import { Loading } from "@/components/Loading";
 import { Badge } from "@/components/ui/badge";
-import { cn } from "@/lib/utils";
+import { cn } from "cn";
 import { toastAwaitProimse } from "@/lib/toast";
 
 export const Route = createLazyFileRoute("/_authenticated/settings/accounts")({
@@ -93,13 +93,13 @@ function AccountsSettings() {
 								modrinthAccount
 									? modrinth.logout()
 									: toastAwaitProimse(modrinth.loginPopup(), {
-											loading: "Logging in",
-											error: "Failed to login",
-											success: {
-												title: "Success",
-												text: "Logged into your modrinth account!",
-											},
-										})
+										loading: "Logging in",
+										error: "Failed to login",
+										success: {
+											title: "Success",
+											text: "Logged into your modrinth account!",
+										},
+									})
 							}
 							size="sm"
 						>

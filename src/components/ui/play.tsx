@@ -10,7 +10,7 @@ import { queryClient } from "@/lib/api/queryClient";
 import { toastAwaitProimse } from "@/lib/toast";
 import { KEY_PROFILE } from "@/hooks/keys";
 import useUser from "@/hooks/useUser";
-import { cn } from "@/lib/utils";
+import { cn } from "cn";
 
 type Props = VariantProps<typeof buttonVariants> &
 	Omit<React.ComponentProps<"button">, "disabled"> & {

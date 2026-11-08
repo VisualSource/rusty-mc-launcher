@@ -2,7 +2,7 @@
 import { useMemo } from "react";
 import { Root, Track, Range, Thumb } from "@radix-ui/react-slider";
 
-import { cn } from "@/lib/utils";
+import { cn } from "cn";
 
 export const MarkedSlider = ({
 	className,

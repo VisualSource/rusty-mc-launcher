@@ -1,4 +1,4 @@
-import { cn } from "@/lib/utils";
+import { cn } from "cn";
 import { FormControl, FormItem, FormLabel } from "../ui/form";
 import { RadioGroupItem } from "../ui/radio-group";
 

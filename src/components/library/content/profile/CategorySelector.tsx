@@ -20,7 +20,7 @@ import useCategoryMutation from "@/hooks/useCategoryMutation";
 import useCategories from "@/hooks/useCategories";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
-import { cn } from "@/lib/utils";
+import { cn } from "cn";
 import { getCategoriesFromProfile } from "@/lib/models/categories";
 
 const CategorySelect: React.FC<{ profile: string }> = ({ profile }) => {

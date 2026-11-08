@@ -2,7 +2,7 @@ import { getSystemRam } from "@/lib/api/plugins/content";
 import { MarkedSlider } from "./slider";
 import { use, useState } from "react";
 import { range } from "@/lib/range";
-import { cn } from "@/lib/utils";
+import { cn } from "cn";
 
 let memoryCache: Promise<{ min: number; max: number; ticks: number[] }> | undefined;
 const getMemory = () => {

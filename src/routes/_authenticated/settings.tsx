@@ -11,7 +11,7 @@ import {
 	useLocation,
 } from "@tanstack/react-router";
 import { buttonVariants } from "@/components/ui/button";
-import { cn } from "@/lib/utils";
+import { cn } from "cn";
 
 export const Route = createFileRoute("/_authenticated/settings")({
 	component: Settings,

@@ -21,7 +21,7 @@ import { LoaderVersionSelector } from "./LoaderVersionSelector";
 import type { Profile } from "@/lib/models/profiles";
 import { Checkbox } from "@/components/ui/checkbox";
 import { Label } from "@/components/ui/label";
-import { cn } from "@/lib/utils";
+import { cn } from "cn";
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 import { BadgeHelp } from "lucide-react";
 
