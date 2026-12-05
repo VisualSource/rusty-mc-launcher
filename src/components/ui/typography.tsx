@@ -1,5 +1,5 @@
+import { useRender } from "@base-ui/react/use-render";
 import { cn } from "cn";
-import { Slot } from "@radix-ui/react-slot";
 
 export function TypographyH1({
 	children,
@@ -131,14 +131,19 @@ export function TypographySmall({
 }
 
 export function TypographyMuted({
-	asChild = false,
+	render,
 	children,
 	className,
-}: React.PropsWithChildren<{ asChild?: boolean; className?: string }>) {
-	const Comp = asChild ? Slot : "div";
-	return (
-		<Comp className={cn("text-muted-foreground text-sm", className)}>
-			{children}
-		</Comp>
-	);
+}: React.PropsWithChildren<{
+	render?: useRender.RenderProp;
+	className?: string;
+}>) {
+	return useRender({
+		defaultTagName: "div",
+		render,
+		props: {
+			className: cn("text-muted-foreground text-sm", className),
+			children,
+		},
+	});
 }

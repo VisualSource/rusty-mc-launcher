@@ -1,6 +1,6 @@
-import type { ToastContentProps } from "react-toastify";
-import { X } from "lucide-react";
 import { cn } from "cn";
+import { X } from "lucide-react";
+import type { ToastContentProps } from "react-toastify";
 
 export type ToastData = {
 	title: string;

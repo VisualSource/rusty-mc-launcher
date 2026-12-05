@@ -1,26 +1,41 @@
-import { DatabaseZap, Download, Play, StopCircle } from "lucide-react";
 import type { VariantProps } from "class-variance-authority";
-
-import type { AuthenticationResultExtended } from "@/lib/auth/msal";
-import { stop, launchGame } from "@/lib/api/plugins/game";
-import { useIsRunning } from "@/hooks/useProcessState";
-import { Button, type buttonVariants } from "./button";
-import type { Profile } from "@/lib/models/profiles";
-import { queryClient } from "@/lib/api/queryClient";
-import { toastAwaitProimse } from "@/lib/toast";
-import { KEY_PROFILE } from "@/hooks/keys";
-import useUser from "@/hooks/useUser";
 import { cn } from "cn";
+import { DatabaseZap, Download, Play, StopCircle } from "lucide-react";
+import { KEY_PROFILE } from "@/hooks/keys";
+import { useIsRunning } from "@/hooks/useProcessState";
+import useUser from "@/hooks/useUser";
+import { launchGame, stop } from "@/lib/api/plugins/game";
+import { queryClient } from "@/lib/api/queryClient";
+import type { AuthenticationResultExtended } from "@/lib/auth/msal";
+import type { Profile } from "@/lib/models/profiles";
+import { toastAwaitProimse } from "@/lib/toast";
+import { Button, type buttonVariants } from "./button";
 
 type Props = VariantProps<typeof buttonVariants> &
 	Omit<React.ComponentProps<"button">, "disabled"> & {
 		profile: Pick<Profile, "id" | "state">;
+		/** Icon only; pair with an aria-label. */
+		compact?: boolean;
 	};
+
+const COMPACT_ICON = {
+	UNINSTALLED: Download,
+	INSTALLING: DatabaseZap,
+	INSTALLED: Play,
+} as const;
 
 const DisplayState: React.FC<{
 	isRunning: boolean;
 	state: Profile["state"];
-}> = ({ state, isRunning }) => {
+	compact?: boolean;
+}> = ({ state, isRunning, compact }) => {
+	if (compact) {
+		if (isRunning) return <StopCircle />;
+		const Icon = COMPACT_ICON[state as keyof typeof COMPACT_ICON];
+		return Icon ? (
+			<Icon className={cn({ "animate-pulse": state === "INSTALLING" })} />
+		) : null;
+	}
 	switch (state) {
 		case "UNINSTALLED":
 			return (
@@ -66,7 +81,12 @@ const toLaunchAuth = (result: AuthenticationResultExtended | null) => {
 	};
 };
 
-const PlayButton: React.FC<Props> = ({ profile, className, ...props }) => {
+const PlayButton: React.FC<Props> = ({
+	profile,
+	className,
+	compact,
+	...props
+}) => {
 	const { acquireToken } = useUser();
 	const isRunning = useIsRunning(profile.id);
 
@@ -107,15 +127,17 @@ const PlayButton: React.FC<Props> = ({ profile, className, ...props }) => {
 			className={cn(
 				"cursor-pointer",
 				{
-					"bg-blue-500 hover:bg-blue-500/90 dark:bg-blue-900 dark:text-zinc-50 dark:hover:bg-blue-900/90":
-						isRunning,
-					"bg-green-500 hover:bg-green-500/90 dark:bg-green-900 dark:text-zinc-50 dark:hover:bg-green-900/90":
-						profile.state === "INSTALLING",
+					"bg-secondary text-foreground hover:bg-secondary/80": isRunning,
+					"text-primary": compact && !isRunning,
 				},
 				className,
 			)}
 		>
-			<DisplayState state={profile.state} isRunning={isRunning} />
+			<DisplayState
+				state={profile.state}
+				isRunning={isRunning}
+				compact={compact}
+			/>
 		</Button>
 	);
 };

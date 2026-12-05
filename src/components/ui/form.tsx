@@ -1,18 +1,22 @@
 "use client";
-import { createContext, useContext, useId } from "react";
-import type * as LabelPrimitive from "@radix-ui/react-label";
-import { Slot } from "@radix-ui/react-slot";
+
+import { cn } from "cn";
+import {
+	cloneElement,
+	createContext,
+	type ReactElement,
+	useContext,
+	useId,
+} from "react";
 import {
 	Controller,
-	FormProvider,
-	useFormContext,
-	useFormState,
 	type ControllerProps,
 	type FieldPath,
 	type FieldValues,
+	FormProvider,
+	useFormContext,
+	useFormState,
 } from "react-hook-form";
-
-import { cn } from "cn";
 import { Label } from "@/components/ui/label";
 
 const Form = FormProvider;
@@ -89,7 +93,7 @@ function FormItem({ className, ...props }: React.ComponentProps<"div">) {
 function FormLabel({
 	className,
 	...props
-}: React.ComponentProps<typeof LabelPrimitive.Root>) {
+}: React.ComponentProps<typeof Label>) {
 	const { error, formItemId } = useFormField();
 
 	return (
@@ -103,23 +107,25 @@ function FormLabel({
 	);
 }
 
-function FormControl({ ...props }: React.ComponentProps<typeof Slot>) {
+function FormControl({
+	children,
+	className,
+}: {
+	children: ReactElement<Record<string, unknown>>;
+	className?: string;
+}) {
 	const { error, formItemId, formDescriptionId, formMessageId } =
 		useFormField();
 
-	return (
-		<Slot
-			data-slot="form-control"
-			id={formItemId}
-			aria-describedby={
-				!error
-					? `${formDescriptionId}`
-					: `${formDescriptionId} ${formMessageId}`
-			}
-			aria-invalid={!!error}
-			{...props}
-		/>
-	);
+	return cloneElement(children, {
+		"data-slot": "form-control",
+		id: formItemId,
+		"aria-describedby": !error
+			? `${formDescriptionId}`
+			: `${formDescriptionId} ${formMessageId}`,
+		"aria-invalid": !!error,
+		className: cn(children.props.className as string | undefined, className),
+	});
 }
 
 function FormDescription({ className, ...props }: React.ComponentProps<"p">) {
@@ -156,12 +162,12 @@ function FormMessage({ className, ...props }: React.ComponentProps<"p">) {
 }
 
 export {
-	useFormField,
 	Form,
-	FormItem,
-	FormLabel,
 	FormControl,
 	FormDescription,
-	FormMessage,
 	FormField,
+	FormItem,
+	FormLabel,
+	FormMessage,
+	useFormField,
 };
