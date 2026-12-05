@@ -1,33 +1,25 @@
-import { ErrorBoundary } from "react-error-boundary";
+import { Link } from "@tanstack/react-router";
 import { memo, Suspense } from "react";
-
-import { ScrollArea, ScrollBar } from "@/components/ui/scroll-area";
-import PatchNotes, { PatchNotesSkeletons } from "./core/PatchNotes";
+import { ErrorBoundary } from "react-error-boundary";
 import { ErrorFallback } from "../../content/ErrorFallback";
-import { Separator } from "@/components/ui/separator";
+import PatchNotes, { PatchNotesSkeletons } from "./core/PatchNotes";
+import { HomeCard } from "./HomeCard";
 
-const MojangPatchNotesDisplay = memo(() => {
-	return (
-		<section className="mt-6 space-y-4">
-			<h2 className="text-2xl font-semibold tracking-tight">Patch Notes</h2>
-			<Separator className="my-4" />
-			<div className="relative">
-				<ScrollArea>
-					<div className="flex space-x-4 pb-4">
-						<ErrorBoundary
-							fallbackRender={ErrorFallback as () => React.ReactNode}
-						>
-							<Suspense fallback={<PatchNotesSkeletons />}>
-								<PatchNotes />
-							</Suspense>
-						</ErrorBoundary>
-					</div>
-					<ScrollBar orientation="horizontal" />
-				</ScrollArea>
-			</div>
-		</section>
-	);
-});
+const MojangPatchNotesDisplay = memo(() => (
+	<HomeCard
+		className="flex-[1_1_280px]"
+		title="Patch notes"
+		action={<Link to="/patch-notes">All notes</Link>}
+	>
+		<ul className="flex flex-col gap-2">
+			<ErrorBoundary fallbackRender={ErrorFallback as () => React.ReactNode}>
+				<Suspense fallback={<PatchNotesSkeletons />}>
+					<PatchNotes />
+				</Suspense>
+			</ErrorBoundary>
+		</ul>
+	</HomeCard>
+));
 MojangPatchNotesDisplay.displayName = "MojangPatchNotesDisplay";
 
 export default MojangPatchNotesDisplay;

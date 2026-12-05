@@ -1,15 +1,9 @@
-import {
-	createContext,
-	useContext,
-	useCallback,
-	useSyncExternalStore,
-} from "react";
+import { cn } from "cn";
 import useEmblaCarousel, {
 	type UseEmblaCarouselType,
 } from "embla-carousel-react";
-import { ArrowLeft, ArrowRight } from "lucide-react";
-
-import { cn } from "cn";
+import { ChevronLeftIcon, ChevronRightIcon } from "lucide-react";
+import * as React from "react";
 import { Button } from "@/components/ui/button";
 
 type CarouselApi = UseEmblaCarouselType[1];
@@ -21,6 +15,7 @@ type CarouselProps = {
 	opts?: CarouselOptions;
 	plugins?: CarouselPlugin;
 	orientation?: "horizontal" | "vertical";
+	setApi?: (api: CarouselApi) => void;
 };
 
 type CarouselContextProps = {
@@ -32,10 +27,10 @@ type CarouselContextProps = {
 	canScrollNext: boolean;
 } & CarouselProps;
 
-const CarouselContext = createContext<CarouselContextProps | null>(null);
+const CarouselContext = React.createContext<CarouselContextProps | null>(null);
 
 function useCarousel() {
-	const context = useContext(CarouselContext);
+	const context = React.useContext(CarouselContext);
 
 	if (!context) {
 		throw new Error("useCarousel must be used within a <Carousel />");
@@ -47,6 +42,7 @@ function useCarousel() {
 function Carousel({
 	orientation = "horizontal",
 	opts,
+	setApi,
 	plugins,
 	className,
 	children,
@@ -59,34 +55,24 @@ function Carousel({
 		},
 		plugins,
 	);
-	// embla is an external store: re-read scroll state on its select/reInit events
-	const subscribe = useCallback(
-		(onChange: () => void) => {
-			api?.on("select", onChange).on("reInit", onChange);
-			return () => {
-				api?.off("select", onChange).off("reInit", onChange);
-			};
-		},
-		[api],
-	);
-	const canScrollPrev = useSyncExternalStore(
-		subscribe,
-		() => api?.canScrollPrev() ?? false,
-	);
-	const canScrollNext = useSyncExternalStore(
-		subscribe,
-		() => api?.canScrollNext() ?? false,
-	);
+	const [canScrollPrev, setCanScrollPrev] = React.useState(false);
+	const [canScrollNext, setCanScrollNext] = React.useState(false);
 
-	const scrollPrev = useCallback(() => {
+	const onSelect = React.useCallback((api: CarouselApi) => {
+		if (!api) return;
+		setCanScrollPrev(api.canScrollPrev());
+		setCanScrollNext(api.canScrollNext());
+	}, []);
+
+	const scrollPrev = React.useCallback(() => {
 		api?.scrollPrev();
 	}, [api]);
 
-	const scrollNext = useCallback(() => {
+	const scrollNext = React.useCallback(() => {
 		api?.scrollNext();
 	}, [api]);
 
-	const handleKeyDown = useCallback(
+	const handleKeyDown = React.useCallback(
 		(event: React.KeyboardEvent<HTMLDivElement>) => {
 			if (event.key === "ArrowLeft") {
 				event.preventDefault();
@@ -98,6 +84,24 @@ function Carousel({
 		},
 		[scrollPrev, scrollNext],
 	);
+
+	React.useEffect(() => {
+		if (!api || !setApi) return;
+		// biome-ignore lint/nursery/useReactCompiler: component from shadcn
+		setApi(api);
+	}, [api, setApi]);
+
+	React.useEffect(() => {
+		if (!api) return;
+		// biome-ignore lint/nursery/useReactCompiler: component from shadcn
+		onSelect(api);
+		api.on("reInit", onSelect);
+		api.on("select", onSelect);
+
+		return () => {
+			api?.off("select", onSelect);
+		};
+	}, [api, onSelect]);
 
 	return (
 		<CarouselContext.Provider
@@ -113,16 +117,17 @@ function Carousel({
 				canScrollNext,
 			}}
 		>
-			<section
+			{/* biome-ignore lint/a11y/useSemanticElements: WAI-ARIA carousel pattern */}
+			<div
 				onKeyDownCapture={handleKeyDown}
 				className={cn("relative", className)}
-				aria-label="Carousel"
+				role="region"
 				aria-roledescription="carousel"
 				data-slot="carousel"
 				{...props}
 			>
 				{children}
-			</section>
+			</div>
 		</CarouselContext.Provider>
 	);
 }
@@ -170,7 +175,7 @@ function CarouselItem({ className, ...props }: React.ComponentProps<"div">) {
 function CarouselPrevious({
 	className,
 	variant = "outline",
-	size = "icon",
+	size = "icon-sm",
 	...props
 }: React.ComponentProps<typeof Button>) {
 	const { orientation, scrollPrev, canScrollPrev } = useCarousel();
@@ -181,9 +186,9 @@ function CarouselPrevious({
 			variant={variant}
 			size={size}
 			className={cn(
-				"absolute size-8 rounded-full",
+				"absolute touch-manipulation rounded-full",
 				orientation === "horizontal"
-					? "top-1/2 -left-12 -translate-y-1/2"
+					? "inset-y-0 -left-12 my-auto"
 					: "-top-12 left-1/2 -translate-x-1/2 rotate-90",
 				className,
 			)}
@@ -191,7 +196,7 @@ function CarouselPrevious({
 			onClick={scrollPrev}
 			{...props}
 		>
-			<ArrowLeft />
+			<ChevronLeftIcon />
 			<span className="sr-only">Previous slide</span>
 		</Button>
 	);
@@ -200,7 +205,7 @@ function CarouselPrevious({
 function CarouselNext({
 	className,
 	variant = "outline",
-	size = "icon",
+	size = "icon-sm",
 	...props
 }: React.ComponentProps<typeof Button>) {
 	const { orientation, scrollNext, canScrollNext } = useCarousel();
@@ -211,9 +216,9 @@ function CarouselNext({
 			variant={variant}
 			size={size}
 			className={cn(
-				"absolute size-8 rounded-full",
+				"absolute touch-manipulation rounded-full",
 				orientation === "horizontal"
-					? "top-1/2 -right-12 -translate-y-1/2"
+					? "inset-y-0 -right-12 my-auto"
 					: "-bottom-12 left-1/2 -translate-x-1/2 rotate-90",
 				className,
 			)}
@@ -221,18 +226,18 @@ function CarouselNext({
 			onClick={scrollNext}
 			{...props}
 		>
-			<ArrowRight />
+			<ChevronRightIcon />
 			<span className="sr-only">Next slide</span>
 		</Button>
 	);
 }
 
 export {
-	type CarouselApi,
-	useCarousel,
 	Carousel,
+	type CarouselApi,
 	CarouselContent,
 	CarouselItem,
-	CarouselPrevious,
 	CarouselNext,
+	CarouselPrevious,
+	useCarousel,
 };

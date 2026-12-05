@@ -1,5 +1,5 @@
-import { once, type Event } from "@tauri-apps/api/event";
 import { invoke } from "@tauri-apps/api/core";
+import { type Event, once } from "@tauri-apps/api/event";
 
 export type LoginResponse = {
 	access_token: string;
@@ -14,10 +14,11 @@ export type ModrinthLoginResponse = {
 	access_token: string;
 	token_type: string;
 	expires_in: number;
-}
+};
 
 export async function modrinthAuthenticate() {
-	const { resolve, reject, promise } = Promise.withResolvers<ModrinthLoginResponse>();
+	const { resolve, reject, promise } =
+		Promise.withResolvers<ModrinthLoginResponse>();
 
 	const handleEvent = (ev: Event<unknown>) => {
 		switch (ev.event) {
@@ -28,10 +29,13 @@ export async function modrinthAuthenticate() {
 			default:
 				reject(new Error("Login errored", { cause: ev }));
 		}
-	}
+	};
 
 	const unsubscribeError = await once("rmcl-auth-login-mr-error", handleEvent);
-	const unsubscribeSuccess = await once("rmcl-auth-login-rm-success", handleEvent);
+	const unsubscribeSuccess = await once(
+		"rmcl-auth-login-rm-success",
+		handleEvent,
+	);
 
 	await invoke("plugin:rmcl-auth|mr_authenticate");
 

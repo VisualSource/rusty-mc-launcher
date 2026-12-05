@@ -1,3 +1,4 @@
+import { Label } from "@/components/ui/label";
 import {
 	Select,
 	SelectContent,
@@ -5,7 +6,6 @@ import {
 	SelectTrigger,
 	SelectValue,
 } from "@/components/ui/select";
-import { Label } from "@/components/ui/label";
 import type { OptsProps } from "../EditConsts";
 
 function ModrinthOptions({ card, updateCard }: OptsProps) {
@@ -21,6 +21,12 @@ function ModrinthOptions({ card, updateCard }: OptsProps) {
 				<div className="grid grid-cols-3 items-center gap-4">
 					<Label htmlFor="content">Content</Label>
 					<Select
+						items={{
+							modpack: "Modpacks",
+							mod: "Mods",
+							resourcepack: "Resource Packs",
+							shaderpack: "Shader Packs",
+						}}
 						defaultValue={card.params.content}
 						onValueChange={(value) =>
 							updateCard(card.id, {
@@ -44,6 +50,13 @@ function ModrinthOptions({ card, updateCard }: OptsProps) {
 				<div className="grid grid-cols-3 items-center gap-4">
 					<Label htmlFor="sortBy">Sort By</Label>
 					<Select
+						items={{
+							relevance: "Relevance",
+							downloads: "Downloads",
+							follows: "Follows",
+							newest: "Newest",
+							updated: "Updated",
+						}}
 						onValueChange={(value) =>
 							updateCard(card.id, {
 								params: {

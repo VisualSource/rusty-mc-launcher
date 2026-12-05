@@ -1,41 +1,34 @@
+import { Link } from "@tanstack/react-router";
+import { memo, Suspense } from "react";
 import { ErrorBoundary } from "react-error-boundary";
-import { Suspense, memo } from "react";
-
+import useCategories from "@/hooks/useCategories";
+import { ErrorFallback } from "../../content/ErrorFallback";
 import CollectionLarge, {
 	CollectionLargeLoading,
 } from "./core/CollectionLarge";
-import { ScrollArea, ScrollBar } from "@/components/ui/scroll-area";
-import { ErrorFallback } from "../../content/ErrorFallback";
-import { Separator } from "@/components/ui/separator";
-import useCategories from "@/hooks/useCategories";
+import { HomeCard } from "./HomeCard";
 
 const CollectionDisplay = memo(
 	({ params }: { params: Record<string, string> }) => {
 		const cats = useCategories();
-
 		const cat = cats.find((e) => e.metadata === params.id);
 
 		return (
-			<section className="mt-6 space-y-4">
-				<h2 className="line-clamp-1 text-2xl font-semibold tracking-tight">
-					{cat?.value}
-				</h2>
-				<Separator className="my-4" />
-				<div className="relative">
-					<ScrollArea>
-						<div className="flex space-x-4 pb-4">
-							<ErrorBoundary
-								fallbackRender={ErrorFallback as () => React.ReactNode}
-							>
-								<Suspense fallback={<CollectionLargeLoading />}>
-									<CollectionLarge cat={params.id} />
-								</Suspense>
-							</ErrorBoundary>
-						</div>
-						<ScrollBar orientation="horizontal" />
-					</ScrollArea>
+			<HomeCard
+				className="basis-full"
+				title={cat?.value ?? "Collection"}
+				action={<Link to="/collections">All collections</Link>}
+			>
+				<div className="grid grid-cols-[repeat(auto-fill,minmax(230px,1fr))] gap-3.5">
+					<ErrorBoundary
+						fallbackRender={ErrorFallback as () => React.ReactNode}
+					>
+						<Suspense fallback={<CollectionLargeLoading />}>
+							<CollectionLarge cat={params.id} />
+						</Suspense>
+					</ErrorBoundary>
 				</div>
-			</section>
+			</HomeCard>
 		);
 	},
 );

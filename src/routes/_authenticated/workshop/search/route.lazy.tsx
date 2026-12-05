@@ -1,13 +1,12 @@
 import { createLazyFileRoute, ErrorComponent } from "@tanstack/react-router";
-import { ErrorBoundary, type FallbackProps } from "react-error-boundary";
 import { RefreshCcw } from "lucide-react";
 import { memo, Suspense } from "react";
-
-import { SearchFilters } from "@/components/workshop/SearchFilters";
-import { SearchContent } from "@/components/workshop/SearchContent";
-import { SearchBar } from "@/components/workshop/SearchBar";
+import { ErrorBoundary, type FallbackProps } from "react-error-boundary";
 import { Loading } from "@/components/Loading";
 import { Button } from "@/components/ui/button";
+import { SearchBar } from "@/components/workshop/SearchBar";
+import { SearchContent } from "@/components/workshop/SearchContent";
+import { SearchFilters } from "@/components/workshop/SearchFilters";
 
 const Fallback: React.FC<FallbackProps> = ({ error, resetErrorBoundary }) => {
 	return (
@@ -29,15 +28,18 @@ const Fallback: React.FC<FallbackProps> = ({ error, resetErrorBoundary }) => {
 
 const WorkshopHome: React.FC = memo(() => {
 	return (
-		<div className="bg-accent/35 flex h-full overflow-hidden">
-			<aside className="scrollbar h-full w-60 space-y-4 overflow-y-scroll pb-6 pl-4">
+		<div className="flex h-full min-h-0 overflow-hidden">
+			<aside
+				aria-label="Filters"
+				className="scrollbar flex h-full w-60 shrink-0 flex-col gap-6 overflow-y-auto border-r px-5 pt-5 pb-8"
+			>
 				<ErrorBoundary FallbackComponent={Fallback}>
 					<Suspense fallback={<Loading />}>
 						<SearchFilters />
 					</Suspense>
 				</ErrorBoundary>
 			</aside>
-			<div className="flex h-full w-full flex-col">
+			<div className="flex h-full min-w-0 flex-1 flex-col">
 				<SearchBar />
 				<SearchContent />
 			</div>

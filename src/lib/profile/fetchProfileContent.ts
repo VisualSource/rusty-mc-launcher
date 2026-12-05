@@ -1,7 +1,7 @@
 import { getProjects, versionsFromHashes } from "../api/modrinth/sdk.gen";
-import type { ContentType } from "../models/download_queue";
-import { ContentItem } from "../models/content";
 import { query } from "../api/plugins/query";
+import { ContentItem } from "../models/content";
+import type { ContentType } from "../models/download_queue";
 
 export async function fetchProfileContent(
 	profileId: string,

@@ -1,9 +1,11 @@
+import { getProjectVersions } from "@lib/api/modrinth/sdk.gen";
+import { uninstallContentByFilename } from "@lib/api/plugins/content";
+import type { ContentType } from "@lib/models/download_queue";
 import type { UseQueryResult } from "@tanstack/react-query";
-import { AlertTriangle, LoaderCircle } from "lucide-react";
 import { useVirtualizer } from "@tanstack/react-virtual";
-import { useCallback, useRef, useState } from "react";
 import { ask } from "@tauri-apps/plugin-dialog";
-
+import { AlertTriangle, LoaderCircle } from "lucide-react";
+import { useCallback, useRef, useState } from "react";
 import {
 	AlertDialog,
 	AlertDialogAction,
@@ -14,21 +16,17 @@ import {
 	AlertDialogHeader,
 	AlertDialogTitle,
 } from "@/components/ui/alert-dialog";
+import type { Project } from "@/lib/api/modrinth/types.gen";
+import { queryClient } from "@/lib/api/queryClient";
+import type { ContentItem } from "@/lib/models/content";
+import type { Profile } from "@/lib/models/profiles";
+import { install_known } from "@/lib/system/install";
 import {
 	toastLoading,
 	toastUpdateError,
 	toastUpdateInfo,
 	toastUpdateSuccess,
 } from "@/lib/toast";
-import { uninstallContentByFilename } from "@lib/api/plugins/content";
-import { getProjectVersions } from "@lib/api/modrinth/sdk.gen";
-import type { ContentType } from "@lib/models/download_queue";
-import type { Project } from "@/lib/api/modrinth/types.gen";
-import { TypographyH3 } from "@/components/ui/typography";
-import type { ContentItem } from "@/lib/models/content";
-import type { Profile } from "@/lib/models/profiles";
-import { install_known } from "@/lib/system/install";
-import { queryClient } from "@/lib/api/queryClient";
 import { ContentListItem } from "./ContentListItem";
 
 async function uninstall(
@@ -139,9 +137,18 @@ export const ContentTab: React.FC<{
 		}[],
 		Error
 	>;
-}> = ({ profile, content_type, content, isModpack }) => {
+	filter?: string;
+}> = ({ profile, content_type, content, isModpack, filter = "" }) => {
 	const [showUninstall, setShowUninstall] = useState<null | number>(null);
-	const { data, error, isError, isLoading } = content;
+	const { error, isError, isLoading } = content;
+	const query = filter.trim().toLowerCase();
+	const data = query
+		? content.data?.filter((item) =>
+				(item.project?.title ?? item.record.file_name)
+					.toLowerCase()
+					.includes(query),
+			)
+		: content.data;
 	const container = useRef<HTMLDivElement>(null);
 
 	const updateCheck = useCallback(
@@ -154,7 +161,7 @@ export const ContentTab: React.FC<{
 	const rowVirtualizer = useVirtualizer({
 		count: data?.length ?? 0,
 		getScrollElement: () => container.current,
-		estimateSize: () => 50,
+		estimateSize: () => 57,
 	});
 
 	return (
@@ -163,20 +170,20 @@ export const ContentTab: React.FC<{
 				open={showUninstall !== null}
 				onOpenChange={() => setShowUninstall(null)}
 			>
-				<AlertDialogContent className="text-white">
+				<AlertDialogContent>
 					<AlertDialogHeader>
-						<AlertDialogTitle>Are you absolutely sure?</AlertDialogTitle>
+						<AlertDialogTitle>Remove this content?</AlertDialogTitle>
 						<AlertDialogDescription>
-							This action will delete this content, and can not be undone.
-							Deleting this may also break this install if this content is a
-							dependency of other content that is installed.
+							The file is deleted and can't be restored. Other content that
+							depends on it may stop working.
 						</AlertDialogDescription>
 					</AlertDialogHeader>
 					<AlertDialogFooter>
 						<AlertDialogCancel>Cancel</AlertDialogCancel>
 						<AlertDialogAction
+							variant="destructive"
 							onClick={() => {
-								if (!showUninstall) return;
+								if (showUninstall === null) return;
 								const item = data?.at(showUninstall);
 								if (!item) return;
 
@@ -184,26 +191,30 @@ export const ContentTab: React.FC<{
 								uninstall(filename, content_type, profile.id);
 							}}
 						>
-							Ok
+							Remove
 						</AlertDialogAction>
 					</AlertDialogFooter>
 				</AlertDialogContent>
 			</AlertDialog>
-			<div ref={container} className="scrollbar h-full overflow-y-auto">
+			<div className="bg-card flex min-h-0 flex-1 flex-col overflow-hidden rounded-xl border">
+				<div className="text-muted-foreground grid grid-cols-[40px_minmax(0,1fr)_88px] gap-3.5 border-b px-4 py-2.5 text-[11px] tracking-wider uppercase">
+					<span />
+					<span>Name</span>
+					<span />
+				</div>
+			<div ref={container} className="scrollbar min-h-0 flex-1 overflow-y-auto">
 				{isLoading ? (
-					<div className="flex h-full w-full flex-col items-center justify-center">
-						<div className="flex gap-2">
-							<LoaderCircle className="animate-spin" />
-							<pre>Loading Content</pre>
-						</div>
+					<div className="text-muted-foreground flex h-40 items-center justify-center gap-2 text-sm">
+						<LoaderCircle className="size-4 animate-spin" />
+						Loading content
 					</div>
 				) : isError ? (
-					<div className="flex h-full flex-col items-center justify-center text-zinc-50">
-						<AlertTriangle />
-						<TypographyH3>Something went wrong:</TypographyH3>
-						<pre className="text-red-300">{error.message}</pre>
+					<div className="flex h-40 flex-col items-center justify-center gap-2 text-sm">
+						<AlertTriangle className="text-destructive" />
+						<span>Couldn't load content</span>
+						<code className="text-destructive text-xs">{error.message}</code>
 					</div>
-				) : data && (data?.length ?? 0 >= 1) ? (
+				) : data?.length ? (
 					<div
 						className="relative w-full"
 						style={{ height: `${rowVirtualizer.getTotalSize()}px` }}
@@ -220,10 +231,11 @@ export const ContentTab: React.FC<{
 						))}
 					</div>
 				) : (
-					<div className="flex h-full w-full flex-1 flex-col items-center justify-center">
-						No content installed
+					<div className="text-muted-foreground flex h-40 items-center justify-center text-sm">
+						{query ? `Nothing matches “${filter}”.` : "No content installed yet."}
 					</div>
 				)}
+			</div>
 			</div>
 		</>
 	);

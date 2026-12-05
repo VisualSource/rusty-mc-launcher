@@ -1,9 +1,3 @@
-import { createLazyFileRoute, useNavigate } from "@tanstack/react-router";
-import { error } from "@tauri-apps/plugin-log";
-import { zodResolver } from "@hookform/resolvers/zod";
-import { useForm } from "react-hook-form";
-import { Book } from "lucide-react";
-import { Suspense } from "react";
 import {
 	Form,
 	FormControl,
@@ -13,20 +7,23 @@ import {
 	FormLabel,
 	FormMessage,
 } from "@component/ui/form";
-import { ProfileVersionSelector } from "@/components/library/content/profile/ProfileVersionSelector";
-import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
-import { CopyProfileOptions } from "@/components/library/CopyProfileOptions";
-import { UNCATEGORIZEDP_GUID } from "@/lib/models/categories";
+import { zodResolver } from "@hookform/resolvers/zod";
 import { createProfile } from "@lib/api/plugins/content";
-import { TypographyH3 } from "@/components/ui/typography";
-import { ScrollArea } from "@component/ui/scroll-area";
-import { JVMArgForm } from "@/components/JVMArgForm";
-import { queryClient } from "@/lib/api/queryClient";
-
-import { Button } from "@/components/ui/button";
 import { Profile } from "@lib/models/profiles";
+import { createLazyFileRoute, Link, useNavigate } from "@tanstack/react-router";
+import { error } from "@tauri-apps/plugin-log";
+import { Suspense } from "react";
+import { useForm, useWatch } from "react-hook-form";
+import { JVMArgForm } from "@/components/JVMArgForm";
+import { CopyProfileOptions } from "@/components/library/CopyProfileOptions";
+import { ProfileVersionSelector } from "@/components/library/content/profile/ProfileVersionSelector";
+import { Panel } from "@/components/settings/SettingRow";
+import { ProfileIcon } from "@/components/shell/ProfileIcon";
+import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { CATEGORY_KEY } from "@/hooks/keys";
+import { queryClient } from "@/lib/api/queryClient";
+import { UNCATEGORIZEDP_GUID } from "@/lib/models/categories";
 import { toastError } from "@/lib/toast";
 
 export const Route = createLazyFileRoute("/_authenticated/create-profile")({
@@ -87,148 +84,191 @@ function CreateProfile() {
 		}
 	};
 
+	const [name, version, loader, icon] = useWatch({
+		control: form.control,
+		name: ["name", "version", "loader", "icon"],
+	});
+	const busy = form.formState.isLoading || form.formState.isSubmitting;
+
 	return (
-		<ScrollArea>
-			<Form {...form}>
-				<form
-					onSubmit={form.handleSubmit(onSubmit)}
-					className="container flex h-full flex-col space-y-8 py-4 text-zinc-50"
-				>
-					<section className="space-y-4 rounded-md bg-zinc-900 px-4 py-2 shadow-lg">
-						<TypographyH3>Profile Settings</TypographyH3>
-						<FormField
-							control={form.control}
-							name="name"
-							render={({ field }) => (
-								<FormItem>
-									<FormLabel>Profile Name</FormLabel>
-									<FormControl>
-										<Input
-											autoComplete="false"
-											placeholder="Minecraft 1.20"
-											value={field.value}
-											onChange={(e) => field.onChange(e.target.value)}
-										/>
-									</FormControl>
-									<FormDescription>
-										The name used for this profile.
-									</FormDescription>
-									<FormMessage />
-								</FormItem>
-							)}
-						/>
-
-						<FormField
-							name="icon"
-							control={form.control}
-							render={({ field }) => (
-								<FormItem className="flex flex-col">
-									<FormLabel>Profile Icon</FormLabel>
-									<FormControl>
-										<div className="flex items-center gap-2">
-											<Avatar>
-												<AvatarFallback>
-													<Book className="h-4 w-4" />
-												</AvatarFallback>
-												<AvatarImage src={field.value ?? undefined} />
-											</Avatar>
-											<Input
-												value={field.value ?? ""}
-												onChange={field.onChange}
-											/>
-										</div>
-									</FormControl>
-									<FormDescription>
-										The icon used for this profile.
-									</FormDescription>
-									<FormMessage />
-								</FormItem>
-							)}
-						/>
-
-						<ProfileVersionSelector form={form} />
-					</section>
-
-					<section className="space-y-4 rounded-md bg-zinc-900 px-4 py-2 shadow-lg">
-						<TypographyH3>Game Settings</TypographyH3>
-
-						<FormField
-							name="resolution_width"
-							control={form.control}
-							render={({ field }) => (
-								<FormItem className="flex flex-row items-center justify-between p-3 shadow-xs">
-									<div className="space-y-0.5">
-										<FormLabel>Window Width</FormLabel>
-										<FormDescription>
-											The width of the game window when launched.
-										</FormDescription>
-									</div>
-									<FormControl>
-										<Input
-											placeholder="854"
-											value={field.value ?? undefined}
-											onChange={(e) => field.onChange(e.target.value)}
-										/>
-									</FormControl>
-									<FormMessage />
-								</FormItem>
-							)}
-						/>
-						<FormField
-							name="resolution_height"
-							control={form.control}
-							render={({ field }) => (
-								<FormItem className="flex flex-row items-center justify-between p-3 shadow-xs">
-									<div className="space-y-0.5">
-										<FormLabel>Window Height</FormLabel>
-										<FormDescription>
-											The height of the game window when launched.
-										</FormDescription>
-									</div>
-									<FormControl>
-										<Input
-											placeholder="480"
-											value={field.value ?? undefined}
-											onChange={(e) => field.onChange(e.target.value)}
-										/>
-									</FormControl>
-									<FormMessage />
-								</FormItem>
-							)}
-						/>
-
-						<CopyProfileOptions form={form} />
-
-						<FormField
-							control={form.control}
-							name="java_args"
-							render={({ field }) => (
-								<FormItem>
-									<FormLabel>Java Args</FormLabel>
-									<FormControl>
-										<Suspense>
-											<JVMArgForm controller={field} />
-										</Suspense>
-									</FormControl>
-									<FormDescription>
-										Command line arguments to pass to java on startup.
-									</FormDescription>
-									<FormMessage />
-								</FormItem>
-							)}
-						/>
-					</section>
-
-					<div className="absolute right-4 bottom-4">
-						<Button
-							disabled={form.formState.isLoading || form.formState.isSubmitting}
-							type="submit"
+		<Form {...form}>
+			<form
+				onSubmit={form.handleSubmit(onSubmit)}
+				className="flex flex-col gap-6 px-8 pt-4 pb-10"
+			>
+				<header className="flex flex-wrap items-center gap-3">
+					<div className="flex flex-1 flex-col gap-1">
+						<Link
+							to="/"
+							className="text-muted-foreground hover:text-foreground text-xs"
 						>
-							{form.formState.isSubmitting ? "Creating..." : "Create"}
-						</Button>
+							Library /
+						</Link>
+						<h1 className="text-2xl font-semibold">New profile</h1>
 					</div>
-				</form>
-			</Form>
-		</ScrollArea>
+					<Button
+						variant="outline"
+						className="h-10 px-4"
+						render={<Link to="/" />}
+						nativeButton={false}
+					>
+						Cancel
+					</Button>
+					<Button className="h-10 px-5" disabled={busy} type="submit">
+						{form.formState.isSubmitting ? "Creating…" : "Create and install"}
+					</Button>
+				</header>
+
+				<div className="flex flex-wrap items-start gap-6">
+					<div className="flex min-w-0 flex-[2_1_520px] flex-col gap-6">
+						<Panel title="Profile">
+							<div className="flex flex-col gap-4 p-4.5">
+								<FormField
+									control={form.control}
+									name="name"
+									render={({ field }) => (
+										<FormItem>
+											<FormLabel>Profile name</FormLabel>
+											<FormControl>
+												<Input
+													autoComplete="off"
+													placeholder="Minecraft 1.21"
+													value={field.value}
+													onChange={(e) => field.onChange(e.target.value)}
+												/>
+											</FormControl>
+											<FormMessage />
+										</FormItem>
+									)}
+								/>
+								<FormField
+									name="icon"
+									control={form.control}
+									render={({ field }) => (
+										<FormItem>
+											<FormLabel>Icon URL</FormLabel>
+											<div className="flex items-center gap-3">
+												<ProfileIcon
+													name={name}
+													icon={field.value}
+													className="size-9"
+												/>
+												<FormControl>
+													<Input
+														placeholder="https://…/icon.png"
+														value={field.value ?? ""}
+														onChange={field.onChange}
+													/>
+												</FormControl>
+											</div>
+											<FormMessage />
+										</FormItem>
+									)}
+								/>
+								<ProfileVersionSelector form={form} />
+							</div>
+						</Panel>
+
+						<Panel title="Game">
+							<div className="flex flex-col gap-4 p-4.5">
+								<div className="flex flex-wrap gap-4">
+									<FormField
+										name="resolution_width"
+										control={form.control}
+										render={({ field }) => (
+											<FormItem className="flex-[1_1_160px]">
+												<FormLabel>Window width</FormLabel>
+												<FormControl>
+													<Input
+														inputMode="numeric"
+														className="font-mono"
+														placeholder="854"
+														value={field.value ?? ""}
+														onChange={(e) => field.onChange(e.target.value)}
+													/>
+												</FormControl>
+												<FormMessage />
+											</FormItem>
+										)}
+									/>
+									<FormField
+										name="resolution_height"
+										control={form.control}
+										render={({ field }) => (
+											<FormItem className="flex-[1_1_160px]">
+												<FormLabel>Window height</FormLabel>
+												<FormControl>
+													<Input
+														inputMode="numeric"
+														className="font-mono"
+														placeholder="480"
+														value={field.value ?? ""}
+														onChange={(e) => field.onChange(e.target.value)}
+													/>
+												</FormControl>
+												<FormMessage />
+											</FormItem>
+										)}
+									/>
+								</div>
+								<CopyProfileOptions form={form} />
+							</div>
+						</Panel>
+
+						<details className="bg-card group rounded-xl border">
+							<summary className="cursor-pointer px-4.5 py-4 text-[15px] font-semibold">
+								Advanced · Java
+							</summary>
+							<div className="border-t p-4.5">
+								<FormField
+									control={form.control}
+									name="java_args"
+									render={({ field }) => (
+										<FormItem>
+											<FormLabel>JVM arguments</FormLabel>
+											<FormControl>
+												<Suspense>
+													<JVMArgForm controller={field} />
+												</Suspense>
+											</FormControl>
+											<FormDescription>
+												Passed to Java when the game starts.
+											</FormDescription>
+											<FormMessage />
+										</FormItem>
+									)}
+								/>
+							</div>
+						</details>
+					</div>
+
+					<aside className="bg-sidebar flex min-w-0 flex-[1_1_280px] flex-col gap-3 rounded-xl border p-5">
+						<span className="text-muted-foreground text-[11px] tracking-wider uppercase">
+							Summary
+						</span>
+						<div className="flex items-center gap-3">
+							<ProfileIcon
+								name={name}
+								icon={icon}
+								className="size-11 rounded-lg after:rounded-lg"
+							/>
+							<span className="flex min-w-0 flex-col">
+								<span className="truncate font-medium">
+									{name || "Untitled"}
+								</span>
+								<span className="text-muted-foreground font-mono text-xs capitalize">
+									{loader} ·{" "}
+									{version === "latest-release" ? "latest release" : version}
+								</span>
+							</span>
+						</div>
+						<p className="text-muted-foreground text-xs leading-relaxed">
+							Creating the profile queues the game files and the right Java
+							runtime. You can follow the install in Downloads.
+						</p>
+					</aside>
+				</div>
+			</form>
+		</Form>
 	);
 }

@@ -36,10 +36,8 @@ export const CardItem: React.FC<{
 			<div className="flex items-center">
 				{Opts ? (
 					<Popover open={open} onOpenChange={setOpen}>
-						<PopoverTrigger asChild>
-							<Button size="sm" variant="ghost">
-								<Settings2 className="h-4 w-4" />
-							</Button>
+						<PopoverTrigger render={<Button size="sm" variant="ghost" />}>
+							<Settings2 className="h-4 w-4" />
 						</PopoverTrigger>
 						<PopoverContent align="end">
 							<ErrorBoundary fallback={<div />}>

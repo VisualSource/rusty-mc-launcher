@@ -1,12 +1,12 @@
-import { invoke, type Channel } from "@tauri-apps/api/core";
+import { type Channel, invoke } from "@tauri-apps/api/core";
+import { exists } from "@tauri-apps/plugin-fs";
 import type { z } from "zod";
+import { CATEGORY_KEY } from "@/hooks/keys";
 import { getCategoriesFromProfile } from "@/lib/models/categories";
 import { ContentType } from "@/lib/models/download_queue";
 import type { Profile } from "@/lib/models/profiles";
-import { query, transaction } from "./query";
 import { queryClient } from "../queryClient";
-import { CATEGORY_KEY } from "@/hooks/keys";
-import { exists } from "@tauri-apps/plugin-fs";
+import { query, transaction } from "./query";
 
 export type DownloadCurrentItem = {
 	display_name: string;

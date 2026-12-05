@@ -1,12 +1,13 @@
+import { cva } from "class-variance-authority";
+import { cn } from "cn";
+import { createElement } from "react";
 import {
 	type Id,
-	toast,
 	type ToastClassName,
 	type ToastOptions,
+	toast,
 } from "react-toastify";
-import { cva } from "class-variance-authority";
 import { Toast, type ToastData } from "@/components/ui/toast";
-import { cn } from "cn";
 
 const toastVariants = cva(
 	"group pointer-events-auto flex w-full items-center justify-between overflow-hidden rounded-md border p-6 pr-8 shadow-lg transition-all",
@@ -34,7 +35,8 @@ export const createToast = ({
 	closeButton = false,
 	...opts
 }: ToastOptions<ToastData>) =>
-	toast(Toast as never, {
+	// element, not function: react-toastify calls functions directly, breaking compiler-injected hooks
+	toast(createElement(Toast as React.FC), {
 		...opts,
 		closeButton,
 		data: opts.data,

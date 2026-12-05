@@ -1,6 +1,9 @@
 import { debounce } from "es-toolkit/function";
 import { memo, useMemo } from "react";
-
+import { useSearch } from "@/hooks/useSearch";
+import searchManager, { type IndexType } from "@/lib/system/searchManager";
+import { Input } from "../ui/input";
+import { Label } from "../ui/label";
 import {
 	Select,
 	SelectContent,
@@ -8,10 +11,6 @@ import {
 	SelectTrigger,
 	SelectValue,
 } from "../ui/select";
-import searchManager, { type IndexType } from "@/lib/system/searchManager";
-import { useSearch } from "@/hooks/useSearch";
-import { Input } from "../ui/input";
-import { Label } from "../ui/label";
 
 export const SearchBar: React.FC = memo(() => {
 	const search = useSearch();
@@ -39,10 +38,11 @@ export const SearchBar: React.FC = memo(() => {
 	);
 
 	return (
-		<header className="flex px-4 py-4">
-			<search className="flex w-full items-center gap-4">
+		<header className="flex flex-col gap-4 border-b px-8 pt-4 pb-4">
+			<h1 className="text-2xl font-semibold">Workshop</h1>
+			<search className="flex flex-wrap items-center gap-3">
 				<form
-					className="w-full"
+					className="min-w-60 flex-1"
 					onSubmit={(ev) => {
 						ev.preventDefault();
 						queryHandler(ev);
@@ -52,19 +52,30 @@ export const SearchBar: React.FC = memo(() => {
 						name="query"
 						id="search-box"
 						defaultValue={search.query}
-						placeholder="Search..."
+						placeholder="Search Modrinth…"
+						aria-label="Search"
 						onChange={queryHandler}
 					/>
 				</form>
 
-				<Label className="text-nowrap">Sort By</Label>
+				<Label className="text-muted-foreground font-normal text-nowrap">
+					Sort
+				</Label>
 				<Select
+					items={{
+						relevance: "Relevance",
+						downloads: "Downloads",
+						follows: "Follows",
+						newest: "Newest",
+						updated: "Updated",
+					}}
 					defaultValue={search.index}
-					onValueChange={(e: IndexType) => {
+					onValueChange={(e: IndexType | null) => {
+						if (!e) return;
 						searchManager.setIndex(e).setOffset(0).update();
 					}}
 				>
-					<SelectTrigger className="w-48">
+					<SelectTrigger className="w-36">
 						<SelectValue />
 					</SelectTrigger>
 					<SelectContent>
@@ -76,10 +87,13 @@ export const SearchBar: React.FC = memo(() => {
 					</SelectContent>
 				</Select>
 
-				<Label className="text-nowrap">Show pre page</Label>
+				<Label className="text-muted-foreground font-normal text-nowrap">
+					Per page
+				</Label>
 				<Select
 					defaultValue={search.limit.toString()}
 					onValueChange={(e) => {
+						if (!e) return;
 						searchManager
 							.setLimit(Number.parseInt(e, 10))
 							.setOffset(0)

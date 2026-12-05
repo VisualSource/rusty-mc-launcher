@@ -1,8 +1,9 @@
-import type { UseFormReturn } from "react-hook-form";
-import { Check, ChevronsUpDown } from "lucide-react";
 import { useQuery } from "@tanstack/react-query";
-import { useEffect, useRef, useState } from "react";
-
+import { cn } from "cn";
+import { Check, ChevronsUpDown } from "lucide-react";
+import { useEffect, useState } from "react";
+import type { UseFormReturn } from "react-hook-form";
+import { Button } from "@/components/ui/button";
 import {
 	Command,
 	CommandEmpty,
@@ -25,8 +26,6 @@ import {
 	PopoverTrigger,
 } from "@/components/ui/popover";
 import type { Profile } from "@/lib/models/profiles";
-import { Button } from "@/components/ui/button";
-import { cn } from "cn";
 
 type FabricMetadata = {
 	version: string;
@@ -41,7 +40,6 @@ export const LoaderVersionSelector: React.FC<{
 	stable: boolean;
 	disabled?: boolean;
 }> = ({ stable, form, disabled }) => {
-	const btn = useRef<HTMLButtonElement>(null);
 	const [open, setOpen] = useState(false);
 	const [loader, version] = form.watch(["loader", "version"]);
 	const { data, isError, isLoading } = useQuery({
@@ -123,7 +121,6 @@ export const LoaderVersionSelector: React.FC<{
 	useEffect(() => {
 		form.resetField("loader_version");
 		if (loader === "vanilla") form.setValue("loader_version", null);
-		btn.current?.dispatchEvent(new Event("change", { bubbles: true }));
 	}, [loader, form]);
 
 	if (loader === "vanilla") return null;
@@ -141,18 +138,19 @@ export const LoaderVersionSelector: React.FC<{
 					<FormLabel>Loader Version</FormLabel>
 					<FormControl>
 						<Popover open={open} onOpenChange={setOpen}>
-							<PopoverTrigger asChild>
-								<Button
-									ref={btn}
-									className="w-full disabled:cursor-not-allowed"
-									disabled={isError || field.disabled}
-									variant="outline"
-									type="button"
-									aria-expanded={open}
-								>
-									{field.value ?? "Select version..."}
-									<ChevronsUpDown className="ml-2 h-4 w-4 shrink-0 opacity-50" />
-								</Button>
+							<PopoverTrigger
+								render={
+									<Button
+										className="w-full disabled:cursor-not-allowed"
+										disabled={isError || field.disabled}
+										variant="outline"
+										type="button"
+										aria-expanded={open}
+									/>
+								}
+							>
+								{field.value ?? "Select version..."}
+								<ChevronsUpDown className="ml-2 h-4 w-4 shrink-0 opacity-50" />
 							</PopoverTrigger>
 							<PopoverContent className="w-[200px] p-0">
 								<Command>
@@ -174,9 +172,6 @@ export const LoaderVersionSelector: React.FC<{
 															: currentValue,
 													);
 													setOpen(false);
-													btn.current?.dispatchEvent(
-														new Event("change", { bubbles: true }),
-													);
 												}}
 											>
 												<Check

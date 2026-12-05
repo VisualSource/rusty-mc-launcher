@@ -1,7 +1,7 @@
-import type { FallbackProps } from "react-error-boundary";
 import { AlertTriangle, RefreshCcw } from "lucide-react";
-import { TypographyH3 } from "@/components/ui/typography";
+import type { FallbackProps } from "react-error-boundary";
 import { Button } from "@/components/ui/button";
+import { TypographyH3 } from "@/components/ui/typography";
 
 export const ErrorFallback: React.FC<FallbackProps> = ({
 	error,

@@ -1,5 +1,5 @@
-import { z } from "zod";
 import type { QueryResult } from "@lib/api/plugins/query";
+import { z } from "zod";
 
 const loaderSchema = z.enum([
 	"vanilla",

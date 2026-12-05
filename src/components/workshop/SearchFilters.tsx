@@ -1,19 +1,17 @@
+import searchManager from "@system/searchManager";
 import { useSuspenseQueries } from "@tanstack/react-query";
 import { useMemo } from "react";
-
+import { useSearch } from "@/hooks/useSearch";
 import {
 	categoryList,
 	loaderList,
 	projectTypeList,
 } from "@/lib/api/modrinth/sdk.gen";
 import type { CategoryTag, LoaderTag } from "@/lib/api/modrinth/types.gen";
-import { RadioGroup, RadioGroupItem } from "../ui/radio-group";
-import { TypographyH3, TypographyH4 } from "../ui/typography";
-import searchManager from "@system/searchManager";
-import { useSearch } from "@/hooks/useSearch";
 import { Checkbox } from "../ui/checkbox";
-import { Selectable } from "./Selectable";
 import { Label } from "../ui/label";
+import { RadioGroup, RadioGroupItem } from "../ui/radio-group";
+import { Selectable } from "./Selectable";
 
 const ALLOWED_MOD_LOADERS = ["forge", "fabric", "quilt", "neoforge"] as const;
 const SHOW_LOADERS_ON = ["mod", "modpack", "shader"] as const;
@@ -36,9 +34,11 @@ export const LoaderList: React.FC<{
 	);
 
 	return (
-		<div className="space-y-2">
-			<TypographyH3>Loaders</TypographyH3>
-			<ul className="space-y-2">
+		<div className="flex flex-col gap-2.5">
+			<h3 className="text-muted-foreground text-xs font-medium tracking-wide uppercase">
+				Loaders
+			</h3>
+			<ul className="flex flex-col gap-2.5">
 				{data?.map((item) => (
 					<Selectable
 						key={item.name}
@@ -134,8 +134,10 @@ export const SearchFilters: React.FC = () => {
 
 	return (
 		<>
-			<div className="space-y-2">
-				<TypographyH3>Project Type</TypographyH3>
+			<div className="flex flex-col gap-2.5">
+				<h3 className="text-muted-foreground text-xs font-medium tracking-wide uppercase">
+					Project Type
+				</h3>
 				<RadioGroup
 					defaultValue={search.facets.getDisplayProjectType()}
 					onValueChange={(e) => {
@@ -144,7 +146,7 @@ export const SearchFilters: React.FC = () => {
 					}}
 				>
 					{modrinthProjectTypes.data?.map((item) => (
-						<div key={item} className="flex items-center space-x-2">
+						<div key={item} className="flex items-center gap-2">
 							<RadioGroupItem value={item} id={`${item}_radio_opt`} />
 							<Label htmlFor={`${item}_radio_opt`}>
 								{item.replace(/^\w/, item[0].toUpperCase())}
@@ -155,9 +157,11 @@ export const SearchFilters: React.FC = () => {
 			</div>
 
 			{items.map((header) => (
-				<div key={header.key} className="space-y-2">
-					<TypographyH3>{header.title}</TypographyH3>
-					<ul className="space-y-2">
+				<div key={header.key} className="flex flex-col gap-2.5">
+					<h3 className="text-muted-foreground text-xs font-medium tracking-wide uppercase">
+						{header.title}
+					</h3>
+					<ul className="flex flex-col gap-2.5">
 						{header.items.map((item) => (
 							<Selectable
 								key={item.name}
@@ -179,17 +183,19 @@ export const SearchFilters: React.FC = () => {
 			) : null}
 
 			{showEnv ? (
-				<div className="space-y-2">
-					<TypographyH4>Environments</TypographyH4>
-					<ul className="space-y-2">
-						<li className="flex items-center space-x-2">
+				<div className="flex flex-col gap-2.5">
+					<h3 className="text-muted-foreground text-xs font-medium tracking-wide uppercase">
+						Environments
+					</h3>
+					<ul className="flex flex-col gap-2.5">
+						<li className="flex items-center gap-2">
 							<Checkbox
-								onClick={() => {
+								onCheckedChange={() => {
 									searchManager.facets.toggleEnv("client");
 									searchManager.update();
 								}}
 							/>
-							<Label className="inline-flex items-center gap-1">
+							<Label className="inline-flex items-center gap-1.5 font-normal">
 								<span className="inline-block h-4 w-4">
 									<svg
 										xmlns="http://www.w3.org/2000/svg"
@@ -208,14 +214,14 @@ export const SearchFilters: React.FC = () => {
 								Client
 							</Label>
 						</li>
-						<li className="flex items-center space-x-2">
+						<li className="flex items-center gap-2">
 							<Checkbox
 								onCheckedChange={() => {
 									searchManager.facets.toggleEnv("server");
 									searchManager.update();
 								}}
 							/>
-							<Label className="inline-flex items-center gap-1">
+							<Label className="inline-flex items-center gap-1.5 font-normal">
 								<span className="inline-block h-4 w-4">
 									<svg
 										xmlns="http://www.w3.org/2000/svg"

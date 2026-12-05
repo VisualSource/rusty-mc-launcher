@@ -1,5 +1,5 @@
-import type { ModrinthClientApplication } from "@/lib/auth/modrinth";
 import { modrinthContext } from "@lib/context/ModrinthContext";
+import type { ModrinthClientApplication } from "@/lib/auth/modrinth";
 
 export const ModrinthProvider = ({
 	client,

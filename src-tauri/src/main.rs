@@ -1,9 +1,11 @@
 #![cfg_attr(not(debug_assertions), windows_subsystem = "windows")]
+
+#[cfg(windows)]
 mod deeplink;
+
 mod error;
 mod plugins;
 use tauri::Manager;
-use tauri_plugin_dialog::{DialogExt, MessageDialogKind};
 
 fn main() {
     tauri::Builder::default()
@@ -55,12 +57,20 @@ fn main() {
             handle.plugin(tauri_plugin_process::init())?;
             handle.plugin(tauri_plugin_shell::init())?;
             handle.plugin(tauri_plugin_deep_link::init())?;
+            // dev builds and AppImages aren't registered for rmcl:// by an installer
+            #[cfg(target_os = "linux")]
+            {
+                use tauri_plugin_deep_link::DeepLinkExt;
+                app.deep_link().register_all()?;
+            }
             handle.plugin(plugins::query::init())?;
             handle.plugin(plugins::content::init())?;
             handle.plugin(plugins::game::init())?;
             handle.plugin(plugins::auth::init())?;
 
+            #[cfg(windows)]
             if let Err(err) = deeplink::ensure_deeplink_windows() {
+                use tauri_plugin_dialog::{DialogExt, MessageDialogKind};
                 if err.kind() == std::io::ErrorKind::PermissionDenied {
                     app.dialog()
                         .message("Unable to set deeplinks: Please run appliaction as administrator")

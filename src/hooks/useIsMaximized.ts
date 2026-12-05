@@ -1,6 +1,7 @@
-import { getCurrentWebviewWindow } from "@tauri-apps/api/webviewWindow";
 import type { UnlistenFn } from "@tauri-apps/api/event";
+import { getCurrentWebviewWindow } from "@tauri-apps/api/webviewWindow";
 import { useSyncExternalStore } from "react";
+
 const appWindow = getCurrentWebviewWindow();
 
 class WindowState extends EventTarget {

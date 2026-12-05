@@ -1,3 +1,4 @@
+import { CRASH_EVENT, type ProcessCrashEvent } from "@system/processesWatcher";
 import {
 	useCallback,
 	useContext,
@@ -5,7 +6,6 @@ import {
 	useEffectEvent,
 	useSyncExternalStore,
 } from "react";
-import { CRASH_EVENT, type ProcessCrashEvent } from "@system/processesWatcher";
 import { processContext } from "@/lib/context/ProcessContext";
 
 export const useProcessState = () => {

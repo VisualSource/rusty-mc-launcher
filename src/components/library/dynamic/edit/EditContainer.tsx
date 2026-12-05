@@ -12,29 +12,17 @@ import {
 } from "@/components/ui/popover";
 import { queryClient } from "@/lib/api/queryClient";
 import { nanoid } from "@/lib/nanoid";
-import { type Card, OPTIONS, STORAGE_KEY } from "../EditConsts";
+import { type Card, OPTIONS, readHomeLayout, STORAGE_KEY } from "../EditConsts";
 import { CardItem } from "./CardItem";
 
 type DragEndHandler = React.ComponentProps<
 	typeof DragDropProvider
 >["onDragEnd"];
 
-const getLocalState = () => {
-	try {
-		const items = localStorage.getItem(STORAGE_KEY);
-		if (!items) return [];
-
-		return JSON.parse(items) as Card[];
-	} catch (error) {
-		console.error(error);
-		return [];
-	}
-};
-
 export const EditContainer: React.FC<{
 	setEditMode: React.Dispatch<React.SetStateAction<boolean>>;
 }> = memo(({ setEditMode }) => {
-	const [cards, setCards] = useState(getLocalState());
+	const [cards, setCards] = useState(readHomeLayout);
 	const [popoverOpen, setPopoverOpen] = useState(false);
 
 	const findCard = useCallback(
@@ -134,10 +122,10 @@ export const EditContainer: React.FC<{
 			</DragDropProvider>
 
 			<Popover open={popoverOpen} onOpenChange={setPopoverOpen}>
-				<PopoverTrigger asChild>
-					<Button variant="outline" className="w-full" size="sm">
-						<Plus />
-					</Button>
+				<PopoverTrigger
+					render={<Button variant="outline" className="w-full" size="sm" />}
+				>
+					<Plus />
 				</PopoverTrigger>
 				<PopoverContent>
 					<Command>

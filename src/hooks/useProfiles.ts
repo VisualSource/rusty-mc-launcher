@@ -1,6 +1,6 @@
+import { query } from "@lib/api/plugins/query";
 import { useSuspenseQuery } from "@tanstack/react-query";
 import { Profile } from "@/lib/models/profiles";
-import { query } from "@lib/api/plugins/query";
 import { PROFILES_KEY } from "./keys";
 
 export const useProfiles = () => {

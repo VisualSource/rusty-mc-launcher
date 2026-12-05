@@ -1,4 +1,8 @@
+import { useSuspenseQuery } from "@tanstack/react-query";
+import { join } from "@tauri-apps/api/path";
+import { readTextFile } from "@tauri-apps/plugin-fs";
 import { Suspense, useState } from "react";
+import { ErrorBoundary } from "react-error-boundary";
 import {
 	AlertDialog,
 	AlertDialogAction,
@@ -9,11 +13,7 @@ import {
 	AlertDialogTitle,
 } from "@/components/ui/alert-dialog";
 import { useCrashEvent } from "@/hooks/useProcessState";
-import { useSuspenseQuery } from "@tanstack/react-query";
 import { query } from "@/lib/api/plugins/query";
-import { join } from "@tauri-apps/api/path";
-import { readTextFile } from "@tauri-apps/plugin-fs";
-import { ErrorBoundary } from "react-error-boundary";
 import { Loading } from "../Loading";
 
 const ProfileLog: React.FC<{ profileId: string }> = ({ profileId }) => {
@@ -22,15 +22,22 @@ const ProfileLog: React.FC<{ profileId: string }> = ({ profileId }) => {
 		queryFn: async () => {
 			if (!profileId.length) return "";
 
-			const app = await query`SELECT value FROM settings WHERE key = 'path.app';`.get();
-			if (!app?.value || typeof app.value !== "string") throw new Error("Failed to get 'path.app' setting");
+			const app =
+				await query`SELECT value FROM settings WHERE key = 'path.app';`.get();
+			if (!app?.value || typeof app.value !== "string")
+				throw new Error("Failed to get 'path.app' setting");
 
-			const logFile = await join(app.value, "profiles", profileId, "logs/latest.log");
+			const logFile = await join(
+				app.value,
+				"profiles",
+				profileId,
+				"logs/latest.log",
+			);
 
 			const content = await readTextFile(logFile);
 
 			return content;
-		}
+		},
 	});
 
 	return (
@@ -38,7 +45,7 @@ const ProfileLog: React.FC<{ profileId: string }> = ({ profileId }) => {
 			<code className="overflow-scroll text-xs text-inherit">{data}</code>
 		</pre>
 	);
-}
+};
 
 const GameCrash: React.FC = () => {
 	const [data, setData] = useState<{
@@ -61,7 +68,10 @@ const GameCrash: React.FC = () => {
 				<AlertDialogHeader>
 					<AlertDialogTitle>Crash Notice</AlertDialogTitle>
 					<AlertDialogDescription className="p-4 text-center">
-						{data.details.length ? data.details : "The game did not exit successfully."} (Exit Code: {data.code})
+						{data.details.length
+							? data.details
+							: "The game did not exit successfully."}{" "}
+						(Exit Code: {data.code})
 					</AlertDialogDescription>
 				</AlertDialogHeader>
 				<div className="scrollbar bg-accent max-h-60 overflow-scroll rounded-lg px-1 py-2">

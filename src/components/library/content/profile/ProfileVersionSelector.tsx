@@ -1,6 +1,9 @@
-import type { UseFormReturn } from "react-hook-form";
+import { cn } from "cn";
+import { BadgeHelp } from "lucide-react";
 import { useState } from "react";
-
+import type { UseFormReturn } from "react-hook-form";
+import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
+import { Checkbox } from "@/components/ui/checkbox";
 import {
 	FormControl,
 	FormDescription,
@@ -9,6 +12,7 @@ import {
 	FormLabel,
 	FormMessage,
 } from "@/components/ui/form";
+import { Label } from "@/components/ui/label";
 import {
 	Select,
 	SelectContent,
@@ -17,13 +21,8 @@ import {
 	SelectValue,
 } from "@/components/ui/select";
 import { VersionSelector } from "@/components/ui/VersionSelector";
-import { LoaderVersionSelector } from "./LoaderVersionSelector";
 import type { Profile } from "@/lib/models/profiles";
-import { Checkbox } from "@/components/ui/checkbox";
-import { Label } from "@/components/ui/label";
-import { cn } from "cn";
-import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
-import { BadgeHelp } from "lucide-react";
+import { LoaderVersionSelector } from "./LoaderVersionSelector";
 
 export const ProfileVersionSelector: React.FC<{
 	isModpack: boolean;
@@ -42,7 +41,10 @@ export const ProfileVersionSelector: React.FC<{
 					</AlertDescription>
 				</Alert>
 			) : null}
-			<div className={cn("flex flex-col space-y-2", isModpack && "opacity-40")} inert={isModpack ? true : undefined}>
+			<div
+				className={cn("flex flex-col space-y-2", isModpack && "opacity-40")}
+				inert={isModpack ? true : undefined}
+			>
 				<FormField
 					disabled={isModpack}
 					control={form.control}
@@ -86,6 +88,13 @@ export const ProfileVersionSelector: React.FC<{
 							<FormLabel>Mod Loader</FormLabel>
 							<FormControl>
 								<Select
+									items={{
+										vanilla: "Vanilla",
+										fabric: "Fabric",
+										quilt: "Quilt",
+										forge: "Forge",
+										neoforge: "NeoForge",
+									}}
 									disabled={field.disabled}
 									value={field.value}
 									onValueChange={field.onChange}

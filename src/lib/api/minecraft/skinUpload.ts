@@ -1,6 +1,6 @@
+import { sep } from "@tauri-apps/api/path";
 import { readFile } from "@tauri-apps/plugin-fs";
 import { fetch } from "@tauri-apps/plugin-http";
-import { sep } from "@tauri-apps/api/path";
 import type { Cape, Skin } from "@/lib/models/account";
 
 type ApiResponse = {

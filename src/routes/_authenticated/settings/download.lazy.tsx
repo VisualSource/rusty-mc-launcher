@@ -1,12 +1,14 @@
-import { createLazyFileRoute } from "@tanstack/react-router";
 import { useSuspenseQuery } from "@tanstack/react-query";
+import { createLazyFileRoute } from "@tanstack/react-router";
+import { join } from "@tauri-apps/api/path";
 import { exists, readDir } from "@tauri-apps/plugin-fs";
 import { error } from "@tauri-apps/plugin-log";
-import { join } from "@tauri-apps/api/path";
-import { useForm } from "react-hook-form";
 import { Loader2 } from "lucide-react";
 import { useState } from "react";
-
+import { useForm } from "react-hook-form";
+import { Loading } from "@/components/Loading";
+import { Panel, SettingRow } from "@/components/settings/SettingRow";
+import { Button } from "@/components/ui/button";
 import {
 	Form,
 	FormControl,
@@ -16,13 +18,10 @@ import {
 	FormLabel,
 	FormMessage,
 } from "@/components/ui/form";
+import { Input } from "@/components/ui/input";
+import { queryClient } from "@/lib/api/queryClient";
 import { getConfig, updateConfig } from "@/lib/models/settings";
 import { checkForAppUpdate } from "@/lib/system/updateCheck";
-import { Separator } from "@/components/ui/separator";
-import { queryClient } from "@/lib/api/queryClient";
-import { Button } from "@/components/ui/button";
-import { Loading } from "@/components/Loading";
-import { Input } from "@/components/ui/input";
 
 const JavaJREForamt =
 	/zulu(?<zulu>\d+\.\d+\.\d+)-ca-jre(?<jre>\d+\.\d+\.\d+)-(?<platform>\w+)/;
@@ -41,7 +40,6 @@ const UpdateCheckBtn: React.FC = () => {
 	return (
 		<Button
 			disabled={isChecking}
-			className="w-full"
 			variant="outline"
 			onClick={() => {
 				setIsChecking(true);
@@ -142,22 +140,19 @@ function DownloadSettings() {
 	};
 
 	return (
-		<div className="space-y-6">
-			<div>
-				<h2 className="text-xl font-medium">Downloads</h2>
-				<p className="text-muted-foreground text-sm">
-					Install directory's and versions.
-				</p>
-			</div>
-			<Separator />
-
-			<div className="w-full">
-				<UpdateCheckBtn />
-			</div>
-
-			<div>
+		<>
+			<Panel title="Launcher">
+				<SettingRow
+					title="Updates"
+					description="Check GitHub for a newer launcher release."
+				>
+					<UpdateCheckBtn />
+				</SettingRow>
 				<Form {...form}>
-					<form onSubmit={form.handleSubmit(onSubmit)} className="space-y-2">
+					<form
+						onSubmit={form.handleSubmit(onSubmit)}
+						className="flex flex-col gap-3 px-4.5 py-4"
+					>
 						<FormField
 							rules={{
 								required: {
@@ -169,57 +164,67 @@ function DownloadSettings() {
 							name="dir"
 							render={({ field }) => (
 								<FormItem>
-									<FormLabel>App Directory</FormLabel>
-									<FormControl>
-										<Input {...field} placeholder="app directory" />
-									</FormControl>
+									<FormLabel>App directory</FormLabel>
+									<div className="flex gap-2">
+										<FormControl>
+											<Input
+												{...field}
+												placeholder="app directory"
+												className="font-mono"
+											/>
+										</FormControl>
+										<Button type="submit" variant="outline">
+											Save
+										</Button>
+									</div>
 									<FormDescription>
-										The directory where all files are put. Ex. profile, and game
-										runtime files.
+										Where profiles and game runtime files are stored.
 									</FormDescription>
 									<FormMessage />
 								</FormItem>
 							)}
 						/>
-
-						<div className="flex w-full justify-end">
-							<Button type="submit">Save</Button>
-						</div>
 					</form>
 				</Form>
-			</div>
+			</Panel>
 
-			<section>
-				<h3 className="text-lg font-medium">Minecraft Instances</h3>
-				<p className="text-muted-foreground mt-0 text-sm">
-					All installed versions of minecraft.
-				</p>
-				<ul className="max-h-32 w-full divide-y overflow-y-scroll">
-					{data.versions.map((version) => (
-						<li className="hover:bg-gray-300/10" key={version.name}>
-							<button type="button" className="w-full p-2 text-left">
+			<Panel title="Minecraft versions">
+				{data.versions.length ? (
+					<ul className="scrollbar max-h-60 divide-y overflow-y-auto">
+						{data.versions.map((version) => (
+							<li
+								className="px-4.5 py-2.5 font-mono text-[13px]"
+								key={version.name}
+							>
 								{version.name}
-							</button>
-						</li>
-					))}
-				</ul>
-			</section>
+							</li>
+						))}
+					</ul>
+				) : (
+					<p className="text-muted-foreground px-4.5 py-4 text-sm">
+						No versions installed.
+					</p>
+				)}
+			</Panel>
 
-			<section>
-				<h3 className="text-lg font-medium">Java Runtimes</h3>
-				<p className="text-muted-foreground mt-0 text-sm">
-					All installed java versions.
-				</p>
-				<ul className="max-h-32 w-full divide-y overflow-y-scroll">
-					{data.java.map((version) => (
-						<li className="hover:bg-gray-300/10" key={version.name}>
-							<button type="button" className="w-full p-2 text-left">
+			<Panel title="Java runtimes">
+				{data.java.length ? (
+					<ul className="scrollbar max-h-60 divide-y overflow-y-auto">
+						{data.java.map((version) => (
+							<li
+								className="px-4.5 py-2.5 font-mono text-[13px]"
+								key={version.name}
+							>
 								{version.name}
-							</button>
-						</li>
-					))}
-				</ul>
-			</section>
-		</div>
+							</li>
+						))}
+					</ul>
+				) : (
+					<p className="text-muted-foreground px-4.5 py-4 text-sm">
+						No Java runtimes installed.
+					</p>
+				)}
+			</Panel>
+		</>
 	);
 }

@@ -1,3 +1,4 @@
+import { appDataDir, join } from "@tauri-apps/api/path";
 import {
 	BaseDirectory,
 	type DirEntry,
@@ -6,7 +7,6 @@ import {
 	readDir,
 	readTextFile,
 } from "@tauri-apps/plugin-fs";
-import { appDataDir, join } from "@tauri-apps/api/path";
 import { error } from "@tauri-apps/plugin-log";
 import { toastError } from "../toast";
 
@@ -90,7 +90,7 @@ export const getThemesDirectory = async () => {
 	const root = await appDataDir();
 	const themesFolder = await join(root, "themes");
 	return themesFolder;
-}
+};
 
 export const loadThemes = async () => {
 	const themesFolder = await getThemesDirectory();

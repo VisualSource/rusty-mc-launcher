@@ -1,5 +1,5 @@
-import { useSyncExternalStore } from "react";
 import searchManager from "@system/searchManager";
+import { useSyncExternalStore } from "react";
 
 const callback = (cb: () => void) => {
 	searchManager.addEventListener("update", cb);

@@ -1,17 +1,16 @@
 import { useQuery, useQueryClient } from "@tanstack/react-query";
-import { FormDescription, FormItem, FormLabel } from "../ui/form";
-import { RadioGroup } from "../ui/radio-group";
-import { Theme } from "./Theme";
-import { ErrorBoundary } from "react-error-boundary";
+import { error } from "@tauri-apps/plugin-log";
+import { openPath } from "@tauri-apps/plugin-opener";
+import { Folder, RefreshCcw } from "lucide-react";
 import { Suspense } from "react";
-import { ExternalThemes } from "./ExternalThemes";
+import { ErrorBoundary } from "react-error-boundary";
+import { getThemesDirectory, initThemes } from "@/lib/api/themes";
 import { Loading } from "../Loading";
 import { Button } from "../ui/button";
-import { Folder, RefreshCcw } from "lucide-react";
+import { RadioGroup } from "../ui/radio-group";
 import { Tooltip, TooltipContent, TooltipTrigger } from "../ui/tooltip";
-import { getThemesDirectory, initThemes } from "@/lib/api/themes";
-import { openPath } from "@tauri-apps/plugin-opener";
-import { error } from "@tauri-apps/plugin-log";
+import { EXTERNAL_THEMES_KEY, ExternalThemes } from "./ExternalThemes";
+import { Theme } from "./Theme";
 
 export const ThemeControl: React.FC = () => {
 	const queryClient = useQueryClient();
@@ -22,54 +21,83 @@ export const ThemeControl: React.FC = () => {
 	});
 
 	return (
-		<FormItem>
-			<div className="mb-2 flex justify-between border-b pb-2">
-				<div >
-					<FormLabel>Theme</FormLabel>
-					<FormDescription>Select the theme for the dashboard.</FormDescription>
+		<div className="flex flex-col gap-4 px-4.5 py-4">
+			<div className="flex flex-wrap items-center gap-4">
+				<div className="flex min-w-60 flex-1 flex-col gap-0.5">
+					<span className="text-sm font-medium">Theme</span>
+					<span className="text-muted-foreground text-[13px]">
+						Built-in themes, plus any CSS themes in your themes folder.
+					</span>
 				</div>
 				<div className="flex gap-2">
 					<Tooltip>
-						<TooltipTrigger asChild>
-							<Button type="button" variant="secondary" onClick={() => getThemesDirectory().then(e => openPath(e)).catch(err => error((err as Error).message))}>
-								<Folder />
-							</Button>
+						<TooltipTrigger
+							render={
+								<Button
+									type="button"
+									variant="outline"
+									size="icon"
+									aria-label="Open themes folder"
+									onClick={() =>
+										getThemesDirectory()
+											.then((e) => openPath(e))
+											.catch((err) => error((err as Error).message))
+									}
+								/>
+							}
+						>
+							<Folder />
 						</TooltipTrigger>
-						<TooltipContent>
-							<p>Open Themes Folder</p>
-						</TooltipContent>
+						<TooltipContent>Open themes folder</TooltipContent>
 					</Tooltip>
 					<Tooltip>
-						<TooltipTrigger asChild>
-							<Button type="button" onClick={() => initThemes()}>
-								<RefreshCcw />
-							</Button>
+						<TooltipTrigger
+							render={
+								<Button
+									type="button"
+									variant="outline"
+									size="icon"
+									aria-label="Reload themes"
+									onClick={async () => {
+										await initThemes();
+										await queryClient.invalidateQueries({
+											queryKey: EXTERNAL_THEMES_KEY,
+										});
+									}}
+								/>
+							}
+						>
+							<RefreshCcw />
 						</TooltipTrigger>
-						<TooltipContent>
-							<p>Reload Themes</p>
-						</TooltipContent>
+						<TooltipContent>Reload themes</TooltipContent>
 					</Tooltip>
 				</div>
 			</div>
 			<RadioGroup
+				aria-label="Theme"
 				onValueChange={(value) => {
 					const htmlDoc = document.querySelector("html");
-					htmlDoc?.setAttribute("data-theme", value);
-					localStorage.setItem("theme", value);
+					htmlDoc?.setAttribute("data-theme", value as string);
+					localStorage.setItem("theme", value as string);
 					queryClient.invalidateQueries({ queryKey: ["theme"] });
 				}}
 				defaultValue={currentTheme}
+				className="flex flex-wrap gap-3"
 			>
-				<div className="flex flex-wrap gap-2">
-					<Theme currentValue={currentTheme} value="default" title="Default" />
-					<Theme currentValue={currentTheme} value="t3-chat" title="T3 Chat" />
-					<ErrorBoundary fallback={<div>Failed to load external themes</div>}>
-						<Suspense fallback={<Loading />}>
-							<ExternalThemes current={currentTheme} />
-						</Suspense>
-					</ErrorBoundary>
-				</div>
+				<Theme currentValue={currentTheme} value="default" title="Default" />
+				<Theme currentValue={currentTheme} value="t3-chat" title="T3 Chat" />
+				<ErrorBoundary
+					fallback={
+						<p className="text-destructive text-[13px]">
+							Failed to load external themes
+						</p>
+					}
+				>
+					<Suspense fallback={<Loading />}>
+						<ExternalThemes current={currentTheme} />
+					</Suspense>
+				</ErrorBoundary>
 			</RadioGroup>
-		</FormItem>
+		</div>
 	);
 };

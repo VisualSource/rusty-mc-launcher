@@ -1,8 +1,11 @@
-import { Suspense, useCallback, useRef, useState } from "react";
-import type { ControllerRenderProps } from "react-hook-form";
 import update, { type Spec } from "immutability-helper";
 import { Plus } from "lucide-react";
-
+import { Suspense, useCallback, useState } from "react";
+import type { ControllerRenderProps } from "react-hook-form";
+import { argsToString, parseJVMArgs } from "@/lib/JvmArgs";
+import type { Profile } from "@/lib/models/profiles";
+import { Badge } from "./ui/badge";
+import { Button } from "./ui/button";
 import {
 	Dialog,
 	DialogContent,
@@ -12,19 +15,14 @@ import {
 	DialogTitle,
 	DialogTrigger,
 } from "./ui/dialog";
-import type { Profile } from "@/lib/models/profiles";
-import { parseJVMArgs, argsToString } from "@/lib/JvmArgs";
+import { Input } from "./ui/input";
+import { Label } from "./ui/label";
 import { MemorySlider } from "./ui/memory-slider";
 import { Separator } from "./ui/separator";
-import { Button } from "./ui/button";
-import { Label } from "./ui/label";
-import { Badge } from "./ui/badge";
-import { Input } from "./ui/input";
 
 export const JVMArgForm: React.FC<{
 	controller: ControllerRenderProps<Profile>;
 }> = ({ controller: { value, onChange } }) => {
-	const ref = useRef<HTMLDivElement>(null);
 	const [showDialog, setShowDialog] = useState(false);
 	const [argValue, setArgValue] = useState("");
 	const [state, setState] = useState(() => parseJVMArgs(value));
@@ -37,13 +35,12 @@ export const JVMArgForm: React.FC<{
 			const newData = update(s, action);
 			setState(newData);
 			onChange(argsToString(newData));
-			ref.current?.dispatchEvent(new Event("change", { bubbles: true }));
 		},
 		[onChange],
 	);
 
 	return (
-		<div className="space-y-4" ref={ref}>
+		<div className="space-y-4">
 			<Separator />
 			<div className="mb-8 flex flex-col items-center gap-4">
 				<Label className="w-full text-left">Max Memory</Label>
@@ -60,11 +57,9 @@ export const JVMArgForm: React.FC<{
 				<div className="flex items-center justify-between">
 					<Label>Other Jvm Args</Label>
 					<Dialog onOpenChange={setShowDialog} open={showDialog}>
-						<DialogTrigger asChild>
-							<Button type="button" size="sm">
-								{" "}
-								<Plus className="h-4 w-4" /> Add
-							</Button>
+						<DialogTrigger render={<Button type="button" size="sm" />}>
+							{" "}
+							<Plus className="h-4 w-4" /> Add
 						</DialogTrigger>
 						<DialogContent>
 							<DialogHeader>

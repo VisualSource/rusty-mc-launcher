@@ -1,24 +1,16 @@
-import { Loading } from "@/components/Loading";
-import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
-import { Badge } from "@/components/ui/badge";
-import { Button } from "@/components/ui/button";
-import { TypographyH1, TypographyH4 } from "@/components/ui/typography";
-import { projectQueryOptions } from "@/lib/query/curseForgeProjectQuery";
 import { useSuspenseQuery } from "@tanstack/react-query";
 import { createLazyFileRoute, ErrorComponent } from "@tanstack/react-router";
-import { formatRelative } from "date-fns/formatRelative";
-import {
-	AlertTriangle,
-	Calendar,
-	Download,
-	Flame,
-	Image,
-	Plus,
-	User2,
-} from "lucide-react";
+import { formatDistanceToNowStrict } from "date-fns/formatDistanceToNowStrict";
+import { AlertTriangle, Flame, Image, Plus, User2 } from "lucide-react";
 import ReactMarkdown from "react-markdown";
 import rehypeRaw from "rehype-raw";
 import remarkGfm from "remark-gfm";
+import { Loading } from "@/components/Loading";
+import { Panel } from "@/components/settings/SettingRow";
+import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
+import { Badge } from "@/components/ui/badge";
+import { Button } from "@/components/ui/button";
+import { projectQueryOptions } from "@/lib/query/curseForgeProjectQuery";
 
 export const Route = createLazyFileRoute(
 	"/_authenticated/workshop/curseforge/$id",
@@ -36,138 +28,150 @@ export const Route = createLazyFileRoute(
 	pendingComponent: Loading,
 });
 
+const Detail: React.FC<{ label: string; children: React.ReactNode }> = ({
+	label,
+	children,
+}) => (
+	<div className="flex items-center justify-between gap-3 px-4 py-2.5 text-sm">
+		<span className="text-muted-foreground">{label}</span>
+		<span className="truncate text-right font-mono text-xs">{children}</span>
+	</div>
+);
+
 function Project() {
 	const params = Route.useParams();
 	const { data } = useSuspenseQuery(projectQueryOptions(params.id));
+	const versions = data.versions_list.toReversed();
 
 	return (
-		<div className="bg-accent/50">
-			<div className="container mt-4 flex flex-col text-zinc-50">
-				<div className="flex items-center gap-4 rounded-lg bg-blue-900/10 px-4 py-4">
-					<Avatar className="h-14 w-140">
-						<AvatarFallback className="h-14 w-14">
-							<Image />
-						</AvatarFallback>
-						<AvatarImage className="h-14 w-14" src={data.thumbnail} />
-					</Avatar>
-					<TypographyH1>{data.title}</TypographyH1>
+		<div className="flex flex-col gap-6 px-8 pt-4 pb-10">
+			<header className="flex flex-wrap items-center gap-5">
+				<Avatar className="size-20 rounded-2xl after:rounded-2xl">
+					<AvatarImage className="rounded-2xl" src={data.thumbnail} />
+					<AvatarFallback className="rounded-2xl">
+						<Image />
+					</AvatarFallback>
+				</Avatar>
+				<div className="flex min-w-60 flex-1 flex-col gap-1.5">
+					<span className="text-muted-foreground flex items-center gap-1.5 text-xs">
+						<Flame className="size-3.5" /> CurseForge modpack
+					</span>
+					<h1 className="text-3xl font-semibold tracking-tight">
+						{data.title}
+					</h1>
+					<div className="flex flex-wrap gap-1">
+						{data.categories.map((e) => (
+							<Badge key={e} variant="secondary">
+								{e}
+							</Badge>
+						))}
+					</div>
 				</div>
-				<section className="grid grid-cols-4 gap-8 pt-4">
-					<div className="col-span-3 flex flex-col gap-4">
-						<div className="flex justify-between gap-2 bg-blue-900/10 px-4 py-2">
+				<div className="flex items-center gap-2">
+					<Button
+						variant="outline"
+						render={
 							<a
 								title={data.urls.curseforge}
 								rel="noopener noreferrer"
 								target="_blank"
 								href={data.urls.curseforge}
-								className="inline-flex items-center gap-1 rounded-md bg-zinc-600 px-2 py-1 text-sm font-bold hover:bg-zinc-600/50"
-							>
-								<Flame className="h-5 w-5" />
-								Curseforge
-							</a>
+							/>
+						}
+						nativeButton={false}
+					>
+						<Flame /> Open on CurseForge
+					</Button>
+					<Button size="lg" disabled title="Not supported yet">
+						<Plus /> Install
+					</Button>
+				</div>
+			</header>
 
-							<Button disabled size="sm">
-								<Plus />
-								Install
-							</Button>
-						</div>
-						<article className="prose prose-invert mb-4 max-w-none">
-							<ReactMarkdown
-								components={{
-									a: ({ children, href }) => (
-										<a target="_blank" rel="noopener noreferrer" href={href}>
-											{children}
-										</a>
-									),
-								}}
-								rehypePlugins={[rehypeRaw]}
-								remarkPlugins={[remarkGfm]}
-							>
-								{data.description}
-							</ReactMarkdown>
-						</article>
-					</div>
+			<div className="flex flex-wrap items-start gap-8">
+				<article className="prose prose-invert max-w-none min-w-0 flex-[999_1_480px]">
+					<ReactMarkdown
+						components={{
+							a: ({ children, href }) => (
+								<a target="_blank" rel="noopener noreferrer" href={href}>
+									{children}
+								</a>
+							),
+						}}
+						rehypePlugins={[rehypeRaw]}
+						remarkPlugins={[remarkGfm]}
+					>
+						{data.description}
+					</ReactMarkdown>
+				</article>
 
-					<div className="col-span-1 flex flex-col gap-2">
-						<section className="space-y-2">
-							<TypographyH4>Details</TypographyH4>
+				<aside className="flex flex-[1_1_260px] flex-col gap-6">
+					<Panel title="Details">
+						<Detail label="Downloads">
+							{data.downloads.total.toLocaleString(undefined, {
+								notation: "compact",
+								maximumFractionDigits: 1,
+							})}
+						</Detail>
+						<Detail label="Created">
+							{formatDistanceToNowStrict(data.created_at, { addSuffix: true })}
+						</Detail>
+						<Detail label="Project ID">{data.id}</Detail>
+					</Panel>
 
-							<div className="flex items-center gap-1">
-								<Download className="h-5 w-5" />
-								<span className="font-bold">
-									{data.downloads.total.toLocaleString(undefined, {
-										notation: "compact",
-										maximumFractionDigits: 2,
-									})}
-								</span>
-								Downloads
-							</div>
-
-							<div className="flex items-center gap-1">
-								<Calendar className="h-5 w-5" />
-								<span className="font-bold">Created</span>
-								{formatRelative(data.created_at, new Date())}
-							</div>
-
-							<div className="flex items-center gap-1">
-								<span className="font-bold">Project Id:</span>
-								<span className="rounded-md bg-zinc-600 px-2 text-sm italic">
-									{data.id}
-								</span>
-							</div>
-						</section>
-						<section className="space-y-2">
-							<TypographyH4>Categories</TypographyH4>
-							<ul className="ml-4 space-y-2">
-								{data.categories.map((e) => (
-									<li key={e}>
-										<Badge>{e}</Badge>
-									</li>
+					{versions.length ? (
+						<Panel title="Versions">
+							<div className="flex flex-wrap gap-1 p-3">
+								{versions.slice(0, 8).map((value) => (
+									<Badge key={value} variant="outline" className="font-mono">
+										{value}
+									</Badge>
 								))}
-							</ul>
-						</section>
-						<section className="space-y-2">
-							<TypographyH4>Project members</TypographyH4>
-							<ul className="ml-4 space-y-2">
-								{data.members.map((e) => (
-									<li key={e.id}>
-										<div className="flex items-center gap-2">
-											<Avatar>
-												<AvatarFallback>
-													<User2 />
-												</AvatarFallback>
-											</Avatar>
-											<div>
-												<h5 className="line-clamp-1 font-bold">{e.username}</h5>
-												<p className="line-clamp-1 text-sm italic">{e.title}</p>
-											</div>
-										</div>
-									</li>
-								))}
-							</ul>
-						</section>
-						{data.versions_list.length ? (
-							<section>
-								<TypographyH4>Versions</TypographyH4>
-								{data.versions_list
-									.toReversed()
-									.slice(0, 6)
-									.map((value) => (
-										<Badge key={value}>{value}</Badge>
-									))}
-								<details>
-									<summary>View More</summary>
-									{data.versions_list
-										.toReversed()
-										.slice(6)
-										.map((value) => (
-											<Badge key={value}>{value}</Badge>
+							</div>
+							{versions.length > 8 ? (
+								<details className="px-3 py-2.5">
+									<summary className="text-muted-foreground cursor-pointer text-[13px]">
+										{versions.length - 8} more
+									</summary>
+									<div className="flex flex-wrap gap-1 pt-2">
+										{versions.slice(8).map((value) => (
+											<Badge
+												key={value}
+												variant="outline"
+												className="font-mono"
+											>
+												{value}
+											</Badge>
 										))}
+									</div>
 								</details>
-							</section>
-						) : null}
-					</div>
-				</section>
+							) : null}
+						</Panel>
+					) : null}
+
+					<section className="flex flex-col gap-3">
+						<h2 className="text-[15px] font-semibold">Members</h2>
+						<ul className="flex flex-col gap-2.5">
+							{data.members.map((e) => (
+								<li key={e.id} className="flex items-center gap-2">
+									<Avatar>
+										<AvatarFallback>
+											<User2 />
+										</AvatarFallback>
+									</Avatar>
+									<div>
+										<h5 className="line-clamp-1 text-sm font-medium">
+											{e.username}
+										</h5>
+										<p className="text-muted-foreground line-clamp-1 text-xs">
+											{e.title}
+										</p>
+									</div>
+								</li>
+							))}
+						</ul>
+					</section>
+				</aside>
 			</div>
 		</div>
 	);

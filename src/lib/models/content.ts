@@ -1,6 +1,6 @@
 import { z } from "zod";
-import { contentTypeSchema, type ContentType } from "./download_queue";
 import type { QueryResult } from "../api/plugins/query";
+import { type ContentType, contentTypeSchema } from "./download_queue";
 export class ContentItem {
 	static schema = z.object({
 		id: z.string(),

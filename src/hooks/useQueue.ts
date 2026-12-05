@@ -1,12 +1,12 @@
-import { useQuery } from "@tanstack/react-query";
 import { query, sqlValue } from "@lib/api/plugins/query";
+import { useQuery } from "@tanstack/react-query";
+import { useSyncExternalStore } from "react";
 import { QueueItem } from "@/lib/models/download_queue";
 import type { QueueItemState } from "@/lib/QueueItemState";
-import { KEY_DOWNLOAD_QUEUE } from "./keys";
 import DownloadManager, {
 	DOWNLOAD_MANAGER_EVENT_CURRENT,
 } from "@/lib/system/downloadManager";
-import { useSyncExternalStore } from "react";
+import { KEY_DOWNLOAD_QUEUE } from "./keys";
 
 function currentSubscription(callback: () => void) {
 	DownloadManager.addEventListener(DOWNLOAD_MANAGER_EVENT_CURRENT, callback);

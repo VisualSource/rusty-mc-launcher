@@ -1,5 +1,5 @@
-import { createRouter, ErrorComponent } from "@tanstack/react-router";
 import { queryClient } from "@lib/api/queryClient";
+import { createRouter, ErrorComponent } from "@tanstack/react-router";
 
 import { Loading } from "./components/Loading";
 import { routeTree } from "./routeTree.gen";

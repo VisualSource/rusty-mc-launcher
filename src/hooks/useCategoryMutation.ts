@@ -1,7 +1,7 @@
+import { query } from "@lib/api/plugins/query";
+import type { Category } from "@lib/models/categories";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { CATEGORIES_KEY, CATEGORY_KEY, KEY_PROFILE_COLLECTION } from "./keys";
-import type { Category } from "@lib/models/categories";
-import { query } from "@lib/api/plugins/query";
 
 type Query = { type: "add" | "remove"; category: string; profile: string };
 

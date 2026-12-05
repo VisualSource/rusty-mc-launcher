@@ -71,3 +71,36 @@ export type OptsProps = {
 	updateCard: (id: string, key: Record<string, unknown>) => void;
 	setOpen: React.Dispatch<React.SetStateAction<boolean>>;
 };
+
+export function readHomeLayout(): Card[] {
+	try {
+		const data = localStorage.getItem(STORAGE_KEY);
+		return data ? (JSON.parse(data) as Card[]) : (DEFAULT_LAYOUT as Card[]);
+	} catch (error) {
+		console.error(error);
+		return DEFAULT_LAYOUT as Card[];
+	}
+}
+
+/** Add or remove a collection's card on the home page. Returns the new state. */
+export function toggleCollectionOnHome(collectionId: string): boolean {
+	const layout = readHomeLayout();
+	const pinned = layout.some(
+		(c) => c.type === "collection-display" && c.params.id === collectionId,
+	);
+	const next = pinned
+		? layout.filter(
+				(c) =>
+					!(c.type === "collection-display" && c.params.id === collectionId),
+			)
+		: [
+				{
+					id: crypto.randomUUID(),
+					type: "collection-display",
+					params: { id: collectionId },
+				},
+				...layout,
+			];
+	localStorage.setItem(STORAGE_KEY, JSON.stringify(next));
+	return !pinned;
+}

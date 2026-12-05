@@ -25,6 +25,16 @@ pub async fn authenticate<R: tauri::Runtime>(
     let mut sl = state.lock().await;
     let url = get_auth(&mut sl).await?.generate_url(scopes)?;
 
+    // WebKitGTK hangs on Microsoft's GetOneTimeCode.srf; the system browser returns via the rmcl:// deep link
+    // shortcut: no cancel event on Linux, so closing the browser tab leaves the login pending; add a timeout if users report stuck logins
+    if cfg!(target_os = "linux") {
+        use tauri_plugin_opener::OpenerExt;
+        app.opener()
+            .open_url(url.as_str(), None::<&str>)
+            .map_err(|e| crate::error::Error::Reason(e.to_string()))?;
+        return Ok(true);
+    }
+
     let nav_handle = app.clone();
     let window = WebviewWindowBuilder::new(&app, "login", WebviewUrl::External(url))
         // catch the redirect in-app so WebView2 never shows the "open rmcl://" prompt

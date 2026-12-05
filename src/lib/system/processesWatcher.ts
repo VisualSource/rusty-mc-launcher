@@ -1,6 +1,6 @@
 import {
-	type Event as TauriEvent,
 	listen,
+	type Event as TauriEvent,
 	type UnlistenFn,
 } from "@tauri-apps/api/event";
 import { exit } from "@tauri-apps/plugin-process";

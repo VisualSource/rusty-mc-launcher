@@ -1,3 +1,5 @@
+import searchManager from "@lib/system/searchManager";
+import { memo, useCallback, useId } from "react";
 import {
 	Pagination,
 	PaginationContent,
@@ -8,9 +10,7 @@ import {
 	PaginationPrevious,
 } from "@/components/ui/pagination";
 import { range } from "@/lib/range";
-import { memo, useCallback, useId } from "react";
 import { Skeleton } from "../ui/skeleton";
-import searchManager from "@lib/system/searchManager";
 
 type PaginationLinkItem = { key: string; offset: number; page: number };
 

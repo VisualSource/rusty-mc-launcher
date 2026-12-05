@@ -1,6 +1,3 @@
-import { TypographyH4, TypographyMuted } from "../ui/typography";
-import { Separator } from "../ui/separator";
-
 type Props = {
 	count: number;
 	label: string;
@@ -12,15 +9,10 @@ const SectionDivider: React.FC<React.PropsWithChildren<Props>> = ({
 	label,
 }) => {
 	return (
-		<div className="flex w-full items-center">
-			<div className="mr-2 flex flex-nowrap items-center gap-2 whitespace-nowrap">
-				<TypographyH4 className="text-lg">{label}</TypographyH4>
-				<TypographyMuted asChild>
-					<span>({count})</span>
-				</TypographyMuted>
-			</div>
-			<Separator className="h-[2px] shrink dark:bg-zinc-500" />
-			<div className="ml-2 flex grow whitespace-nowrap">{children}</div>
+		<div className="flex items-center gap-2">
+			<h2 className="text-[15px] font-semibold">{label}</h2>
+			<span className="text-muted-foreground font-mono text-xs">{count}</span>
+			<div className="ml-auto flex gap-2">{children}</div>
 		</div>
 	);
 };

@@ -1,3 +1,5 @@
+import { Avatar, AvatarFallback, AvatarImage } from "@component/ui/avatar";
+import { formatDistanceToNowStrict } from "date-fns/formatDistanceToNowStrict";
 import {
 	ArrowUpFromLine,
 	FileDiff,
@@ -6,15 +8,12 @@ import {
 	RefreshCcw,
 	Trash2,
 } from "lucide-react";
-import { Avatar, AvatarFallback, AvatarImage } from "@component/ui/avatar";
-import type { QueueItem } from "@/lib/models/download_queue";
-import { TypographyH4 } from "@component/ui/typography";
-import { QueueItemState } from "@/lib/QueueItemState";
-import { queryClient, invalidateQueries } from "@/lib/api/queryClient";
 import { KEY_DOWNLOAD_QUEUE } from "@/hooks/keys";
-import { Button } from "../ui/button";
 import { query } from "@/lib/api/plugins/query";
-import { formatRelative } from "date-fns/formatRelative";
+import { invalidateQueries, queryClient } from "@/lib/api/queryClient";
+import type { QueueItem } from "@/lib/models/download_queue";
+import { QueueItemState } from "@/lib/QueueItemState";
+import { Button } from "../ui/button";
 
 const QueuItemContent: React.FC<{ state: QueueItem["state"]; id: string }> = ({
 	state,
@@ -33,7 +32,7 @@ const QueuItemContent: React.FC<{ state: QueueItem["state"]; id: string }> = ({
 								[KEY_DOWNLOAD_QUEUE, QueueItemState.ERRORED],
 							]);
 						}}
-						size="icon"
+						size="icon-sm"
 						variant="outline"
 					>
 						<RefreshCcw />
@@ -41,13 +40,13 @@ const QueuItemContent: React.FC<{ state: QueueItem["state"]; id: string }> = ({
 					<Button
 						title="Delete"
 						onClick={async () => {
-							await query`DELETE FROM download_queue WHERE id = ${id};"`.run();
+							await query`DELETE FROM download_queue WHERE id = ${id};`.run();
 							await queryClient.invalidateQueries({
 								queryKey: [KEY_DOWNLOAD_QUEUE, QueueItemState.ERRORED],
 							});
 						}}
-						size="icon"
-						variant="destructive"
+						size="icon-sm"
+						variant="ghost"
 					>
 						<Trash2 />
 					</Button>
@@ -64,8 +63,8 @@ const QueuItemContent: React.FC<{ state: QueueItem["state"]; id: string }> = ({
 								queryKey: [KEY_DOWNLOAD_QUEUE, QueueItemState.COMPLETED],
 							});
 						}}
-						size="icon"
-						variant="destructive"
+						size="icon-sm"
+						variant="ghost"
 					>
 						<Trash2 />
 					</Button>
@@ -83,7 +82,7 @@ const QueuItemContent: React.FC<{ state: QueueItem["state"]; id: string }> = ({
 							]);
 						}}
 						title="Enqueue"
-						size="icon"
+						size="icon-sm"
 						variant="outline"
 					>
 						<ArrowUpFromLine />
@@ -106,34 +105,28 @@ const DownloadItem: React.FC<QueueItem> = ({
 	icon,
 }) => {
 	return (
-		<div className="flex justify-between gap-2">
-			<div className="flex items-center gap-2">
-				<Avatar className="rounded-none">
-					<AvatarFallback className="rounded-lg">
-						{content_type === "Client" ? (
-							<Monitor />
-						) : content_type === "Mod" ? (
-							<PackagePlus />
-						) : (
-							<FileDiff />
-						)}
-					</AvatarFallback>
-					<AvatarImage className="rounded-md" src={icon ?? undefined} />
-				</Avatar>
-				<div>
-					<TypographyH4 className="-mb-2">{display_name}</TypographyH4>
-					<span className="text-accent-foreground text-sm font-light">
-						{content_type}
-						{completed ? (
-							<span className="text-muted-foreground">
-								{" "}
-								| Finished {formatRelative(new Date(), new Date(completed))}
-							</span>
-						) : null}
-					</span>
-				</div>
+		<div className="flex items-center gap-3 px-4 py-3">
+			<Avatar className="size-10 rounded-lg after:rounded-lg">
+				<AvatarImage className="rounded-lg" src={icon ?? undefined} />
+				<AvatarFallback className="rounded-lg">
+					{content_type === "Client" ? (
+						<Monitor className="size-4" />
+					) : content_type === "Mod" ? (
+						<PackagePlus className="size-4" />
+					) : (
+						<FileDiff className="size-4" />
+					)}
+				</AvatarFallback>
+			</Avatar>
+			<div className="flex min-w-0 flex-1 flex-col gap-0.5">
+				<span className="truncate text-sm font-medium">{display_name}</span>
+				<span className="text-muted-foreground text-xs">
+					{content_type}
+					{completed
+						? ` · Finished ${formatDistanceToNowStrict(completed, { addSuffix: true })}`
+						: null}
+				</span>
 			</div>
-
 			<QueuItemContent state={state} id={id} />
 		</div>
 	);

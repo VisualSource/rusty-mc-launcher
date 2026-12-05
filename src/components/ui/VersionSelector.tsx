@@ -1,5 +1,11 @@
+import { cn } from "cn";
 import { Check, ChevronsUpDown } from "lucide-react";
-import { useRef, useState } from "react";
+import { useState } from "react";
+import {
+	type ReleaseType,
+	useMinecraftVersions,
+} from "@/hooks/useMinecraftVersions";
+import { Button } from "./button";
 import {
 	Command,
 	CommandEmpty,
@@ -9,13 +15,7 @@ import {
 	CommandList,
 	CommandLoading,
 } from "./command";
-import {
-	useMinecraftVersions,
-	type ReleaseType,
-} from "@/hooks/useMinecraftVersions";
 import { Popover, PopoverContent, PopoverTrigger } from "./popover";
-import { Button } from "./button";
-import { cn } from "cn";
 
 export const VersionSelector: React.FC<{
 	type?: ReleaseType;
@@ -23,29 +23,29 @@ export const VersionSelector: React.FC<{
 	disabled?: boolean;
 	onChange?: (value: string) => void;
 }> = ({ onChange, defaultValue, type = "release", disabled }) => {
-	const btn = useRef<HTMLButtonElement>(null);
 	const { data, isLoading } = useMinecraftVersions(type, !disabled);
 	const [open, setOpen] = useState(false);
 	const [value, setValue] = useState(defaultValue);
 
 	return (
 		<Popover open={open} onOpenChange={setOpen}>
-			<PopoverTrigger asChild>
-				<Button
-					ref={btn}
-					disabled={isLoading || disabled}
-					aria-expanded={open}
-					className="disabled:cursor-not-allowed"
-					type="button"
-					variant="outline"
-				>
-					{isLoading
-						? "Loading Versions..."
-						: value
-							? `Minecraft ${data?.find((version) => version.id === value)?.id ?? value}`
-							: "Select Version"}
-					<ChevronsUpDown className="ml-2 h-4 w-4 shrink-0 opacity-50" />
-				</Button>
+			<PopoverTrigger
+				render={
+					<Button
+						disabled={isLoading || disabled}
+						aria-expanded={open}
+						className="disabled:cursor-not-allowed"
+						type="button"
+						variant="outline"
+					/>
+				}
+			>
+				{isLoading
+					? "Loading Versions..."
+					: value
+						? `Minecraft ${data?.find((version) => version.id === value)?.id ?? value}`
+						: "Select Version"}
+				<ChevronsUpDown className="ml-2 h-4 w-4 shrink-0 opacity-50" />
 			</PopoverTrigger>
 			<PopoverContent className="w-[200px] p-0">
 				<Command>
@@ -67,9 +67,6 @@ export const VersionSelector: React.FC<{
 										setValue(currentValue === value ? "" : currentValue);
 										setOpen(false);
 										onChange?.call(undefined, nextValue);
-										btn.current?.dispatchEvent(
-											new Event("change", { bubbles: true }),
-										);
 									}}
 								>
 									<Check

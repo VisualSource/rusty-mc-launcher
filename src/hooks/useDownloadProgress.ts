@@ -1,7 +1,7 @@
+import { useSyncExternalStore } from "react";
 import DownloadManager, {
 	DOWNLOAD_MANAGER_EVENT_PROGRESS,
 } from "@/lib/system/downloadManager";
-import { useSyncExternalStore } from "react";
 
 function progressSubscription(callback: () => void) {
 	DownloadManager.addEventListener(DOWNLOAD_MANAGER_EVENT_PROGRESS, callback);
@@ -14,7 +14,12 @@ function progressSubscription(callback: () => void) {
 }
 
 export const useDownloadProgress = () => {
-	return useSyncExternalStore(progressSubscription, () =>
+	const progress = useSyncExternalStore(progressSubscription, () =>
 		DownloadManager.getProgressSnapshot(),
 	);
+	if (!progress) return progress;
+	const percent = progress.max
+		? Math.floor(100 * (progress.amount / progress.max))
+		: 0;
+	return { ...progress, percent };
 };

@@ -1,23 +1,23 @@
+import { ReactQueryDevtools } from "@tanstack/react-query-devtools";
 import {
 	createRootRouteWithContext,
 	type ErrorComponentProps,
 	Outlet,
 	useNavigate,
 } from "@tanstack/react-router";
-import { relaunch } from "@tauri-apps/plugin-process";
-import { ReactQueryDevtools } from "@tanstack/react-query-devtools";
 import { TanStackRouterDevtools } from "@tanstack/react-router-devtools";
 import { onOpenUrl } from "@tauri-apps/plugin-deep-link";
-import { ToastContainer } from "react-toastify";
+import { relaunch } from "@tauri-apps/plugin-process";
 import { AlertTriangle } from "lucide-react";
 import { useEffect } from "react";
-
-import { TypographyH1 } from "@/components/ui/typography";
+import { AuthenticatedTemplate } from "@azure/msal-react";
+import { ToastContainer } from "react-toastify";
 import AskDialog from "@/components/dialog/AskDialog";
-import Navbar from "@/components/navbar/Navbar";
-import type { AppContext } from "@/types";
-import Footer from "@/components/Footer";
 import { Button } from "@/components/ui/button";
+import { AppSidebar } from "@/components/shell/AppSidebar";
+import { TitleBar } from "@/components/shell/TitleBar";
+import { TypographyH1 } from "@/components/ui/typography";
+import type { AppContext } from "@/types";
 
 const Index: React.FC = () => {
 	const navigate = useNavigate();
@@ -47,11 +47,15 @@ const Index: React.FC = () => {
 
 	return (
 		<>
-			<Navbar />
-			<main className="scrollbar flex flex-1 flex-col overflow-x-hidden">
-				<Outlet />
-			</main>
-			<Footer />
+			<AuthenticatedTemplate>
+				<AppSidebar />
+			</AuthenticatedTemplate>
+			<div className="flex min-w-0 flex-1 flex-col">
+				<TitleBar />
+				<main className="scrollbar flex min-h-0 flex-1 flex-col overflow-x-hidden overflow-y-auto">
+					<Outlet />
+				</main>
+			</div>
 			<ToastContainer
 				autoClose={5000}
 				stacked

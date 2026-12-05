@@ -1,15 +1,12 @@
-import { ErrorComponent, createFileRoute } from "@tanstack/react-router";
 import { queryOptions, useSuspenseQuery } from "@tanstack/react-query";
-import { exists, readDir } from "@tauri-apps/plugin-fs";
+import { createFileRoute, ErrorComponent } from "@tanstack/react-router";
 import { convertFileSrc } from "@tauri-apps/api/core";
 import { join } from "@tauri-apps/api/path";
-import { FileImage } from "lucide-react";
-
-import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
+import { exists, readDir } from "@tauri-apps/plugin-fs";
 import { revealItemInDir } from "@tauri-apps/plugin-opener";
-import { getConfig } from "@/lib/models/settings";
-import { Loading } from "@/components/Loading";
 import { memo } from "react";
+import { Loading } from "@/components/Loading";
+import { getConfig } from "@/lib/models/settings";
 
 const profileScreenshotsQueryOptions = (id: string) =>
 	queryOptions({
@@ -21,12 +18,21 @@ const profileScreenshotsQueryOptions = (id: string) =>
 			const screenshot_dir = await join(path, "profiles", id, "screenshots");
 			if (!(await exists(screenshot_dir))) return [];
 			const entries = await readDir(screenshot_dir);
-			// TODO: full file path?
-			return entries.map((item) => convertFileSrc(item.name));
+			const files = await Promise.all(
+				entries
+					.filter((item) => item.isFile)
+					.map(async (item) => {
+						const file = await join(screenshot_dir, item.name);
+						return { name: item.name, path: file, src: convertFileSrc(file) };
+					}),
+			);
+			// Minecraft names screenshots by timestamp, so name order is date order.
+			return files.toSorted((a, b) => b.name.localeCompare(a.name));
 		},
 	});
 
 const MemoedScreenshots = memo(Screenshots);
+
 export const Route = createFileRoute(
 	"/_authenticated/_layout/profile/_profile/$id/screenshots",
 )({
@@ -41,36 +47,38 @@ export const Route = createFileRoute(
 
 function Screenshots() {
 	const params = Route.useParams();
-	const query = useSuspenseQuery(profileScreenshotsQueryOptions(params.id));
+	const { data } = useSuspenseQuery(profileScreenshotsQueryOptions(params.id));
+
+	if (!data.length) {
+		return (
+			<p className="text-muted-foreground py-16 text-center text-sm">
+				No screenshots yet. Press F2 in game to take one.
+			</p>
+		);
+	}
 
 	return (
-		<div className="3xl:grid-cols-5 grid h-full grid-flow-dense grid-cols-2 grid-rows-none gap-4 overflow-y-scroll p-2 xl:grid-cols-3 2xl:grid-cols-4">
-			{query.data.length >= 1 ? (
-				query.data.map((e) => (
-					<Avatar
-						onClick={() =>
-							revealItemInDir(
-								decodeURIComponent(
-									e
-										.replace("asset://", "")
-										.replace("https://asset.localhost/", ""),
-								),
-							)
-						}
-						className="my-2 aspect-square h-36 w-full rounded-lg transition-all hover:scale-105"
-						key={e}
+		<ul className="grid grid-cols-[repeat(auto-fill,minmax(260px,1fr))] gap-3.5">
+			{data.map((shot) => (
+				<li key={shot.path}>
+					<button
+						type="button"
+						title="Show in folder"
+						onClick={() => revealItemInDir(shot.path)}
+						className="group flex w-full flex-col gap-1.5 text-left"
 					>
-						<AvatarFallback className="rounded-lg">
-							<FileImage />
-						</AvatarFallback>
-						<AvatarImage src={e} />
-					</Avatar>
-				))
-			) : (
-				<div className="col-span-2 flex h-full flex-col items-center justify-center">
-					No Screenshots!
-				</div>
-			)}
-		</div>
+						<img
+							src={shot.src}
+							alt={shot.name}
+							loading="lazy"
+							className="bg-card aspect-video w-full rounded-xl border object-cover transition-opacity group-hover:opacity-85"
+						/>
+						<span className="text-muted-foreground truncate font-mono text-xs">
+							{shot.name}
+						</span>
+					</button>
+				</li>
+			))}
+		</ul>
 	);
 }
