@@ -1,7 +1,7 @@
+import { getTeamMembers } from "@lib/api/modrinth/sdk.gen";
 import { useSuspenseQuery } from "@tanstack/react-query";
 import { User2 } from "lucide-react";
 import { Avatar, AvatarFallback, AvatarImage } from "../ui/avatar";
-import { getTeamMembers } from "@lib/api/modrinth/sdk.gen";
 
 export const Team: React.FC<{ id: string }> = ({ id }) => {
 	const { data } = useSuspenseQuery({
@@ -19,7 +19,7 @@ export const Team: React.FC<{ id: string }> = ({ id }) => {
 	});
 
 	return (
-		<ul className="ml-4 space-y-2">
+		<ul className="flex flex-col gap-2.5">
 			{data
 				.toSorted((a, b) => (b.ordering ?? 0) - (a.ordering ?? 0))
 				.map((e) => (
@@ -32,8 +32,12 @@ export const Team: React.FC<{ id: string }> = ({ id }) => {
 								<AvatarImage src={e.user.avatar_url} />
 							</Avatar>
 							<div>
-								<h5 className="line-clamp-1 font-bold">{e.user.username}</h5>
-								<p className="line-clamp-1 text-sm italic">{e.role}</p>
+								<h5 className="line-clamp-1 text-sm font-medium">
+									{e.user.username}
+								</h5>
+								<p className="text-muted-foreground line-clamp-1 text-xs">
+									{e.role}
+								</p>
 							</div>
 						</div>
 					</li>

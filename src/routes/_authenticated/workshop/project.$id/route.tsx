@@ -1,7 +1,7 @@
-import { ErrorComponent, createFileRoute } from "@tanstack/react-router";
+import { createFileRoute, ErrorComponent } from "@tanstack/react-router";
 import { z } from "zod";
-import { projectQueryOptions } from "@/lib/query/modrinthProjectQuery";
 import { Loading } from "@/components/Loading";
+import { projectQueryOptions } from "@/lib/query/modrinthProjectQuery";
 
 export const Route = createFileRoute("/_authenticated/workshop/project/$id")({
 	parseParams: (params) => ({

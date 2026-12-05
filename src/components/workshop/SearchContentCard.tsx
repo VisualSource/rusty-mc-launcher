@@ -1,75 +1,73 @@
-import { Activity, Download, FileImage, Heart } from "lucide-react";
-import { formatRelative } from "date-fns/formatRelative";
 import { Link } from "@tanstack/react-router";
+import { formatDistanceToNowStrict } from "date-fns/formatDistanceToNowStrict";
+import { Download, FileImage, Heart } from "lucide-react";
 import { memo } from "react";
-
-import { Avatar, AvatarFallback, AvatarImage } from "../ui/avatar";
-import { Card, CardContent, CardHeader } from "../ui/card";
 import type { ProjectResult } from "@/lib/api/modrinth";
-import { TypographyH4 } from "../ui/typography";
+import { Avatar, AvatarFallback, AvatarImage } from "../ui/avatar";
 import { Badge } from "../ui/badge";
+
+const compact = (n: number) =>
+	n.toLocaleString(undefined, {
+		notation: "compact",
+		maximumFractionDigits: 1,
+	});
 
 export const SearchContentCard: React.FC<{ project: ProjectResult }> = memo(
 	({ project }) => {
 		return (
-			<Link to="/workshop/project/$id" params={{ id: project.project_id }}>
-				<Card className="flex h-full flex-col">
-					<CardHeader className="flex flex-row gap-4 space-y-0 pb-2">
-						<div className="flex items-center justify-center">
-							<Avatar className="h-15 w-15">
-								<AvatarFallback>
-									<FileImage />
-								</AvatarFallback>
-								<AvatarImage src={project.icon_url ?? undefined} />
-							</Avatar>
-						</div>
-						<div title={project.title}>
-							<TypographyH4 className="line-clamp-1">
-								{project.title ?? "Unknown Project"}
-							</TypographyH4>
-							<span className="text-muted-foreground text-sm">
-								By <span className="underline">{project.author}</span>
-							</span>
-						</div>
-					</CardHeader>
-					<CardContent className="flex grow flex-col">
-						<div className="col-span-3 flex h-full flex-col justify-between gap-2">
-							<p className="line-clamp-5 text-sm xl:py-2 xl:text-base">
-								{project.description}
-							</p>
-							<div className="space-y-1">
-								<div className="flex flex-wrap gap-1">
-									{project.display_categories?.map((cat) => (
-										<Badge key={`${project.project_id}_${cat}`}>{cat}</Badge>
-									))}
-								</div>
-								<div className="flex flex-wrap items-center gap-2">
-									<div className="flex items-center" title="Downloads">
-										<Download className="mr-1 h-5 w-5" />
-										<span className="text-sm font-bold xl:text-lg">
-											{project.downloads.toLocaleString(undefined, {
-												notation: "compact",
-												maximumFractionDigits: 2,
-											})}
-										</span>
-									</div>
-									<div className="flex items-center" title="Follows">
-										<Heart className="mr-1 h-5 w-5" />
-										<span className="text-sm font-bold xl:text-lg">
-											{project.follows.toLocaleString()}
-										</span>
-									</div>
-									<div className="mt-auto flex items-center" title="Updated">
-										<Activity className="mr-1 h-5 w-5" />
-										<span className="font-bold">
-											{formatRelative(project.date_modified, new Date())}
-										</span>
-									</div>
-								</div>
-							</div>
-						</div>
-					</CardContent>
-				</Card>
+			<Link
+				to="/workshop/project/$id"
+				params={{ id: project.project_id }}
+				className="hover:bg-secondary/60 flex items-center gap-4 px-4 py-3.5 transition-colors"
+			>
+				<Avatar className="size-14 rounded-xl after:rounded-xl">
+					<AvatarImage
+						className="rounded-xl"
+						src={project.icon_url ?? undefined}
+					/>
+					<AvatarFallback className="rounded-xl">
+						<FileImage />
+					</AvatarFallback>
+				</Avatar>
+				<div className="flex min-w-0 flex-1 flex-col gap-1">
+					<div className="flex items-baseline gap-2" title={project.title}>
+						<span className="truncate font-medium">
+							{project.title ?? "Unknown Project"}
+						</span>
+						<span className="text-muted-foreground shrink-0 text-xs">
+							by {project.author}
+						</span>
+					</div>
+					<p className="text-muted-foreground line-clamp-1 text-sm">
+						{project.description}
+					</p>
+					<div className="flex flex-wrap gap-1">
+						{project.display_categories?.map((cat) => (
+							<Badge
+								variant="secondary"
+								key={`${project.project_id}_${cat}`}
+								className="capitalize"
+							>
+								{cat}
+							</Badge>
+						))}
+					</div>
+				</div>
+				<div className="text-muted-foreground hidden shrink-0 flex-col items-end gap-1 font-mono text-xs sm:flex">
+					<span className="flex items-center gap-1.5" title="Downloads">
+						<Download className="size-3.5" />
+						{compact(project.downloads)}
+					</span>
+					<span className="flex items-center gap-1.5" title="Follows">
+						<Heart className="size-3.5" />
+						{compact(project.follows)}
+					</span>
+					<span title="Updated">
+						{formatDistanceToNowStrict(project.date_modified, {
+							addSuffix: true,
+						})}
+					</span>
+				</div>
 			</Link>
 		);
 	},

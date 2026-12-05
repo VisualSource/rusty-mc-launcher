@@ -1,43 +1,42 @@
+import { useSuspenseQuery } from "@tanstack/react-query";
+import {
+	createLazyFileRoute,
+	ErrorComponent,
+	useRouter,
+} from "@tanstack/react-router";
+import { formatDistanceToNowStrict } from "date-fns/formatDistanceToNowStrict";
 import {
 	AlertTriangle,
+	ArrowLeft,
 	Bug,
-	Calendar,
 	Code,
 	DollarSign,
-	Download,
+	FileImage,
 	Globe,
 	Heart,
 	HeartOff,
+	MessageCircle,
 	Plus,
-	RefreshCcw,
 } from "lucide-react";
-import {
-	ErrorComponent,
-	createLazyFileRoute,
-	useRouter,
-} from "@tanstack/react-router";
-import { formatRelative } from "date-fns/formatRelative";
-import { useSuspenseQuery } from "@tanstack/react-query";
-import { DiscordLogoIcon } from "@radix-ui/react-icons";
+import { Suspense } from "react";
 import ReactMarkdown from "react-markdown";
 import rehypeRaw from "rehype-raw";
 import remarkGfm from "remark-gfm";
-import { Suspense } from "react";
-
+import SelectProfile from "@/components/dialog/ProfileSelection";
+import { Loading } from "@/components/Loading";
+import { Panel } from "@/components/settings/SettingRow";
+import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
+import { Badge } from "@/components/ui/badge";
+import { Button } from "@/components/ui/button";
+import { Gallery } from "@/components/workshop/Gallery";
+import { Team } from "@/components/workshop/Team";
 import {
 	useIsModrinthAuthed,
 	useModrinth,
 	useModrinthFollows,
 } from "@/hooks/useModrinth";
-import { TypographyH1, TypographyH4 } from "@/components/ui/typography";
 import { projectQueryOptions } from "@/lib/query/modrinthProjectQuery";
-import SelectProfile from "@/components/dialog/ProfileSelection";
-import { Gallery } from "@/components/workshop/Gallery";
-import { Team } from "@/components/workshop/Team";
-import { Button } from "@/components/ui/button";
 import { install } from "@/lib/system/install";
-import { Loading } from "@/components/Loading";
-import { Badge } from "@/components/ui/badge";
 import {
 	toastLoading,
 	toastUpdateError,
@@ -60,6 +59,25 @@ export const Route = createLazyFileRoute(
 	pendingComponent: Loading,
 });
 
+const linkClass =
+	"bg-secondary hover:bg-secondary/70 inline-flex items-center gap-1.5 rounded-lg px-2.5 py-1.5 text-[13px] font-medium transition-colors";
+
+const compact = (n: number) =>
+	n.toLocaleString(undefined, {
+		notation: "compact",
+		maximumFractionDigits: 1,
+	});
+
+const Detail: React.FC<{ label: string; children: React.ReactNode }> = ({
+	label,
+	children,
+}) => (
+	<div className="flex items-center justify-between gap-3 px-4 py-2.5 text-sm">
+		<span className="text-muted-foreground">{label}</span>
+		<span className="truncate text-right font-mono text-xs">{children}</span>
+	</div>
+);
+
 function Project() {
 	const router = useRouter();
 	const params = Route.useParams();
@@ -68,287 +86,233 @@ function Project() {
 	const follows = useModrinthFollows();
 	const query = useSuspenseQuery(projectQueryOptions(params.id));
 	const project = query.data;
+	const following = follows.data?.findIndex((e) => e.id === project.id) !== -1;
+	const versions = project.game_versions?.toReversed() ?? [];
+
+	const links = [
+		project.source_url && {
+			href: project.source_url,
+			icon: Code,
+			label: "Source",
+		},
+		project.issues_url && {
+			href: project.issues_url,
+			icon: Bug,
+			label: "Issues",
+		},
+		project.wiki_url && { href: project.wiki_url, icon: Globe, label: "Wiki" },
+		project.discord_url && {
+			href: project.discord_url,
+			icon: MessageCircle,
+			label: "Discord",
+		},
+		...(project.donation_urls ?? []).map((value) => ({
+			href: value.url,
+			icon: DollarSign,
+			label:
+				!value.platform || value.platform === "Other"
+					? "Donate"
+					: value.platform,
+		})),
+	].filter((e) => !!e);
 
 	return (
-		<div className="bg-accent/50">
+		<div className="flex flex-col gap-6 px-8 pt-4 pb-10">
 			<SelectProfile />
-			<div className="p-3">
-				<Button onClick={() => router.history.back()}>Back</Button>
+			<div>
+				<Button variant="ghost" size="sm" onClick={() => router.history.back()}>
+					<ArrowLeft /> Back
+				</Button>
 			</div>
-			<div className="container flex flex-col text-zinc-50">
-				<div className="flex justify-between py-4">
-					<TypographyH1>{project.title}</TypographyH1>
-				</div>
 
-				{project?.source_url ||
-				project.gallery?.length ||
-				project?.issues_url ||
-				project?.wiki_url ||
-				project?.discord_url ||
-				project?.donation_urls?.length ? (
-					<section className="rounded-lg bg-blue-900/10 p-2 shadow-2xl">
-						{project.gallery?.length ? (
-							<Gallery gallery={project.gallery} />
-						) : null}
-
-						<div className="flex flex-wrap gap-2 px-2">
-							{project.source_url ? (
-								<a
-									title={project.source_url}
-									rel="noopener noreferrer"
-									target="_blank"
-									href={project.source_url}
-									className="inline-flex items-center gap-1 rounded-md bg-zinc-600 px-2 py-1 text-sm font-bold hover:bg-zinc-600/50"
-								>
-									<Code className="h-5 w-5" />
-									Source
-								</a>
-							) : null}
-							{project.issues_url ? (
-								<a
-									title={project.issues_url}
-									rel="noopener noreferrer"
-									target="_blank"
-									href={project.issues_url}
-									className="inline-flex items-center gap-1 rounded-md bg-zinc-600 px-2 py-1 text-sm font-bold hover:bg-zinc-600/50"
-								>
-									<Bug className="h-5 w-5" />
-									Issues
-								</a>
-							) : null}
-							{project.wiki_url ? (
-								<a
-									title={project.wiki_url}
-									rel="noopener noreferrer"
-									target="_blank"
-									href={project.wiki_url}
-									className="inline-flex items-center gap-1 rounded-md bg-zinc-600 px-2 py-1 text-sm font-bold hover:bg-zinc-600/50"
-								>
-									<Globe className="h-5 w-5" />
-									Wiki
-								</a>
-							) : null}
-							{project.discord_url ? (
-								<a
-									title={project.discord_url}
-									target="_blank"
-									rel="noopener noreferrer"
-									href={project.discord_url}
-									className="inline-flex items-center gap-1 rounded-md bg-zinc-600 px-2 py-1 text-sm font-bold hover:bg-zinc-600/50"
-								>
-									<DiscordLogoIcon className="h-5 w-5" />
-									Discord
-								</a>
-							) : null}
-							{project.donation_urls
-								? project.donation_urls.map((value) => (
-										<a
-											title={value.url}
-											href={value.url}
-											target="_blank"
-											key={value.id}
-											className="inline-flex items-center gap-1 rounded-md bg-zinc-600 px-2 py-1 text-sm font-bold hover:bg-zinc-600/50"
-											rel="noopener noreferrer"
-										>
-											<DollarSign className="h-5 w-5" />
-											{value.platform
-												? "Donate"
-												: value.platform === "Other"
-													? "Donate"
-													: value.platform}
-										</a>
-									))
-								: null}
-						</div>
-					</section>
-				) : null}
-
-				<div className="grid grid-cols-4 gap-8 pt-4">
-					<div className="col-span-3 flex flex-col gap-4">
-						<section className="flex items-center justify-between rounded-lg bg-blue-900/10 p-4 shadow-2xl">
-							<TypographyH4>{project.title}</TypographyH4>
-
-							<div className="flex items-center gap-2">
-								<Button
-									size="sm"
-									onClick={async () => {
-										const toastId = toastLoading({
-											title: "Updating",
-										});
-										try {
-											const state =
-												follows.data?.findIndex((e) => e.id === project.id) !==
-												-1;
-											if (state) {
-												await modrinth.unfollowProject(project.id);
-											} else {
-												await modrinth.followProject(project.id);
-											}
-
-											toastUpdateSuccess(toastId, {
-												title: state
-													? `Unfollowed project: ${project.title}`
-													: `Followed project: ${project.title}`,
-											});
-										} catch (error) {
-											console.error(error);
-
-											toastUpdateError(toastId, {
-												title: "Failed to update project follow",
-												error: error as Error,
-											});
-										}
-									}}
-									disabled={!isModrinthAuthed}
-									variant="secondary"
-								>
-									{isModrinthAuthed &&
-									follows.data?.findIndex((e) => e.id === project.id) !== -1 ? (
-										<>
-											<HeartOff className="mr-2 h-5 w-5" /> Unfollow
-										</>
-									) : (
-										<>
-											<Heart className="mr-2 h-5 w-5" /> Follow
-										</>
-									)}
-								</Button>
-
-								<Button
-									size="sm"
-									title="Install content"
-									onClick={() => install(project)}
-								>
-									<Plus className="mr-1" /> Install
-								</Button>
-							</div>
-						</section>
-						<article className="prose prose-invert mb-4 max-w-none">
-							<ReactMarkdown
-								components={{
-									a: ({ children, href }) => (
-										<a target="_blank" rel="noopener noreferrer" href={href}>
-											{children}
-										</a>
-									),
-								}}
-								rehypePlugins={[rehypeRaw]}
-								remarkPlugins={[remarkGfm]}
-							>
-								{project.body}
-							</ReactMarkdown>
-						</article>
+			<header className="flex flex-wrap items-center gap-5">
+				<Avatar className="size-20 rounded-2xl after:rounded-2xl">
+					<AvatarImage
+						className="rounded-2xl"
+						src={project.icon_url ?? undefined}
+					/>
+					<AvatarFallback className="rounded-2xl">
+						<FileImage />
+					</AvatarFallback>
+				</Avatar>
+				<div className="flex min-w-60 flex-1 flex-col gap-1.5">
+					<h1 className="text-3xl font-semibold tracking-tight">
+						{project.title}
+					</h1>
+					<p className="text-muted-foreground text-sm">{project.description}</p>
+					<div className="flex flex-wrap gap-1">
+						{project.categories?.map((cat) => (
+							<Badge key={cat} variant="secondary" className="capitalize">
+								{cat}
+							</Badge>
+						))}
 					</div>
+				</div>
+				<div className="flex items-center gap-2">
+					<Button
+						variant="outline"
+						disabled={!isModrinthAuthed}
+						onClick={async () => {
+							const toastId = toastLoading({
+								title: "Updating",
+							});
+							try {
+								if (following) {
+									await modrinth.unfollowProject(project.id);
+								} else {
+									await modrinth.followProject(project.id);
+								}
 
-					<div className="col-span-1 flex flex-col gap-2">
-						<section className="space-y-2">
-							<TypographyH4>Details</TypographyH4>
-							<div className="flex items-center gap-1">
-								<Download className="h-5 w-5" />
-								<span className="font-bold">
-									{project.downloads.toLocaleString(undefined, {
-										notation: "compact",
-										maximumFractionDigits: 2,
-									})}
-								</span>
-								Downloads
-							</div>
-							<div className="flex items-center gap-1">
-								<Heart className="h-5 w-5" />
-								<span className="font-bold">
-									{project.followers.toLocaleString(undefined, {
-										notation: "compact",
-										maximumFractionDigits: 1,
-									})}
-								</span>
-								followers
-							</div>
+								toastUpdateSuccess(toastId, {
+									title: following
+										? `Unfollowed project: ${project.title}`
+										: `Followed project: ${project.title}`,
+								});
+							} catch (error) {
+								console.error(error);
 
-							<div className="flex items-center gap-1">
-								<Calendar className="h-5 w-5" />
-								<span className="font-bold">Created</span>
-								<span className="text-sm italic">
-									{formatRelative(project.published, new Date())}
-								</span>
-							</div>
-							<div className="flex items-center gap-1">
-								<RefreshCcw className="h-5 w-5" />
-								<span className="font-bold">Updated</span>
-								<span className="text-sm italic">
-									{formatRelative(project.updated, new Date())}
-								</span>
-							</div>
+								toastUpdateError(toastId, {
+									title: "Failed to update project follow",
+									error: error as Error,
+								});
+							}
+						}}
+					>
+						{isModrinthAuthed && following ? (
+							<>
+								<HeartOff /> Unfollow
+							</>
+						) : (
+							<>
+								<Heart /> Follow
+							</>
+						)}
+					</Button>
+					<Button size="lg" onClick={() => install(project)}>
+						<Plus /> Install
+					</Button>
+				</div>
+			</header>
 
-							<div className="flex items-center gap-1">
-								<span className="font-bold">Project Id:</span>
-								<span className="rounded-md bg-zinc-600 px-2 text-sm italic">
-									{project.id}
-								</span>
-							</div>
-						</section>
+			{links.length ? (
+				<nav aria-label="Project links" className="flex flex-wrap gap-2">
+					{links.map(({ href, icon: Icon, label }) => (
+						<a
+							key={href}
+							title={href}
+							href={href}
+							target="_blank"
+							rel="noopener noreferrer"
+							className={linkClass}
+						>
+							<Icon className="size-4" />
+							{label}
+						</a>
+					))}
+				</nav>
+			) : null}
 
-						<section className="space-y-2">
-							<TypographyH4>Project members</TypographyH4>
-							<Suspense>
-								<Team id={project.team} />
-							</Suspense>
-						</section>
+			{project.gallery?.length ? <Gallery gallery={project.gallery} /> : null}
 
+			<div className="flex flex-wrap items-start gap-8">
+				<article className="prose prose-invert max-w-none min-w-0 flex-[999_1_480px]">
+					<ReactMarkdown
+						components={{
+							a: ({ children, href }) => (
+								<a target="_blank" rel="noopener noreferrer" href={href}>
+									{children}
+								</a>
+							),
+						}}
+						rehypePlugins={[rehypeRaw]}
+						remarkPlugins={[remarkGfm]}
+					>
+						{project.body}
+					</ReactMarkdown>
+				</article>
+
+				<aside className="flex flex-[1_1_260px] flex-col gap-6">
+					<Panel title="Details">
+						<Detail label="Downloads">{compact(project.downloads)}</Detail>
+						<Detail label="Followers">{compact(project.followers)}</Detail>
+						<Detail label="Created">
+							{formatDistanceToNowStrict(project.published, {
+								addSuffix: true,
+							})}
+						</Detail>
+						<Detail label="Updated">
+							{formatDistanceToNowStrict(project.updated, { addSuffix: true })}
+						</Detail>
+						<Detail label="Client">{project.client_side}</Detail>
+						<Detail label="Server">{project.server_side}</Detail>
 						{project.license ? (
-							<section>
-								<TypographyH4>License</TypographyH4>
-								<a
-									target="_blank"
-									rel="noopener noreferrer"
-									className="ml-4 text-sm text-blue-600 underline"
-									href={project.license.url ?? ""}
-								>
-									{project.license.name}
-								</a>
-							</section>
+							<Detail label="License">
+								{project.license.url ? (
+									<a
+										target="_blank"
+										rel="noopener noreferrer"
+										className="text-primary hover:underline"
+										href={project.license.url}
+									>
+										{project.license.name}
+									</a>
+								) : (
+									project.license.name
+								)}
+							</Detail>
 						) : null}
+						<Detail label="Project ID">{project.id}</Detail>
+					</Panel>
 
-						<section>
-							<TypographyH4>Supports</TypographyH4>
-							<p className="ml-4 text-sm">Client Side: {project.client_side}</p>
-							<p className="ml-4 text-sm">Server Side: {project.server_side}</p>
-						</section>
+					{project.loaders?.length ? (
+						<Panel title="Loaders">
+							<div className="flex flex-wrap gap-1 p-3">
+								{project.loaders.map((value) => (
+									<Badge key={value} variant="secondary" className="capitalize">
+										{value}
+									</Badge>
+								))}
+							</div>
+						</Panel>
+					) : null}
 
-						{project.loaders ? (
-							<section>
-								<TypographyH4>Mod Loaders</TypographyH4>
-								<div className="ml-4">
-									{project.loaders?.map((value) => (
-										<Badge key={value}>{value}</Badge>
-									))}
-								</div>
-							</section>
-						) : null}
-
-						{project.game_versions ? (
-							<section>
-								<TypographyH4>Versions</TypographyH4>
-								<div className="ml-4 flex flex-wrap gap-1">
-									{project.game_versions
-										.toReversed()
-										.slice(0, 6)
-										.map((value) => (
-											<Badge key={value}>{value}</Badge>
+					{versions.length ? (
+						<Panel title="Versions">
+							<div className="flex flex-wrap gap-1 p-3">
+								{versions.slice(0, 8).map((value) => (
+									<Badge key={value} variant="outline" className="font-mono">
+										{value}
+									</Badge>
+								))}
+							</div>
+							{versions.length > 8 ? (
+								<details className="px-3 py-2.5">
+									<summary className="text-muted-foreground cursor-pointer text-[13px]">
+										{versions.length - 8} more
+									</summary>
+									<div className="flex flex-wrap gap-1 pt-2">
+										{versions.slice(8).map((value) => (
+											<Badge
+												key={value}
+												variant="outline"
+												className="font-mono"
+											>
+												{value}
+											</Badge>
 										))}
-								</div>
-								<details>
-									<summary>View More</summary>
-									{project.game_versions
-										.toReversed()
-										.slice(6)
-										.map((value) => (
-											<Badge key={value}>{value}</Badge>
-										))}
+									</div>
 								</details>
-							</section>
-						) : null}
-					</div>
-				</div>
+							) : null}
+						</Panel>
+					) : null}
+
+					<section className="flex flex-col gap-3">
+						<h2 className="text-[15px] font-semibold">Members</h2>
+						<Suspense>
+							<Team id={project.team} />
+						</Suspense>
+					</section>
+				</aside>
 			</div>
 		</div>
 	);

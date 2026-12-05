@@ -1,3 +1,7 @@
+import { Image } from "lucide-react";
+import { LazyLoadImage } from "react-lazy-load-image-component";
+import type { Project } from "@/lib/api/modrinth/types.gen";
+import { Avatar, AvatarFallback, AvatarImage } from "../ui/avatar";
 import {
 	Carousel,
 	CarouselContent,
@@ -6,11 +10,7 @@ import {
 	CarouselPrevious,
 	useCarousel,
 } from "../ui/carousel";
-import type { Project } from "@/lib/api/modrinth/types.gen";
 import { Separator } from "../ui/separator";
-import { Avatar, AvatarFallback, AvatarImage } from "../ui/avatar";
-import { Image } from "lucide-react";
-import { LazyLoadImage } from "react-lazy-load-image-component";
 
 export const Gallery: React.FC<{
 	gallery: NonNullable<Project["gallery"]>;
@@ -27,7 +27,7 @@ export const Gallery: React.FC<{
 						<div className="flex h-80 items-center justify-center">
 							<LazyLoadImage
 								effect="blur"
-								className="h-full w-full rounded-md object-contain"
+								className="h-full w-full rounded-xl object-contain"
 								wrapperProps={{
 									style: { transitionDelay: "1s" },
 								}}
@@ -66,11 +66,12 @@ const Thumbnails: React.FC<{
 					onClick={() => api?.scrollTo(i)}
 					className="h-20 w-32"
 				>
-					<Avatar className="h-20 w-32 rounded-md">
-						<AvatarFallback className="rounded-md">
+					<Avatar className="h-20 w-32 rounded-sm after:rounded-sm">
+						<AvatarFallback className="rounded-sm">
 							<Image />
 						</AvatarFallback>
 						<AvatarImage
+							className="rounded-sm"
 							src={item?.url}
 							alt={item?.title ?? `Gallery Image ${i}`}
 						/>

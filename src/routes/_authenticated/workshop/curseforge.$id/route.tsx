@@ -1,4 +1,4 @@
-import { ErrorComponent, createFileRoute } from "@tanstack/react-router";
+import { createFileRoute, ErrorComponent } from "@tanstack/react-router";
 import { z } from "zod";
 import { Loading } from "@/components/Loading";
 import { projectQueryOptions } from "@/lib/query/curseForgeProjectQuery";

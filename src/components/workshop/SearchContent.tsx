@@ -1,18 +1,16 @@
 import { keepPreviousData, useQuery } from "@tanstack/react-query";
 import { Sparkles, TriangleAlert } from "lucide-react";
 import {
-	WorkshopPagination,
-	getPaginationItems,
-	getPage,
 	getOffset,
+	getPage,
+	getPaginationItems,
+	WorkshopPagination,
 } from "@/components/workshop/WorkshopPagination";
-import { searchProjects } from "@/lib/api/modrinth/sdk.gen";
-import { Card, CardContent, CardHeader } from "../ui/card";
-import { SearchContentCard } from "./SearchContentCard";
 import { useSearch } from "@/hooks/useSearch";
-
-import { TypographyH3 } from "../ui/typography";
+import { searchProjects } from "@/lib/api/modrinth/sdk.gen";
 import { Skeleton } from "../ui/skeleton";
+
+import { SearchContentCard } from "./SearchContentCard";
 
 const queryContent = async (params: ReturnType<typeof useSearch>) => {
 	const { error, data, response } = await searchProjects({
@@ -72,42 +70,33 @@ export const SearchContent: React.FC = () => {
 
 	if (isPending)
 		return (
-			<>
-				{Array.from({ length: search.limit }).map((_, i) => (
-					// biome-ignore lint/suspicious/noArrayIndexKey: static skeleton placeholders have no identity
-					<Card key={`skeletion_${i + 1}`}>
-						<CardHeader className="flex-row gap-4 space-y-0 pb-2">
-							<Skeleton className="h-12 w-12 rounded-full" />
-							<div>
-								<Skeleton className="mt-1 mb-2 h-5 w-32" />
-								<span className="text-muted-foreground text-sm">
-									<Skeleton className="h-4 w-24" />
-								</span>
+			<div className="scrollbar flex-1 overflow-y-auto px-8 py-5">
+				<div className="bg-card divide-y rounded-xl border">
+					{Array.from({ length: search.limit }).map((_, i) => (
+						<div
+							// biome-ignore lint/suspicious/noArrayIndexKey: static skeleton placeholders have no identity
+							key={`skeleton_${i + 1}`}
+							className="flex items-center gap-4 px-4 py-3.5"
+						>
+							<Skeleton className="size-14 rounded-xl" />
+							<div className="flex flex-1 flex-col gap-2">
+								<Skeleton className="h-4 w-48" />
+								<Skeleton className="h-3.5 w-full max-w-md" />
+								<Skeleton className="h-4 w-24" />
 							</div>
-						</CardHeader>
-						<CardContent className="flex grow flex-col">
-							<div className="col-span-3 flex h-full flex-col justify-between gap-2">
-								<Skeleton className="h-16 w-full" />
-								<div className="space-y-1">
-									<div className="flex flex-wrap gap-1">
-										<Skeleton className="h-5 w-10" />
-										<Skeleton className="h-5 w-10" />
-										<Skeleton className="h-5 w-10" />
-									</div>
-									<div className="flex flex-wrap items-center gap-2" />
-								</div>
-							</div>
-						</CardContent>
-					</Card>
-				))}
-			</>
+						</div>
+					))}
+				</div>
+			</div>
 		);
 
 	if (isError)
 		return (
-			<div className="col-span-full row-span-full flex flex-col items-center justify-center">
-				<TriangleAlert className="h-20 w-20" />
-				<TypographyH3>Failed to load search results!</TypographyH3>
+			<div className="flex flex-1 flex-col items-center justify-center gap-3 p-8 text-center">
+				<TriangleAlert className="text-muted-foreground size-12" />
+				<h3 className="text-lg font-semibold">
+					Failed to load search results!
+				</h3>
 				<pre className="text-sm">
 					<code>{error?.message}</code>
 				</pre>
@@ -116,26 +105,18 @@ export const SearchContent: React.FC = () => {
 
 	if (!data?.hits.length)
 		return (
-			<div className="col-span-full row-span-full flex flex-col items-center justify-center">
-				<Sparkles className="h-20 w-20" />
-				<TypographyH3>No results found!</TypographyH3>
+			<div className="flex flex-1 flex-col items-center justify-center gap-3 p-8 text-center">
+				<Sparkles className="text-muted-foreground size-12" />
+				<h3 className="text-lg font-semibold">No results found!</h3>
 			</div>
 		);
 
 	return (
-		<div className="scrollbar relative flex h-full w-full flex-col overflow-y-scroll">
-			<WorkshopPagination
-				isPlaceHolder={isPlaceholderData}
-				offsetNext={data?.next ?? 0}
-				offsetPrev={data?.prev ?? 0}
-				isLoading={isPending}
-				isError={isError}
-				totalHits={data?.totalHits ?? 0}
-				currentPage={data?.currentPage ?? 0}
-				maxPages={data?.maxPages ?? 0}
-				items={data?.links ?? []}
-			/>
-			<div className="grid flex-1 grow grid-flow-row grid-cols-1 gap-4 px-4 sm:grid-cols-3 xl:grid-cols-3">
+		<div className="scrollbar flex-1 overflow-y-auto px-8 pt-5 pb-4">
+			<p className="text-muted-foreground mb-3 text-sm">
+				{data.totalHits.toLocaleString()} results
+			</p>
+			<div className="bg-card divide-y overflow-hidden rounded-xl border">
 				{data.hits.map((e) => (
 					<SearchContentCard key={e.project_id} project={e} />
 				))}

@@ -9,9 +9,9 @@ export const Selectable: React.FC<{
 	onChange: () => void;
 }> = memo(({ onChange, name, icon, checked }) => {
 	return (
-		<li className="flex items-center space-x-2">
+		<li className="flex items-center gap-2">
 			<Checkbox checked={checked} onCheckedChange={onChange} />
-			<Label className="inline-flex items-center gap-1">
+			<Label className="inline-flex items-center gap-1.5 font-normal">
 				{icon ? (
 					<span
 						className="inline-block h-4 w-4"
