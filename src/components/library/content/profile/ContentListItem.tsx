@@ -1,11 +1,11 @@
+import { Link } from "@tanstack/react-router";
+import type { VirtualItem } from "@tanstack/react-virtual";
+import { Box, RefreshCcw, Trash2 } from "lucide-react";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Button } from "@/components/ui/button";
 import { TypographyMuted } from "@/components/ui/typography";
 import type { Project } from "@/lib/api/modrinth";
 import type { ContentItem } from "@/lib/models/content";
-import { Link } from "@tanstack/react-router";
-import type { VirtualItem } from "@tanstack/react-virtual";
-import { Box, RefreshCcw, Trash2 } from "lucide-react";
 
 export const ContentListItem: React.FC<{
 	uninstall: (index: number) => void;

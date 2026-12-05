@@ -1,41 +1,45 @@
-import { ErrorBoundary } from "react-error-boundary";
+import { Link } from "@tanstack/react-router";
 import { memo, Suspense } from "react";
-
+import { ErrorBoundary } from "react-error-boundary";
+import { ErrorFallback } from "../../content/ErrorFallback";
 import WorkshopContentMedium, {
 	WorkshopContentMediumSkeleton,
 } from "./core/WorkshopContentMedium";
-import { ScrollArea, ScrollBar } from "@/components/ui/scroll-area";
-import { ErrorFallback } from "../../content/ErrorFallback";
-import { Separator } from "@/components/ui/separator";
+import { HomeCard } from "./HomeCard";
+
+const SORT_TITLE: Record<string, string> = {
+	updated: "Recently updated",
+	newest: "New",
+	downloads: "Most downloaded",
+	follows: "Popular",
+	relevance: "Trending",
+};
+const CONTENT_TITLE: Record<string, string> = {
+	modpack: "modpacks",
+	mod: "mods",
+	resourcepack: "resource packs",
+	shaderpack: "shaders",
+};
 
 const ModrinthWorkshopDisplay = memo(
-	({ params }: { params: Record<string, string> }) => {
-		return (
-			<section className="mt-6 space-y-4">
-				<h2 className="text-2xl font-semibold tracking-tight">
-					{params.id === "updated" ? "Updated" : "Popular"} {params.content}s
-				</h2>
-				<Separator className="my-4" />
-				<div className="relative">
-					<ScrollArea>
-						<div className="flex space-x-4 pb-4">
-							<ErrorBoundary
-								fallbackRender={ErrorFallback as () => React.ReactNode}
-							>
-								<Suspense fallback={<WorkshopContentMediumSkeleton />}>
-									<WorkshopContentMedium
-										content={params.content}
-										sort={params.sort}
-									/>
-								</Suspense>
-							</ErrorBoundary>
-						</div>
-						<ScrollBar orientation="horizontal" />
-					</ScrollArea>
-				</div>
-			</section>
-		);
-	},
+	({ params }: { params: Record<string, string> }) => (
+		<HomeCard
+			className="flex-[2_1_420px]"
+			title={`${SORT_TITLE[params.sort] ?? "Popular"} ${CONTENT_TITLE[params.content] ?? `${params.content}s`}`}
+			action={<Link to="/workshop/search">Browse workshop</Link>}
+		>
+			<ul className="bg-card flex flex-col overflow-hidden rounded-xl border">
+				<ErrorBoundary fallbackRender={ErrorFallback as () => React.ReactNode}>
+					<Suspense fallback={<WorkshopContentMediumSkeleton />}>
+						<WorkshopContentMedium
+							content={params.content}
+							sort={params.sort}
+						/>
+					</Suspense>
+				</ErrorBoundary>
+			</ul>
+		</HomeCard>
+	),
 );
 ModrinthWorkshopDisplay.displayName = "ModrinthWorkshopDisplay";
 

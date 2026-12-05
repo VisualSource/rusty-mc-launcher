@@ -1,5 +1,11 @@
-import type { UseFormReturn } from "react-hook-form";
+import { useSuspenseQuery } from "@tanstack/react-query";
+import { join } from "@tauri-apps/api/path";
 import { Layers3 } from "lucide-react";
+import type { UseFormReturn } from "react-hook-form";
+import { query } from "@/lib/api/plugins/query";
+import { Profile } from "@/lib/models/profiles";
+import { getConfig } from "@/lib/models/settings";
+import { Avatar, AvatarFallback, AvatarImage } from "../ui/avatar";
 import {
 	FormControl,
 	FormDescription,
@@ -15,12 +21,6 @@ import {
 	SelectTrigger,
 	SelectValue,
 } from "../ui/select";
-import { Avatar, AvatarFallback, AvatarImage } from "../ui/avatar";
-import { Profile } from "@/lib/models/profiles";
-import { useSuspenseQuery } from "@tanstack/react-query";
-import { getConfig } from "@/lib/models/settings";
-import { query } from "@/lib/api/plugins/query";
-import { join } from "@tauri-apps/api/path";
 
 export const CopyProfileOptions: React.FC<{
 	form: UseFormReturn<Profile & { copyOptions?: string }>;
@@ -69,7 +69,14 @@ export const CopyProfileOptions: React.FC<{
 					<FormItem>
 						<FormLabel>Copy Profile Options</FormLabel>
 						<FormControl>
-							<Select value={field.value} onValueChange={field.onChange}>
+							<Select
+								items={data.map((item) => ({
+									value: item.path,
+									label: item.name,
+								}))}
+								value={field.value}
+								onValueChange={field.onChange}
+							>
 								<SelectTrigger className="w-full">
 									<SelectValue placeholder="Copy options from..." />
 								</SelectTrigger>

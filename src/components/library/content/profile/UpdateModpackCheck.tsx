@@ -1,18 +1,17 @@
 import { useQuery } from "@tanstack/react-query";
+import { ask, message } from "@tauri-apps/plugin-dialog";
 import { Anvil } from "lucide-react";
 import { compare } from "semver";
-
+import { Button } from "@/components/ui/button";
 import {
 	Tooltip,
 	TooltipContent,
 	TooltipTrigger,
 } from "@/components/ui/tooltip";
 import { getProjectVersions } from "@/lib/api/modrinth/sdk.gen";
-import { Button } from "@/components/ui/button";
-import { ask, message } from "@tauri-apps/plugin-dialog";
-import { toastError } from "@/lib/toast";
 import { QueueItem } from "@/lib/models/download_queue";
 import type { Profile } from "@/lib/models/profiles";
+import { toastError } from "@/lib/toast";
 
 export const UpdateModpackCheck: React.FC<{
 	profile: Profile;
@@ -69,70 +68,66 @@ export const UpdateModpackCheck: React.FC<{
 
 	return (
 		<Tooltip>
-			<TooltipTrigger asChild>
-				<div className="relative">
-					{data.hasUpdate ? (
-						<div className="bg-destructive absolute top-0.5 left-0.5 h-2 w-2 animate-pulse rounded-full" />
-					) : null}
-					<Button
-						variant="secondary"
-						size="icon"
-						onClick={() => {
-							if (!data.hasUpdate) {
-								message("Your modpack is all up to date", {
-									title: "Modpack Updater",
-									kind: "info",
-								}).catch((e) => console.error(e));
-								return;
-							}
-							ask(
-								`Version ${data.nextVersionData?.version_number} is available. Do you want to update?`,
-								{ title: "Modpack Updater", kind: "info" },
-							)
-								.then(async (shouldUpdate) => {
-									if (!shouldUpdate) return;
+			<TooltipTrigger render={<div className="relative" />}>
+				{data.hasUpdate ? (
+					<div className="bg-destructive absolute top-0.5 left-0.5 h-2 w-2 animate-pulse rounded-full" />
+				) : null}
+				<Button
+					variant="secondary"
+					size="icon"
+					onClick={() => {
+						if (!data.hasUpdate) {
+							message("Your modpack is all up to date", {
+								title: "Modpack Updater",
+								kind: "info",
+							}).catch((e) => console.error(e));
+							return;
+						}
+						ask(
+							`Version ${data.nextVersionData?.version_number} is available. Do you want to update?`,
+							{ title: "Modpack Updater", kind: "info" },
+						)
+							.then(async (shouldUpdate) => {
+								if (!shouldUpdate) return;
 
-									const file = data.nextVersionData?.files.find(
-										(e) => e.primary,
-									);
-									if (!file)
-										throw new Error("Failed to get primary file!", {
-											cause: data.nextVersionData,
-										});
+								const file = data.nextVersionData?.files.find((e) => e.primary);
+								if (!file)
+									throw new Error("Failed to get primary file!", {
+										cause: data.nextVersionData,
+									});
 
-									await QueueItem.insert({
-										content_type: "Update",
-										profile_id: profile.id,
-										display_name: `${profile.name}: Update ${data.nextVersionData?.version_number}`,
-										icon: profile.icon,
-										priority: 1,
-										metadata: {
-											content_type: "MODPACK",
-											files: [
-												{
-													sha1: file?.hashes.sha1,
-													url: file?.url,
-													id: data.nextVersionData?.id,
-													filename: file?.filename,
-													version: data.nextVersionData?.version_number,
-												},
-											],
-										},
-									});
-								})
-								.catch((e) => {
-									toastError({
-										error: e as Error,
-										title: "Updater failed",
-										description: "Failed to update modpack",
-									});
-									console.error(e);
+								await QueueItem.insert({
+									content_type: "Update",
+									profile_id: profile.id,
+									display_name: `${profile.name}: Update ${data.nextVersionData?.version_number}`,
+									icon: profile.icon,
+									priority: 1,
+									metadata: {
+										content_type: "MODPACK",
+										files: [
+											{
+												sha1: file?.hashes.sha1,
+												url: file?.url,
+												id: data.nextVersionData?.id,
+												filename: file?.filename,
+												version: data.nextVersionData?.version_number,
+											},
+										],
+									},
 								});
-						}}
-					>
-						<Anvil />
-					</Button>
-				</div>
+							})
+							.catch((e) => {
+								toastError({
+									error: e as Error,
+									title: "Updater failed",
+									description: "Failed to update modpack",
+								});
+								console.error(e);
+							});
+					}}
+				>
+					<Anvil />
+				</Button>
 			</TooltipTrigger>
 			<TooltipContent>
 				<p>

@@ -1,12 +1,14 @@
 import { useQuery, useSuspenseQuery } from "@tanstack/react-query";
-import { createFileRoute } from "@tanstack/react-router";
-import { Import, LockOpen } from "lucide-react";
+import { createFileRoute, Link } from "@tanstack/react-router";
+import { Import, LockOpen, Plus, Search } from "lucide-react";
 import { memo, useState } from "react";
-
+import { Loading } from "@/components/Loading";
+import { ContentTab } from "@/components/library/content/profile/ContentTab";
+import { UpdateModpackCheck } from "@/components/library/content/profile/UpdateModpackCheck";
 import {
 	AlertDialog,
-	AlertDialogCancel,
 	AlertDialogAction,
+	AlertDialogCancel,
 	AlertDialogContent,
 	AlertDialogDescription,
 	AlertDialogFooter,
@@ -14,25 +16,21 @@ import {
 	AlertDialogTitle,
 	AlertDialogTrigger,
 } from "@/components/ui/alert-dialog";
+import { Button } from "@/components/ui/button";
+import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import {
 	Tooltip,
 	TooltipContent,
 	TooltipProvider,
 	TooltipTrigger,
 } from "@/components/ui/tooltip";
-import { ContentTab } from "@/components/library/content/profile/ContentTab";
+import { KEY_PROFILE } from "@/hooks/keys";
+import { query } from "@/lib/api/plugins/query";
+import { queryClient } from "@/lib/api/queryClient";
 import { fetchProfileContent } from "@/lib/profile/fetchProfileContent";
 import { profileImportFile } from "@/lib/profile/profileImportFile";
-import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { toastError, toastSuccess } from "@/lib/toast";
 import { profileQueryOptions } from "../_profile.$id";
-import { Separator } from "@/components/ui/separator";
-import { queryClient } from "@/lib/api/queryClient";
-import { query } from "@/lib/api/plugins/query";
-import { Button } from "@/components/ui/button";
-import { Loading } from "@/components/Loading";
-import { KEY_PROFILE } from "@/hooks/keys";
-import { UpdateModpackCheck } from "@/components/library/content/profile/UpdateModpackCheck";
 
 const unlockModpack = async (id: string) => {
 	try {
@@ -60,125 +58,126 @@ export const Route = createFileRoute(
 	pendingComponent: Loading,
 });
 
+const TYPE_LABEL = {
+	Mod: "Mods",
+	Resourcepack: "Resource packs",
+	Shader: "Shaders",
+} as const;
+type ContentKind = keyof typeof TYPE_LABEL;
+
 function ProfileContent() {
 	const params = Route.useParams();
 	const profile = useSuspenseQuery(profileQueryOptions(params.id));
 	const isModpack = (profile.data.is_modpack?.length ?? 0) > 1;
 	const isModded = profile.data.loader !== "vanilla";
-
-	const [selected, setSelected] = useState<"Mod" | "Resourcepack" | "Shader">(
+	const [selected, setSelected] = useState<ContentKind>(
 		isModded ? "Mod" : "Resourcepack",
 	);
+	const [filter, setFilter] = useState("");
 	const content = useQuery({
 		enabled: !!profile.data,
 		queryKey: ["WORKSHOP_CONTENT", selected, profile.data.id],
 		queryFn: () => fetchProfileContent(profile.data.id, selected),
 	});
+	const kinds = (Object.keys(TYPE_LABEL) as ContentKind[]).filter(
+		(kind) => isModded || kind === "Resourcepack",
+	);
 
 	return (
-		<div className="h-full space-y-4 overflow-hidden rounded-lg bg-zinc-900 px-4 py-2 shadow-lg">
-			<Tabs
-				value={selected}
-				onValueChange={(e) =>
-					setSelected(e as "Mod" | "Resourcepack" | "Shader")
-				}
-				className="flex h-full w-full flex-col"
-			>
-				<TabsList className="w-full">
-					{isModded ? <TabsTrigger value="Mod">Mods</TabsTrigger> : null}
-					<TabsTrigger value="Resourcepack">Resource Packs</TabsTrigger>
-					{isModded ? (
-						<TabsTrigger value="Shader">Shader Packs</TabsTrigger>
-					) : null}
-				</TabsList>
-				<div className="relative mt-2 flex justify-between">
-					<div className="ml-1 flex flex-col justify-center">
-						<div className="font-thin">{content.data?.length ?? 0} Items</div>
-					</div>
-
-					<TooltipProvider>
-						<div className="flex gap-2">
-							{
-								isModpack ? (
-									<>
-										<UpdateModpackCheck profile={profile.data} />
-										<Tooltip>
-											<AlertDialog>
-												<AlertDialogTrigger asChild>
-													<TooltipTrigger asChild>
-														<Button variant="secondary" size="icon">
-															<LockOpen />
-														</Button>
-													</TooltipTrigger>
-												</AlertDialogTrigger>
-												<AlertDialogContent>
-													<AlertDialogHeader>
-														<AlertDialogTitle>Unlock modpack</AlertDialogTitle>
-														<AlertDialogDescription>
-															Are you sure you want to unlock this pack? This
-															can not be undone. Unlocking this pack will allow
-															you to have full control over all content in this
-															pack but you will no longer get update for this
-															pack.
-														</AlertDialogDescription>
-													</AlertDialogHeader>
-													<AlertDialogFooter>
-														<AlertDialogCancel>Cancel</AlertDialogCancel>
-														<AlertDialogAction
-															onClick={() => unlockModpack(profile.data.id)}
-														>
-															Continue
-														</AlertDialogAction>
-													</AlertDialogFooter>
-												</AlertDialogContent>
-											</AlertDialog>
-											<TooltipContent>
-												<p>Unlock modpack</p>
-											</TooltipContent>
-										</Tooltip>
-									</>
-								) : null /** 
-								TODO: button for updating all content of a category in a profile 
-							
-								<Tooltip>
-									<TooltipTrigger asChild>
-										<Button variant="secondary" size="icon">
-											<ArrowUp01 />
-										</Button>
-									</TooltipTrigger>
-									<TooltipContent>
-										<p>Update All</p>
-									</TooltipContent>
-								</Tooltip>
-							*/
-							}
-							<Tooltip>
-								<TooltipTrigger asChild>
-									<Button
-										variant="secondary"
-										size="icon"
-										onClick={() => profileImportFile(profile.data.id, selected)}
-									>
-										<Import />
-									</Button>
-								</TooltipTrigger>
-								<TooltipContent>
-									<p>Import File</p>
-								</TooltipContent>
-							</Tooltip>
-						</div>
-					</TooltipProvider>
-				</div>
-				<Separator />
-				<div className="scrollbar h-full overflow-y-auto pb-2">
-					<ContentTab
-						isModpack={selected === "Mod" && isModpack}
-						content_type={selected}
-						profile={profile.data}
-						content={content}
+		<div className="flex min-h-0 flex-1 flex-col gap-3.5">
+			<div className="flex flex-wrap items-center gap-2.5">
+				<label className="bg-card text-muted-foreground focus-within:border-ring flex h-9 w-72 max-w-full items-center gap-2 rounded-lg border px-3">
+					<Search className="size-4" />
+					<input
+						type="search"
+						value={filter}
+						onChange={(ev) => setFilter(ev.target.value)}
+						aria-label="Filter installed content"
+						placeholder={`Filter ${content.data?.length ?? 0} items`}
+						className="text-foreground min-w-0 flex-1 bg-transparent text-sm outline-none"
 					/>
-				</div>
-			</Tabs>
+				</label>
+				<Tabs
+					value={selected}
+					onValueChange={(e) => setSelected(e as ContentKind)}
+				>
+					<TabsList>
+						{kinds.map((kind) => (
+							<TabsTrigger key={kind} value={kind}>
+								{TYPE_LABEL[kind]}
+								{selected === kind && content.data ? (
+									<span className="text-muted-foreground font-mono text-xs">
+										{content.data.length}
+									</span>
+								) : null}
+							</TabsTrigger>
+						))}
+					</TabsList>
+				</Tabs>
+				<span className="flex-1" />
+				<TooltipProvider>
+					{isModpack ? (
+						<>
+							<UpdateModpackCheck profile={profile.data} />
+							<AlertDialog>
+								<Tooltip>
+									<AlertDialogTrigger
+										render={
+											<TooltipTrigger
+												render={<Button variant="outline" size="icon-lg" />}
+											/>
+										}
+									>
+										<LockOpen />
+									</AlertDialogTrigger>
+									<TooltipContent>Unlock modpack</TooltipContent>
+								</Tooltip>
+								<AlertDialogContent>
+									<AlertDialogHeader>
+										<AlertDialogTitle>Unlock modpack?</AlertDialogTitle>
+										<AlertDialogDescription>
+											Unlocking gives you full control over this pack's
+											content, but it will stop receiving modpack updates.
+											This can't be undone.
+										</AlertDialogDescription>
+									</AlertDialogHeader>
+									<AlertDialogFooter>
+										<AlertDialogCancel>Cancel</AlertDialogCancel>
+										<AlertDialogAction
+											onClick={() => unlockModpack(profile.data.id)}
+										>
+											Unlock
+										</AlertDialogAction>
+									</AlertDialogFooter>
+								</AlertDialogContent>
+							</AlertDialog>
+						</>
+					) : null}
+				</TooltipProvider>
+				<Button
+					variant="outline"
+					className="h-9"
+					onClick={() => profileImportFile(profile.data.id, selected)}
+				>
+					<Import /> Import file
+				</Button>
+				{isModpack ? null : (
+					<Button
+						className="h-9"
+						render={<Link to="/workshop/search" />}
+						nativeButton={false}
+					>
+						<Plus /> Add content
+					</Button>
+				)}
+			</div>
+			<ContentTab
+				isModpack={selected === "Mod" && isModpack}
+				content_type={selected}
+				profile={profile.data}
+				content={content}
+				filter={filter}
+			/>
 		</div>
 	);
 }

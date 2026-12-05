@@ -1,25 +1,23 @@
-import { ErrorComponent, createLazyFileRoute } from "@tanstack/react-router";
-import { memo, useEffect, useReducer, useRef } from "react";
-import { SkinViewer, IdleAnimation } from "skinview3d";
-import { convertFileSrc } from "@tauri-apps/api/core";
 import { useMutation } from "@tanstack/react-query";
+import { createLazyFileRoute, ErrorComponent } from "@tanstack/react-router";
+import { convertFileSrc } from "@tauri-apps/api/core";
 import { downloadDir } from "@tauri-apps/api/path";
 import { open } from "@tauri-apps/plugin-dialog";
 import { error } from "@tauri-apps/plugin-log";
-import { Plus } from "lucide-react";
-
-import { setCape, uploadSkin } from "@/lib/api/minecraft/skinUpload";
-import type { AuthenticationResultExtended } from "@/lib/auth/msal";
-import { Separator } from "@/components/ui/separator";
-import type { Skin } from "@/lib/models/account";
-import { Switch } from "@/components/ui/switch";
-import { Button } from "@/components/ui/button";
-import { query } from "@/lib/api/plugins/query";
-import { Loading } from "@/components/Loading";
-import { toastAwaitProimse } from "@/lib/toast";
-import { Label } from "@/components/ui/label";
-import useUser from "@/hooks/useUser";
 import { cn } from "cn";
+import { Plus } from "lucide-react";
+import { memo, useEffect, useReducer, useRef } from "react";
+import { IdleAnimation, SkinViewer } from "skinview3d";
+import { Loading } from "@/components/Loading";
+import { Button } from "@/components/ui/button";
+import { Label } from "@/components/ui/label";
+import { Switch } from "@/components/ui/switch";
+import useUser from "@/hooks/useUser";
+import { setCape, uploadSkin } from "@/lib/api/minecraft/skinUpload";
+import { query } from "@/lib/api/plugins/query";
+import type { AuthenticationResultExtended } from "@/lib/auth/msal";
+import type { Skin } from "@/lib/models/account";
+import { toastAwaitProimse } from "@/lib/toast";
 
 type Content = {
 	isReady: boolean;
@@ -34,11 +32,11 @@ type Action =
 	| { type: "SET_CAPE"; id?: string }
 	| { type: "ADD_SKIN"; url: string }
 	| {
-		type: "INIT";
-		activeSkinId?: string;
-		activeCapeId?: string;
-		variant: Skin["variant"];
-	};
+			type: "INIT";
+			activeSkinId?: string;
+			activeCapeId?: string;
+			variant: Skin["variant"];
+	  };
 
 const DEFAULT_NAMES = [
 	"X-Steve",
@@ -121,12 +119,17 @@ const DisplayItem = memo(
 		}, [skin, cape]);
 
 		return (
-			<button type="button" onClick={onClick}>
+			<button
+				type="button"
+				onClick={onClick}
+				aria-pressed={active}
+				className={cn(
+					"bg-card hover:border-muted-foreground/40 flex items-center justify-center rounded-xl border transition-colors",
+					{ "border-primary bg-accent": active },
+				)}
+			>
 				<canvas
-					className={cn(
-						"aspect-square rounded-lg border transition-all hover:scale-105",
-						{ "bg-accent/75 border-accent-foreground": active },
-					)}
+					className="aspect-square"
 					width={150}
 					height={150}
 					ref={target}
@@ -250,17 +253,27 @@ const MinecraftSkinControl: React.FC = memo(() => {
 		};
 	}, [isLoading, account]);
 
+	const loadDefault = (name: string) => {
+		dispatch({ type: "SET_SKIN", id: name });
+		viewer.current?.loadSkin(
+			`https://visage.surgeplay.com/processedskin/${name}.png`,
+			{ model: content.variant === "CLASSIC" ? "default" : "slim" },
+		);
+	};
+
 	return (
 		<>
 			<div className={cn("hidden h-full", { block: !content.isReady })}>
 				<Loading />
 			</div>
 			<div
-				className={cn("bg-accent/25 flex h-full", { hidden: !content.isReady })}
+				className={cn("flex flex-col gap-5 px-8 pt-4 pb-10", {
+					hidden: !content.isReady,
+				})}
 			>
-				<div className="relative flex w-full flex-col items-center justify-center">
-					<canvas className="h-full w-full" ref={target} />
-					<div className="absolute top-0 left-2 flex items-center space-x-2">
+				<header className="flex flex-wrap items-center gap-4">
+					<h1 className="flex-1 text-2xl font-semibold">Skins</h1>
+					<div className="flex items-center gap-2">
 						<Switch
 							checked={content.variant === "SLIM"}
 							onCheckedChange={(value) => {
@@ -278,127 +291,132 @@ const MinecraftSkinControl: React.FC = memo(() => {
 							}}
 							id="slim-arms"
 						/>
-						<Label htmlFor="slim-arms">Slim Arms</Label>
+						<Label htmlFor="slim-arms" className="font-normal">
+							Slim arms
+						</Label>
 					</div>
-					<div>
-						<Button
-							disabled={mutation.isPending}
-							onClick={() =>
-								toastAwaitProimse(
-									mutation.mutateAsync({
-										capeId: content.activeCapeId,
-										skinId: content.activeSkinId,
-										variant: content.variant,
-									}),
-									{
-										loading: "Updating",
-										error: "Failed to update",
-										success: { title: "Updated" },
-									},
-								)
-							}
-							size="sm"
-						>
-							Save
-						</Button>
-					</div>
-				</div>
-				<aside className="w-56 space-y-4 overflow-y-scroll border-l pb-2">
-					<div className="space-y-4">
-						<h1 className="bg-accent mb-0 px-2 py-1.5 font-bold">Skins</h1>
-						<Separator />
-						<div className="flex flex-col items-center space-y-4">
-							{account?.skins.map((e) => (
-								<DisplayItem
-									onClick={() => {
-										dispatch({ type: "SET_SKIN", id: e.id });
-										viewer.current?.loadSkin(e.url, {
-											model: content.variant === "CLASSIC" ? "default" : "slim",
-										});
-									}}
-									skin={e.url}
-									active={content.activeSkinId === e.id}
-									key={e.id}
-								/>
-							))}
-							{DEFAULT_NAMES.map((e) => (
-								<DisplayItem
-									onClick={() => {
-										dispatch({ type: "SET_SKIN", id: e });
-										viewer.current?.loadSkin(
-											`https://visage.surgeplay.com/processedskin/${e}.png`,
-											{
+					<Button
+						disabled={mutation.isPending}
+						onClick={() =>
+							toastAwaitProimse(
+								mutation.mutateAsync({
+									capeId: content.activeCapeId,
+									skinId: content.activeSkinId,
+									variant: content.variant,
+								}),
+								{
+									loading: "Updating",
+									error: "Failed to update",
+									success: { title: "Updated" },
+								},
+							)
+						}
+					>
+						Save changes
+					</Button>
+				</header>
+
+				<div className="flex flex-wrap items-start gap-6">
+					<section
+						aria-label="Preview"
+						className="bg-card flex flex-[1_1_300px] items-center justify-center rounded-2xl border p-4 lg:sticky lg:top-4"
+					>
+						<canvas className="h-100 w-75" ref={target} />
+					</section>
+
+					<div className="flex min-w-0 flex-[999_1_420px] flex-col gap-6">
+						<section className="flex flex-col gap-3">
+							<h2 className="text-[15px] font-semibold">Your skins</h2>
+							<div className="grid grid-cols-[repeat(auto-fill,minmax(125px,1fr))] gap-3">
+								{account?.skins.map((e) => (
+									<DisplayItem
+										onClick={() => {
+											dispatch({ type: "SET_SKIN", id: e.id });
+											viewer.current?.loadSkin(e.url, {
 												model:
 													content.variant === "CLASSIC" ? "default" : "slim",
-											},
-										);
+											});
+										}}
+										skin={e.url}
+										active={content.activeSkinId === e.id}
+										key={e.id}
+									/>
+								))}
+								<button
+									onClick={async () => {
+										const download = await downloadDir();
+										const file = await open({
+											multiple: false,
+											defaultPath: download,
+											directory: false,
+											title: "Select player skin",
+											filters: [
+												{
+													extensions: ["png"],
+													name: "png",
+												},
+											],
+										});
+										if (!file) return;
+										const cf = convertFileSrc(file);
+										dispatch({ type: "ADD_SKIN", url: cf });
+										viewer.current?.loadSkin(cf, { model: "default" });
 									}}
-									active={false}
-									skin={`https://visage.surgeplay.com/processedskin/${e}.png`}
-									key={`skin-${e}`}
-								/>
-							))}
-							<button
-								onClick={async () => {
-									const download = await downloadDir();
-									const file = await open({
-										multiple: false,
-										defaultPath: download,
-										directory: false,
-										title: "Select player skin",
-										filters: [
-											{
-												extensions: ["png"],
-												name: "png",
-											},
-										],
-									});
-									if (!file) return;
-									const cf = convertFileSrc(file);
-									dispatch({ type: "ADD_SKIN", url: cf });
-									viewer.current?.loadSkin(cf, { model: "default" });
-								}}
-								type="button"
-								className="flex h-[125px] w-[125px] items-center justify-center border"
-							>
-								<Plus />
-							</button>
-						</div>
-					</div>
-					<div className="space-y-4">
-						<h1 className="bg-accent mb-0 px-2 py-1.5 font-bold">Capes</h1>
-						<Separator />
-						<div className="flex flex-col items-center space-y-4">
-							{account?.capes.map((e) => (
-								<DisplayItem
+									type="button"
+									className="text-muted-foreground hover:text-foreground hover:border-muted-foreground/40 flex aspect-square flex-col items-center justify-center gap-1.5 rounded-xl border border-dashed text-xs transition-colors"
+								>
+									<Plus />
+									Upload PNG
+								</button>
+							</div>
+						</section>
+
+						<section className="flex flex-col gap-3">
+							<h2 className="text-[15px] font-semibold">Default skins</h2>
+							<div className="grid grid-cols-[repeat(auto-fill,minmax(125px,1fr))] gap-3">
+								{DEFAULT_NAMES.map((e) => (
+									<DisplayItem
+										onClick={() => loadDefault(e)}
+										active={content.activeSkinId === e}
+										skin={`https://visage.surgeplay.com/processedskin/${e}.png`}
+										key={`skin-${e}`}
+									/>
+								))}
+							</div>
+						</section>
+
+						<section className="flex flex-col gap-3">
+							<h2 className="text-[15px] font-semibold">Capes</h2>
+							<div className="grid grid-cols-[repeat(auto-fill,minmax(125px,1fr))] gap-3">
+								<button
 									onClick={() => {
-										dispatch({ type: "SET_CAPE", id: e.id });
-										viewer.current?.loadCape(e.url);
+										viewer.current?.loadCape(null);
+										dispatch({ type: "SET_CAPE" });
 									}}
-									cape={e.url}
-									active={content.activeCapeId === e.id}
-									key={e.id}
-								/>
-							))}
-							<button
-								onClick={() => {
-									viewer.current?.loadCape(null);
-									dispatch({ type: "SET_CAPE" });
-								}}
-								className={cn(
-									"aspect-square h-[125px] w-[125px] rounded-lg border transition-all hover:scale-105",
-									{
-										"bg-accent/75 border-accent-foreground":
-											!content.activeCapeId,
-									},
-								)}
-								type="button"
-							>
-								No Cape
-							</button>
-						</div>
+									aria-pressed={!content.activeCapeId}
+									className={cn(
+										"bg-card text-muted-foreground flex aspect-square items-center justify-center rounded-xl border text-sm transition-colors",
+										{ "border-primary bg-accent": !content.activeCapeId },
+									)}
+									type="button"
+								>
+									No cape
+								</button>
+								{account?.capes.map((e) => (
+									<DisplayItem
+										onClick={() => {
+											dispatch({ type: "SET_CAPE", id: e.id });
+											viewer.current?.loadCape(e.url);
+										}}
+										cape={e.url}
+										active={content.activeCapeId === e.id}
+										key={e.id}
+									/>
+								))}
+							</div>
+						</section>
 					</div>
-				</aside>
+				</div>
 			</div>
 		</>
 	);

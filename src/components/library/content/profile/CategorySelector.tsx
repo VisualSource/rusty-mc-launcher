@@ -1,7 +1,9 @@
 import { useQuery } from "@tanstack/react-query";
-import { Suspense, useState } from "react";
+import { cn } from "cn";
 import { Check } from "lucide-react";
-
+import { Suspense, useState } from "react";
+import { Badge } from "@/components/ui/badge";
+import { Button } from "@/components/ui/button";
 import {
 	Command,
 	CommandEmpty,
@@ -16,11 +18,8 @@ import {
 	PopoverContent,
 	PopoverTrigger,
 } from "@/components/ui/popover";
-import useCategoryMutation from "@/hooks/useCategoryMutation";
 import useCategories from "@/hooks/useCategories";
-import { Button } from "@/components/ui/button";
-import { Badge } from "@/components/ui/badge";
-import { cn } from "cn";
+import useCategoryMutation from "@/hooks/useCategoryMutation";
 import { getCategoriesFromProfile } from "@/lib/models/categories";
 
 const CategorySelect: React.FC<{ profile: string }> = ({ profile }) => {
@@ -45,22 +44,24 @@ const CategorySelectCore: React.FC<{ profile: string }> = ({ profile }) => {
 
 	return (
 		<Popover open={open} onOpenChange={setOpen}>
-			<PopoverTrigger asChild>
-				<Button
-					variant="secondary"
-					className="w-full justify-start gap-2"
-					type="button"
-				>
-					{data?.length ? (
-						data.map((item) => (
-							<Badge variant="default" key={item.id}>
-								{categoryList.find((e) => e.metadata === item.category)?.value}
-							</Badge>
-						))
-					) : (
-						<>Select Categories</>
-					)}
-				</Button>
+			<PopoverTrigger
+				render={
+					<Button
+						variant="secondary"
+						className="w-full justify-start gap-2"
+						type="button"
+					/>
+				}
+			>
+				{data?.length ? (
+					data.map((item) => (
+						<Badge variant="default" key={item.id}>
+							{categoryList.find((e) => e.metadata === item.category)?.value}
+						</Badge>
+					))
+				) : (
+					<>Select Categories</>
+				)}
 			</PopoverTrigger>
 			<PopoverContent>
 				<Command>

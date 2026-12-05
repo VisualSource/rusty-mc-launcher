@@ -1,5 +1,5 @@
+import { cn } from "cn";
 import { Check } from "lucide-react";
-
 import {
 	Command,
 	CommandEmpty,
@@ -9,7 +9,6 @@ import {
 } from "@/components/ui/command";
 import useCategories from "@/hooks/useCategories";
 import type { OptsProps } from "../EditConsts";
-import { cn } from "cn";
 
 function CollectionOptions({ card, updateCard }: OptsProps) {
 	const cats = useCategories();

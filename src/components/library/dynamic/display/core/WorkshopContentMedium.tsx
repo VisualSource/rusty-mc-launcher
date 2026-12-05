@@ -1,35 +1,28 @@
-import { LazyLoadImage } from "react-lazy-load-image-component";
-import { useSuspenseQuery } from "@tanstack/react-query";
-import { Link } from "@tanstack/react-router";
-import { FileImage } from "lucide-react";
-import { memo } from "react";
-
 import { Avatar, AvatarFallback, AvatarImage } from "@component/ui/avatar";
 import { searchProjects } from "@lib/api/modrinth/sdk.gen";
+import { useSuspenseQuery } from "@tanstack/react-query";
+import { Link } from "@tanstack/react-router";
+import { Package } from "lucide-react";
+import { memo } from "react";
 import { Skeleton } from "@/components/ui/skeleton";
-import { Button } from "@/components/ui/button";
 
-export const WorkshopContentMediumSkeleton: React.FC = memo(() => {
-	return (
-		<>
-			{Array.from({ length: 8 }).map((_, i) => (
+export const WorkshopContentMediumSkeleton: React.FC = memo(() => (
+	<>
+		{Array.from({ length: 5 }, (_, i) => (
+			<li
+				className="flex items-center gap-3.5 border-b px-4 py-3 last:border-b-0"
 				// biome-ignore lint/suspicious/noArrayIndexKey: static skeleton placeholders have no identity
-				<div className="w-[200px] space-y-3" key={`fav_profile_skel_${i + 1}`}>
-					<div className="space-y-1 text-sm">
-						<Skeleton className="h-[200px] w-[200px]" />
-					</div>
-					<div className="flex items-center gap-2 space-y-1 px-2 text-sm">
-						<Skeleton className="aspect-square h-10 w-10 rounded-full" />
-						<Skeleton className="h-10 w-full" />
-					</div>
-					<div className="space-y-1">
-						<Skeleton className="h-10 w-full" />
-					</div>
-				</div>
-			))}
-		</>
-	);
-});
+				key={`workshop_skel_${i + 1}`}
+			>
+				<Skeleton className="size-9 rounded-lg" />
+				<span className="flex flex-1 flex-col gap-1.5">
+					<Skeleton className="h-4 w-32" />
+					<Skeleton className="h-3 w-64 max-w-full" />
+				</span>
+			</li>
+		))}
+	</>
+));
 
 const WorkshopContentMedium: React.FC<{ content: string; sort: string }> = ({
 	content,
@@ -40,7 +33,7 @@ const WorkshopContentMedium: React.FC<{ content: string; sort: string }> = ({
 		queryFn: async () => {
 			const { error, data } = await searchProjects({
 				query: {
-					limit: 10,
+					limit: 5,
 					facets: `[["project_type:${content}"]]`,
 					index: sort as
 						| "relevance"
@@ -55,50 +48,41 @@ const WorkshopContentMedium: React.FC<{ content: string; sort: string }> = ({
 		},
 	});
 	if (error) throw error;
+
 	return (
 		<>
 			{data.hits.map((value) => (
-				<div
-					className="flex w-[200px] flex-col space-y-3"
-					key={value.project_id}
-				>
-					<div className="h-[200px] overflow-hidden rounded-md">
-						<LazyLoadImage
-							effect="blur"
-							className="aspect-square h-full w-full object-cover transition-all! hover:scale-105"
-							alt={value.title ?? "Unnamed project"}
-							wrapperProps={{
-								style: { transitionDelay: "1s" },
-							}}
-							src={
-								value.featured_gallery ??
-								value.gallery?.at(0) ??
-								value.icon_url ??
-								""
-							}
-						/>
-					</div>
-					<div className="flex items-center gap-2 space-y-1 px-2 text-sm">
-						<Avatar>
-							<AvatarImage src={value.icon_url ?? undefined} />
-							<AvatarFallback>
-								<FileImage />
+				<li key={value.project_id} className="border-b last:border-b-0">
+					<Link
+						to="/workshop/project/$id"
+						params={{ id: value.project_id }}
+						className="hover:bg-secondary/60 flex items-center gap-3.5 px-4 py-3 transition-colors"
+					>
+						<Avatar className="size-9 rounded-lg after:rounded-lg">
+							<AvatarImage
+								className="rounded-lg"
+								src={value.icon_url ?? undefined}
+								alt=""
+							/>
+							<AvatarFallback className="rounded-lg">
+								<Package className="size-4" />
 							</AvatarFallback>
 						</Avatar>
-						<h3
-							title={value.title}
-							className="line-clamp-2 leading-none font-medium"
-						>
-							{value.title}
-						</h3>
-					</div>
-
-					<Button asChild className="w-full">
-						<Link to="/workshop/project/$id" params={{ id: value.project_id }}>
-							View
-						</Link>
-					</Button>
-				</div>
+						<span className="flex min-w-0 flex-1 flex-col">
+							<span className="truncate text-sm font-medium">
+								{value.title}
+							</span>
+							<span className="text-muted-foreground truncate text-xs">
+								{value.description}
+							</span>
+						</span>
+						<span className="text-muted-foreground font-mono text-xs">
+							{Intl.NumberFormat(undefined, { notation: "compact" }).format(
+								value.downloads,
+							)}
+						</span>
+					</Link>
+				</li>
 			))}
 		</>
 	);

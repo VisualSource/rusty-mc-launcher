@@ -1,22 +1,21 @@
+import { queryOptions, useSuspenseQuery } from "@tanstack/react-query";
 import {
+	createFileRoute,
 	ErrorComponent,
 	Link,
 	Outlet,
-	createFileRoute,
 } from "@tanstack/react-router";
-import { AlertTriangle, Box, Images, Package, Settings } from "lucide-react";
-import { queryOptions, useSuspenseQuery } from "@tanstack/react-query";
-import { formatRelative } from "date-fns/formatRelative";
+import { AlertTriangle, FolderOpen } from "lucide-react";
 import { memo } from "react";
-
-import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
-import { Separator } from "@/components/ui/separator";
-import { query } from "@/lib/api/plugins/query";
-import { Profile } from "@/lib/models/profiles";
-import { Button } from "@/components/ui/button";
 import { Loading } from "@/components/Loading";
+import { lastPlayedLabel } from "@/components/library/ProfileCard";
+import { ProfileIcon } from "@/components/shell/ProfileIcon";
+import { Button } from "@/components/ui/button";
 import PlayButton from "@/components/ui/play";
 import { KEY_PROFILE } from "@/hooks/keys";
+import { query } from "@/lib/api/plugins/query";
+import { Profile } from "@/lib/models/profiles";
+import { openProfileFolder } from "@/lib/profile/openProfileFolder";
 
 export const profileQueryOptions = (id: string) =>
 	queryOptions({
@@ -51,91 +50,79 @@ export const Route = createFileRoute(
 	errorComponent: (error) => <ErrorComponent error={error} />,
 });
 
+const TABS = [
+	{ to: "/profile/$id", label: "Content", exact: true },
+	{ to: "/profile/$id/screenshots", label: "Screenshots" },
+	{ to: "/profile/$id/edit", label: "Settings" },
+] as const;
+
 function ProfilePage() {
 	const params = Route.useParams();
-	const profileQuery = useSuspenseQuery(profileQueryOptions(params.id));
-	const data = profileQuery.data;
+	const { data } = useSuspenseQuery(profileQueryOptions(params.id));
 
 	return (
-		<div className="grid h-full grid-cols-12 p-2">
-			<div className="col-span-3 h-full space-y-4 rounded-lg bg-zinc-900 p-2 shadow-md">
-				<div className="flex justify-center gap-2">
-					<Avatar className="h-28 w-28 rounded-3xl bg-zinc-600 shadow-xl">
-						<AvatarFallback className="rounded-none bg-transparent">
-							<Box className="h-14 w-14" />
-						</AvatarFallback>
-						<AvatarImage src={data?.icon ?? undefined} />
-					</Avatar>
-				</div>
-				<div>
-					<h1 className="line-clamp-2 text-lg font-bold text-wrap">
-						{data.name}
-					</h1>
-					<p className="flex text-sm">
-						{data.loader.replace(/^./, data.loader[0].toUpperCase())}{" "}
-						{data.version}
-					</p>
-					<span className="text-muted-foreground text-xs">
-						<span className="font-bold">Last Played: </span>
-						<span>
-							{data.last_played
-								? formatRelative(new Date(data.last_played), new Date())
-								: "Never"}
+		<div className="flex h-full min-h-0 flex-col">
+			<header className="flex flex-wrap items-center gap-5 px-8 pt-4">
+				<ProfileIcon
+					name={data.name}
+					icon={data.icon}
+					className="size-18 rounded-2xl text-3xl after:rounded-2xl"
+				/>
+				<div className="flex min-w-0 flex-[1_1_300px] flex-col gap-1.5">
+					<Link
+						to="/"
+						className="text-muted-foreground hover:text-foreground text-xs"
+					>
+						Library /
+					</Link>
+					<h1 className="truncate text-2xl font-semibold">{data.name}</h1>
+					<div className="text-muted-foreground flex flex-wrap gap-x-4 gap-y-1 font-mono text-[13px]">
+						<span className="capitalize">
+							{data.loader}
+							{data.loader_version ? ` ${data.loader_version}` : ""}
 						</span>
-					</span>
+						<span>Minecraft {data.version}</span>
+						<span>{lastPlayedLabel(data.last_played)}</span>
+					</div>
 				</div>
-				<div className="flex justify-evenly gap-1">
+				<div className="flex gap-2.5">
+					<Button
+						variant="outline"
+						size="icon-lg"
+						className="size-11"
+						aria-label="Open profile folder"
+						onClick={() => openProfileFolder(data.id)}
+					>
+						<FolderOpen className="size-4.5" />
+					</Button>
 					<PlayButton
-						className="w-full"
-						profile={{
-							id: data.id,
-							state: data.state,
-						}}
+						className="h-11 px-8 text-[15px]"
+						profile={{ id: data.id, state: data.state }}
 					/>
 				</div>
+			</header>
 
-				<Separator />
-				<ul className="space-y-2 px-4">
-					<li>
-						<Button
-							className="w-full justify-start"
-							variant="secondary"
-							size="sm"
-							asChild
-						>
-							<Link to="/profile/$id" params={params}>
-								<Package className="mr-2 h-5 w-5" /> Content
-							</Link>
-						</Button>
-					</li>
-					<li>
-						<Button
-							className="w-full justify-start"
-							variant="secondary"
-							size="sm"
-							asChild
-						>
-							<Link to="/profile/$id/screenshots" params={params}>
-								<Images className="mr-2 h-5 w-5" /> Screenshots
-							</Link>
-						</Button>
-					</li>
-					<li>
-						<Button
-							className="w-full justify-start"
-							variant="secondary"
-							size="sm"
-							asChild
-						>
-							<Link to="/profile/$id/edit" params={params}>
-								<Settings className="mr-2 h-5 w-5" /> Settings
-							</Link>
-						</Button>
-					</li>
-				</ul>
-			</div>
+			<nav
+				aria-label="Profile sections"
+				className="mt-6 flex gap-1 border-b px-8"
+			>
+				{TABS.map((tab) => (
+					<Link
+						key={tab.to}
+						to={tab.to}
+						params={params}
+						activeOptions={{ exact: "exact" in tab }}
+						className="text-muted-foreground hover:text-foreground -mb-px border-b-2 border-transparent px-3.5 py-3 text-sm transition-colors"
+						activeProps={{
+							className: "border-primary! text-foreground font-medium",
+						}}
+					>
+						{tab.label}
+					</Link>
+				))}
+			</nav>
 
-			<div className="scrollbar col-span-9 ml-6 overflow-y-scroll">
+			<div className="scrollbar flex min-h-0 flex-1 flex-col overflow-y-auto px-8 pt-5 pb-8">
 				<Outlet />
 			</div>
 		</div>

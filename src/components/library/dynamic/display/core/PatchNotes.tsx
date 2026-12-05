@@ -1,195 +1,41 @@
-import { useQuery, useSuspenseQuery } from "@tanstack/react-query";
-import { compareDesc } from "date-fns/compareDesc";
-import { AlertTriangle, X } from "lucide-react";
-import ReactMarkdown from "react-markdown";
-import { memo, useState } from "react";
-import rehypeRaw from "rehype-raw";
-
-import {
-	Drawer,
-	DrawerClose,
-	DrawerContent,
-	DrawerDescription,
-	DrawerHeader,
-	DrawerTitle,
-} from "@/components/ui/drawer";
+import { useSuspenseQuery } from "@tanstack/react-query";
+import { Link } from "@tanstack/react-router";
+import { format } from "date-fns/format";
+import { memo } from "react";
 import { Skeleton } from "@/components/ui/skeleton";
-import { Loading } from "@/components/Loading";
-import { Button } from "@component/ui/button";
-import { LazyLoadImage } from "react-lazy-load-image-component";
+import { patchNotesQuery } from "@/lib/api/minecraft/patchNotes";
 
-type Patch = {
-	title: string;
-	type: string;
-	version: string;
-	image: {
-		url: string;
-		title: string;
-	};
-	body: string;
-	id: string;
-};
-
-type PatchNodes = {
-	version: number;
-	entries: {
-		title: string;
-		version: string;
-		type: "snapshot" | "release";
-		date: string;
-		image: {
-			url: string;
-			title: string;
-		};
-		shortText: string;
-		contentPath: string;
-		id: string;
-	}[];
-};
-
-const PatchNotesRead: React.FC<{
-	contentPath?: string;
-	open: boolean;
-	setOpen: (value: boolean) => void;
-}> = memo(({ contentPath, open, setOpen }) => {
-	const query = useQuery({
-		enabled: !!contentPath?.length,
-		queryKey: ["MINECRAFT_PATCH_NODES", contentPath],
-		queryFn: () =>
-			fetch(`https://launchercontent.mojang.com/v2/${contentPath}`).then(
-				(e) => e.json() as Promise<Patch>,
-			),
-	});
-	return (
-		<Drawer open={open} onOpenChange={setOpen}>
-			<DrawerContent className="max-h-screen overflow-hidden pb-4">
-				<DrawerHeader>
-					<DrawerTitle>Patch Notes</DrawerTitle>
-					<DrawerDescription>
-						Notes on Minecraft {query.data?.version}
-					</DrawerDescription>
-					<div className="flex justify-end">
-						<DrawerClose asChild>
-							<Button variant="outline">
-								<X />
-							</Button>
-						</DrawerClose>
-					</div>
-				</DrawerHeader>
-				<div className="scrollbar flex w-full justify-center overflow-y-scroll pb-4">
-					<div className="prose prose-invert max-h-full md:max-w-3xl xl:max-w-5xl">
-						{query.isError ? (
-							<div className="flex h-full w-full items-center justify-center p-2 text-2xl">
-								<div className="inline-block px-2">
-									<AlertTriangle />
-								</div>
-								<h1>Failed to load patch notes</h1>
-								<pre className="text-muted-foreground text-sm">
-									<code>{query.error.message}</code>
-								</pre>
-							</div>
-						) : query.isLoading ? (
-							<Loading />
-						) : (
-							<>
-								<h1>{query.data?.title}</h1>
-								<ReactMarkdown
-									components={{
-										a: ({ children, href }) => (
-											<a target="_blank" rel="noopener noreferrer" href={href}>
-												{children}
-											</a>
-										),
-									}}
-									rehypePlugins={[rehypeRaw]}
-								>
-									{query.data?.body}
-								</ReactMarkdown>
-							</>
-						)}
-					</div>
-				</div>
-			</DrawerContent>
-		</Drawer>
-	);
-});
-PatchNotesRead.displayName = "PatchNotesRead";
-
-export const PatchNotesSkeletons: React.FC = memo(() => {
-	return (
-		<>
-			{Array.from({ length: 10 }).map((_, i) => (
-				// biome-ignore lint/suspicious/noArrayIndexKey: static skeleton placeholders have no identity
-				<div className="w-[150px] space-y-3" key={`fav_profile_skel_${i + 1}`}>
-					<div className="overflow-hidden rounded-md">
-						<Skeleton className="h-[200px] w-[150px] rounded-lg" />
-					</div>
-					<div className="space-y-2 text-sm">
-						<Skeleton className="h-6 w-28" />
-						<Skeleton className="h-4 w-16" />
-					</div>
-				</div>
-			))}
-		</>
-	);
-});
-PatchNotesSkeletons.displayName = "PatchNotesSkeletion";
+export const PatchNotesSkeletons: React.FC = memo(() => (
+	<>
+		{Array.from({ length: 4 }, (_, i) => (
+			// biome-ignore lint/suspicious/noArrayIndexKey: static skeleton placeholders have no identity
+			<Skeleton className="h-16 rounded-xl" key={`patch_skel_${i + 1}`} />
+		))}
+	</>
+));
 
 const PatchNotes: React.FC = memo(() => {
-	const [openNotes, setOpenNotes] = useState(false);
-	const [contentPath, setContentPath] = useState<string>();
-	const { data, error } = useSuspenseQuery({
-		queryKey: ["MINECRAFT", "PATCH_NOTES"],
-		queryFn: () =>
-			fetch("https://launchercontent.mojang.com/v2/javaPatchNotes.json")
-				.then((value) => value.json() as Promise<PatchNodes>)
-				.then((value) =>
-					value.entries
-						.toSorted((a, b) => compareDesc(a.date, b.date))
-						.slice(0, 10),
-				),
-	});
-
-	if (error) throw new Error("Failed to load patch notes");
+	const { data } = useSuspenseQuery(patchNotesQuery);
 
 	return (
 		<>
-			{data.map((value) => (
-				<button
-					type="button"
-					onClick={() => {
-						setContentPath(value.contentPath);
-						setOpenNotes(true);
-					}}
-					className="w-[150px] space-y-3"
-					key={value.id}
-				>
-					<div className="overflow-hidden rounded-md">
-						<LazyLoadImage
-							height={150}
-							width={150}
-							effect="blur"
-							className="aspect-3/4 h-auto w-auto object-cover transition-all! hover:scale-105"
-							alt={value.image.title}
-							wrapperProps={{
-								style: { transitionDelay: "1s" },
-							}}
-							src={`https://launchercontent.mojang.com${value.image.url}`}
-						/>
-					</div>
-					<div className="space-y-1 text-left text-sm">
-						<h3 className="leading-none font-medium">{value.title}</h3>
-						<p className="text-muted-foreground text-xs">{value.type}</p>
-					</div>
-				</button>
+			{data.slice(0, 4).map((entry) => (
+				<li key={entry.id}>
+					<Link
+						to="/patch-notes"
+						search={{ id: entry.id }}
+						className="bg-card hover:border-input flex flex-col gap-1 rounded-xl border px-3.5 py-3 transition-colors"
+					>
+						<span className="text-muted-foreground font-mono text-[11px] capitalize">
+							{entry.type} · {format(entry.date, "MMM d, yyyy")}
+						</span>
+						<span className="text-sm font-medium">{entry.title}</span>
+					</Link>
+				</li>
 			))}
-			<PatchNotesRead
-				open={openNotes}
-				setOpen={setOpenNotes}
-				contentPath={contentPath}
-			/>
 		</>
 	);
 });
 PatchNotes.displayName = "PatchNotes";
+
 export default PatchNotes;
