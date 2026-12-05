@@ -1,3 +1,17 @@
+# v0.12.0
+**Full Changelog**: [https://github.com/VisualSource/rusty-mc-launcher/compare/v0.11.0...v0.12.0](https://github.com/VisualSource/rusty-mc-launcher/compare/v0.11.0...v0.12.0)
+
+### Changes
+ - UI refresh: new layout, sidebar, and reworked workshop, profile, settings and download pages.
+ - New app icon.
+ - Migrated UI components from Radix to Base UI.
+ - Updated javascript and rust deps.
+
+### Fixes
+ - Fix bug [#36](https://github.com/VisualSource/rusty-mc-launcher/issues/36). "Starting..." toast never dismissed after launching a profile.
+ - Fix bug [#35](https://github.com/VisualSource/rusty-mc-launcher/issues/35). Mods and modpacks failing to install from the workshop due to a missing version picker dialog.
+ - Fix database failing to be created on first start in some setups.
+
 # v0.11.0
 **Full Changelog**: [https://github.com/VisualSource/rusty-mc-launcher/compare/v0.10.1...v0.11.0](https://github.com/VisualSource/rusty-mc-launcher/compare/v0.10.1...v0.11.0)
 
