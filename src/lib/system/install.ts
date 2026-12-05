@@ -1,35 +1,34 @@
-import { coerce, minSatisfying } from "semver";
+import {
+	uninstallContentByFilename,
+	uninstallContentById,
+} from "@lib/api/plugins/content";
+import { query } from "@lib/api/plugins/query";
+import { ContentType } from "@lib/models/download_queue";
 import { error } from "@tauri-apps/plugin-log";
-
+import { coerce, minSatisfying } from "semver";
+import { askFor } from "@/components/dialog/AskDialog";
+import { selectProfile } from "@/components/dialog/ProfileSelection";
+import {
+	getProject,
+	getProjectVersions,
+	getVersion,
+} from "../api/modrinth/sdk.gen";
 import type {
 	Project,
 	Version,
 	VersionDependency,
 	VersionFile,
 } from "../api/modrinth/types.gen";
-import {
-	getProjectVersions,
-	getVersion,
-	getProject,
-} from "../api/modrinth/sdk.gen";
-import {
-	uninstallContentByFilename,
-	uninstallContentById,
-} from "@lib/api/plugins/content";
+import { ContentItem } from "../models/content";
+import { QueueItem } from "../models/download_queue";
+import type { Profile } from "../models/profiles";
+import { QueueItemState } from "../QueueItemState";
 import {
 	toastLoading,
 	toastUpdateError,
 	toastUpdateInfo,
 	toastUpdateSuccess,
 } from "../toast";
-import { selectProfile } from "@/components/dialog/ProfileSelection";
-import { ContentType } from "@lib/models/download_queue";
-import { askFor } from "@/components/dialog/AskDialog";
-import { QueueItem } from "../models/download_queue";
-import { QueueItemState } from "../QueueItemState";
-import type { Profile } from "../models/profiles";
-import { ContentItem } from "../models/content";
-import { query } from "@lib/api/plugins/query";
 
 function asContentType(value: string): keyof typeof ContentType {
 	return value.replace(

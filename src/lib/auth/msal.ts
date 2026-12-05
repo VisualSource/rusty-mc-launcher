@@ -1,15 +1,18 @@
 import type {
-	IPublicClientApplication,
-	AuthenticationResult,
 	AccountInfo,
+	AuthenticationResult,
 	AuthorizationCodeRequest,
 	BrowserConfiguration,
 	ClearCacheRequest,
 	EndSessionPopupRequest,
 	EndSessionRequest,
 	EventCallbackFunction,
+	EventError,
+	EventMessage,
+	EventPayload,
 	INavigationClient,
 	InitializeApplicationRequest,
+	IPublicClientApplication,
 	ITokenCache,
 	PerformanceCallbackFunction,
 	PopupRequest,
@@ -17,28 +20,29 @@ import type {
 	SilentRequest,
 	SsoSilentRequest,
 	WrapperSKU,
-	EventMessage,
-	EventPayload,
-	EventError,
 } from "@azure/msal-browser";
 import {
-	getRequestThumbprint,
-	type AccountFilter,
-	type BaseAuthRequest,
-	type AuthenticationResult as CommonAuthenticationResult,
-} from "@azure/msal-common";
-import {
+	BrowserAuthError,
+	EventType,
 	InteractionType,
 	Logger,
 	LogLevel,
-	EventType,
-	BrowserAuthError,
 } from "@azure/msal-browser";
-import { error, warn, info, trace, debug } from "@tauri-apps/plugin-log";
+import {
+	type AccountFilter,
+	type BaseAuthRequest,
+	type AuthenticationResult as CommonAuthenticationResult,
+	getRequestThumbprint,
+} from "@azure/msal-common";
 import { message } from "@tauri-apps/plugin-dialog";
-import { addSeconds } from "date-fns/addSeconds";
 import { fetch } from "@tauri-apps/plugin-http";
-
+import { debug, error, info, trace, warn } from "@tauri-apps/plugin-log";
+import { addSeconds } from "date-fns/addSeconds";
+import { authenticate, refresh } from "../api/plugins/auth";
+import { query, transaction } from "../api/plugins/query";
+import { Account, type Cape, type Skin } from "../models/account";
+import { Token } from "../models/tokens";
+import { nanoid } from "../nanoid";
 import {
 	createNewGuid,
 	LIVE_AUTHENTICATE,
@@ -49,11 +53,6 @@ import {
 	XBOX_AUTHENTICATE,
 	XBOX_LIVE_RELAY,
 } from "./utils";
-import { Account, type Cape, type Skin } from "../models/account";
-import { authenticate, refresh } from "../api/plugins/auth";
-import { query, transaction } from "../api/plugins/query";
-import { Token } from "../models/tokens";
-import { nanoid } from "../nanoid";
 
 export type AuthenticationResultExtended = CommonAuthenticationResult & {
 	account: Account;

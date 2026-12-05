@@ -1,5 +1,5 @@
+import { type QueryResult, query } from "@lib/api/plugins/query";
 import { z } from "zod";
-import { query, type QueryResult } from "@lib/api/plugins/query";
 
 export async function getConfig(id: string): Promise<Setting | undefined> {
 	return query`SELECT * FROM settings WHERE key = ${id} LIMIT 1;`

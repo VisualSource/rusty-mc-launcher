@@ -1,21 +1,20 @@
-import { BaseDirectory, readTextFile } from "@tauri-apps/plugin-fs";
+import { queryClient } from "@lib/api/queryClient";
 import { dataDir, join } from "@tauri-apps/api/path";
 import { open } from "@tauri-apps/plugin-dialog";
+import { BaseDirectory, readTextFile } from "@tauri-apps/plugin-fs";
 import { error } from "@tauri-apps/plugin-log";
-
+import { CATEGORY_KEY, KEY_DOWNLOAD_QUEUE } from "@/hooks/keys";
+import { bulk, transaction } from "../api/plugins/query";
+import { UNCATEGORIZEDP_GUID } from "../models/categories";
+import { ContentType } from "../models/download_queue";
+import type { Profile } from "../models/profiles";
+import { QueueItemState } from "../QueueItemState";
 import {
 	toastError,
 	toastLoading,
 	toastUpdateError,
 	toastUpdateSuccess,
 } from "../toast";
-import { CATEGORY_KEY, KEY_DOWNLOAD_QUEUE } from "@/hooks/keys";
-import { UNCATEGORIZEDP_GUID } from "../models/categories";
-import { bulk, transaction } from "../api/plugins/query";
-import { ContentType } from "../models/download_queue";
-import { queryClient } from "@lib/api/queryClient";
-import { QueueItemState } from "../QueueItemState";
-import type { Profile } from "../models/profiles";
 
 export type Loader = "vanilla" | "forge" | "fabric" | "quilt" | "neoforge";
 
@@ -95,10 +94,10 @@ const import_profiles = async () => {
 			if (["latest-release", "latest-snapshot"].includes(version)) {
 				version =
 					latest_data.latest[
-					version.replace(
-						"latest-",
-						"",
-					) as keyof (typeof latest_data)["latest"]
+						version.replace(
+							"latest-",
+							"",
+						) as keyof (typeof latest_data)["latest"]
 					];
 			}
 

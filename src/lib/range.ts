@@ -1,7 +1,6 @@
 export const range = (start: number, end: number, step = 1) => {
-	return Array.from(rangeIter(start, end, step))
+	return Array.from(rangeIter(start, end, step));
 };
-
 
 export function* rangeIter(start: number, end: number, step = 1) {
 	let i = start;

@@ -4,10 +4,9 @@ type Query<T> = {
 	all: () => Promise<T[]>;
 	get: () => Promise<T | undefined>;
 	run: () => Promise<[number, number]>;
-	as: <A>(model: { fromQuery(args: QueryResult): A }) => Omit<
-		Query<A>,
-		"as" | "run"
-	>;
+	as: <A>(model: {
+		fromQuery(args: QueryResult): A;
+	}) => Omit<Query<A>, "as" | "run">;
 };
 type RawSql = { isSql: true; stmt: string; args?: unknown[] };
 export type TagFunc = (
@@ -35,7 +34,11 @@ const queryPrepare = (query: string, args: unknown[]) =>
  *
  * With `inline`, values are written into the sql as escaped literals instead of ? params.
  */
-const parseQuery = (stmts: TemplateStringsArray, args: unknown[], inline = false) => {
+const parseQuery = (
+	stmts: TemplateStringsArray,
+	args: unknown[],
+	inline = false,
+) => {
 	const values: unknown[] = [];
 	let stmt = "";
 	for (let index = 0; index < stmts.length; index++) {
@@ -49,7 +52,9 @@ const parseQuery = (stmts: TemplateStringsArray, args: unknown[], inline = false
 			const rawArgs = "args" in arg && Array.isArray(arg.args) ? arg.args : [];
 			if (inline) {
 				let i = 0;
-				stmt += (arg.stmt as string).replaceAll("?", () => asString(rawArgs[i++]));
+				stmt += (arg.stmt as string).replaceAll("?", () =>
+					asString(rawArgs[i++]),
+				);
 			} else {
 				stmt += arg.stmt;
 				values.push(...rawArgs);
@@ -82,17 +87,16 @@ const asString = (arg: unknown): string => {
 		case "number":
 			return arg.toString();
 		case "boolean":
-			return arg ? "TRUE" : "FALSE"
+			return arg ? "TRUE" : "FALSE";
 		case "object":
 			if (arg === null) return "NULL";
 			return quote(JSON.stringify(arg));
 		default:
 			throw new Error(`Unsupported data type: "${typeof arg}"`, { cause: arg });
 	}
-}
+};
 
 //#region Public Api
-
 
 /**
  * Pass a raw sql value
@@ -119,7 +123,6 @@ export const bulk = (values: unknown[][]): RawSql => {
 	return { isSql: true, stmt, args: values.flat() };
 };
 
-
 /**
  * Function for building and executing mutiple sql querys at once.
  */
@@ -137,7 +140,7 @@ export async function transaction(actions: (tx: TagFunc) => void) {
 
 /**
  * sql string builder
- * 
+ *
  * allows for returning value as a model
  */
 export function query<T = QueryResult>(

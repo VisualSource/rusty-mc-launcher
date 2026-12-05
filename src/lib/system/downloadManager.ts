@@ -1,13 +1,12 @@
+import { invalidateQueries, queryClient } from "@lib/api/queryClient";
 import { Channel } from "@tauri-apps/api/core";
-
+import { KEY_DOWNLOAD_QUEUE, KEY_PROFILE } from "@/hooks/keys";
 import {
 	type DownloadCurrentItem,
-	registerDownloadListener,
 	type DownloadEvent,
+	registerDownloadListener,
 } from "../api/plugins/content";
-import { invalidateQueries, queryClient } from "@lib/api/queryClient";
 import { QueueItemState } from "../QueueItemState";
-import { KEY_DOWNLOAD_QUEUE, KEY_PROFILE } from "@/hooks/keys";
 import { toastSuccess } from "../toast";
 
 export const DOWNLOAD_MANAGER_EVENT_PROGRESS = "update::progress";
@@ -92,15 +91,19 @@ class DownloadManager extends EventTarget {
 				break;
 			}
 			case "refreshProfile":
-				queryClient.invalidateQueries({
-					queryKey: [KEY_PROFILE, this.current?.profile ?? ""],
-				}).catch(e => console.error(e));
+				queryClient
+					.invalidateQueries({
+						queryKey: [KEY_PROFILE, this.current?.profile ?? ""],
+					})
+					.catch((e) => console.error(e));
 				break;
 
 			case "invalidateQuery": {
-				queryClient.invalidateQueries({
-					queryKey: ev.data.query_key
-				}).catch(e => console.error(e));
+				queryClient
+					.invalidateQueries({
+						queryKey: ev.data.query_key,
+					})
+					.catch((e) => console.error(e));
 				break;
 			}
 			case "toast": {

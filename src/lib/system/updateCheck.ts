@@ -1,7 +1,7 @@
 import { ask, message } from "@tauri-apps/plugin-dialog";
+import { info } from "@tauri-apps/plugin-log";
 import { check } from "@tauri-apps/plugin-updater";
 import { type Id, toast } from "react-toastify";
-import { info } from "@tauri-apps/plugin-log";
 import {
 	toastLoading,
 	toastUpdateInfo,

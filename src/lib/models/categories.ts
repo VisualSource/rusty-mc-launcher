@@ -1,5 +1,5 @@
 import { z } from "zod";
-import { query, type QueryResult } from "../api/plugins/query";
+import { type QueryResult, query } from "../api/plugins/query";
 
 export const FAVORITES_GUID = "aa0470a6-89e9-4404-a71c-008ee2025e72";
 export const UNCATEGORIZEDP_GUID = "40b8bf8c-5768-4c0d-82ba-8c00bb181cd8";
