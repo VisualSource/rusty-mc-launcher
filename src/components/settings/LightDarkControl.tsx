@@ -1,6 +1,6 @@
 import { useState } from "react";
-import { FormDescription, FormItem, FormLabel } from "../ui/form";
 import { Switch } from "../ui/switch";
+import { SettingRow } from "./SettingRow";
 
 export const LightDarkControl: React.FC = () => {
 	const [darkMode, setDarkMode] = useState(
@@ -8,17 +8,14 @@ export const LightDarkControl: React.FC = () => {
 	);
 
 	return (
-		<FormItem className="flex justify-between">
-			<div>
-				<FormLabel>Dark Mode</FormLabel>
-				<FormDescription>Use dark mode</FormDescription>
-			</div>
+		<SettingRow title="Dark mode" description="Use the dark colour scheme.">
 			<Switch
+				aria-label="Dark mode"
 				checked={darkMode}
 				onCheckedChange={(value) => {
 					const target = document.querySelector("html");
 					if (!target) return;
-					target.classList.toggle("dark");
+					target.classList.toggle("dark", value);
 
 					if (value) {
 						localStorage.removeItem("useLight");
@@ -29,6 +26,6 @@ export const LightDarkControl: React.FC = () => {
 					setDarkMode(value);
 				}}
 			/>
-		</FormItem>
+		</SettingRow>
 	);
 };

@@ -1,5 +1,5 @@
 import { cn } from "cn";
-import { FormControl, FormItem, FormLabel } from "../ui/form";
+import { Label } from "../ui/label";
 import { RadioGroupItem } from "../ui/radio-group";
 
 export const Theme: React.FC<{
@@ -7,45 +7,39 @@ export const Theme: React.FC<{
 	value: string;
 	title: string;
 }> = ({ value, title, currentValue }) => {
+	const checked = currentValue === value;
 	return (
-		<FormItem>
-			<FormLabel>
-				<FormControl>
-					<RadioGroupItem value={value} className="sr-only" />
-				</FormControl>
-				<div className="flex cursor-pointer flex-col">
-					<div
-						data-state={currentValue === value ? "checked" : "unchecked"}
-						className="data-[state=checked]:border-primary border-muted bg-popover hover:bg-accent hover:text-accent-foreground items-center rounded-md border-2 p-1"
-					>
-						<div
-							data-theme={value}
-							className="bg-background dark space-y-2 rounded-s p-2"
-						>
-							<div className="bg-accent space-y-2 rounded-md p-2 shadow-xs">
-								<div className="bg-primary h-2 w-[80px] rounded-lg" />
-								<div className="bg-primary h-2 w-[100px] rounded-lg" />
-							</div>
-							<div className="bg-primary flex items-center space-x-2 rounded-md p-2 shadow-xs">
-								<div className="bg-primary-foreground h-4 w-4 rounded-full" />
-								<div className="bg-primary-foreground h-2 w-[100px] rounded-lg" />
-							</div>
-							<div className="bg-background flex items-center space-x-2 rounded-md p-2 shadow-xs">
-								<div className="bg-accent h-4 w-4 rounded-full" />
-								<div className="bg-accent h-2 w-[100px] rounded-lg" />
-							</div>
-						</div>
+		<Label className="flex w-40 cursor-pointer flex-col items-stretch gap-2 font-normal">
+			<RadioGroupItem value={value} className="sr-only" />
+			<div
+				className={cn(
+					"rounded-xl border-2 p-1 transition-colors",
+					checked ? "border-primary" : "hover:border-muted-foreground/40",
+				)}
+			>
+				{/* Preview renders the theme's own tokens. */}
+				<div
+					data-theme={value}
+					className="bg-background dark flex flex-col gap-1.5 rounded-lg p-2"
+				>
+					<div className="bg-card flex flex-col gap-1.5 rounded-md border p-2">
+						<div className="bg-foreground/80 h-1.5 w-16 rounded-full" />
+						<div className="bg-muted-foreground/60 h-1.5 w-20 rounded-full" />
 					</div>
-					<span
-						className={cn(
-							"block w-full p-2 text-center font-normal",
-							currentValue === value && "underline",
-						)}
-					>
-						{title}
-					</span>
+					<div className="flex gap-1.5">
+						<div className="bg-primary h-4 flex-1 rounded-md" />
+						<div className="bg-secondary h-4 w-8 rounded-md" />
+					</div>
 				</div>
-			</FormLabel>
-		</FormItem>
+			</div>
+			<span
+				className={cn(
+					"text-center text-[13px]",
+					checked ? "text-foreground font-medium" : "text-muted-foreground",
+				)}
+			>
+				{title}
+			</span>
+		</Label>
 	);
 };

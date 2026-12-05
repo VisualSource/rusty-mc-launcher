@@ -1,10 +1,11 @@
-import { millisecondsToMinutes, minutesToMilliseconds } from "date-fns";
 import { createLazyFileRoute } from "@tanstack/react-router";
 import { open } from "@tauri-apps/plugin-dialog";
-import { CopyX, FolderCog } from "lucide-react";
 import { exists } from "@tauri-apps/plugin-fs";
+import { millisecondsToMinutes, minutesToMilliseconds } from "date-fns";
+import { CopyX, FolderCog } from "lucide-react";
 import { useForm } from "react-hook-form";
-
+import { Loading } from "@/components/Loading";
+import { Button } from "@/components/ui/button";
 import {
 	Form,
 	FormControl,
@@ -14,12 +15,9 @@ import {
 	FormLabel,
 	FormMessage,
 } from "@/components/ui/form";
-import { isOption, getConfig, upsert } from "@/lib/models/settings";
-import { Separator } from "@/components/ui/separator";
-import { Button } from "@/components/ui/button";
-import { Switch } from "@/components/ui/switch";
-import { Loading } from "@/components/Loading";
 import { Input } from "@/components/ui/input";
+import { Switch } from "@/components/ui/switch";
+import { getConfig, isOption, upsert } from "@/lib/models/settings";
 import { toastSuccess } from "@/lib/toast";
 
 type State = {
@@ -95,23 +93,19 @@ function GameSettings() {
 	};
 
 	return (
-		<div className="space-y-6">
-			<div>
-				<h3 className="text-lg font-medium">Game</h3>
-				<p className="text-muted-foreground text-sm">Edit game settings.</p>
-			</div>
-			<Separator />
-			<div className="space-y-4">
-				<Form {...form}>
-					<form
-						onSubmit={form.handleSubmit(onSubmit)}
-						className="mt-4 space-y-4"
-					>
+		<section className="flex flex-col gap-3">
+			<h2 className="text-[15px] font-semibold">Game</h2>
+			<Form {...form}>
+				<form
+					onSubmit={form.handleSubmit(onSubmit)}
+					className="flex flex-col gap-4"
+				>
+					<div className="bg-card divide-y rounded-xl border">
 						<FormField
 							name="copyOptionsFrom"
 							control={form.control}
 							render={({ field }) => (
-								<FormItem>
+								<FormItem className="px-4.5 py-4">
 									<div className="flex flex-col gap-2">
 										<FormLabel>Copy Options From</FormLabel>
 										<FormControl>
@@ -122,6 +116,7 @@ function GameSettings() {
 													value={field.value}
 												/>
 												<Button
+													variant="outline"
 													title="Open"
 													type="button"
 													onClick={() =>
@@ -134,7 +129,7 @@ function GameSettings() {
 												</Button>
 												<Button
 													title="Clear"
-													variant="destructive"
+													variant="outline"
 													type="button"
 													onClick={() => field.onChange(undefined)}
 												>
@@ -156,8 +151,8 @@ function GameSettings() {
 							name="exitOnStart"
 							control={form.control}
 							render={({ field }) => (
-								<FormItem>
-									<div className="flex flex-row-reverse items-center justify-end gap-2">
+								<FormItem className="px-4.5 py-4">
+									<div className="flex items-center justify-between gap-2">
 										<FormLabel>Exit on game start</FormLabel>
 										<FormControl>
 											<Switch
@@ -182,7 +177,7 @@ function GameSettings() {
 								max: { message: "Outside the max wait time", value: 30 },
 							}}
 							render={({ field }) => (
-								<FormItem>
+								<FormItem className="px-4.5 py-4">
 									<FormLabel>Max Launch Wait</FormLabel>
 									<FormControl>
 										<Input
@@ -200,13 +195,12 @@ function GameSettings() {
 								</FormItem>
 							)}
 						/>
-
-						<div className="flex w-full justify-end">
-							<Button type="submit">Save</Button>
-						</div>
-					</form>
-				</Form>
-			</div>
-		</div>
+					</div>
+					<div className="flex justify-end">
+						<Button type="submit">Save</Button>
+					</div>
+				</form>
+			</Form>
+		</section>
 	);
 }
