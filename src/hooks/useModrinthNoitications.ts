@@ -1,10 +1,9 @@
-import type { NotificationCenterItem } from "react-toastify/addons/use-notification-center";
 import { useQuery } from "@tanstack/react-query";
-import type { Id } from "react-toastify";
 import { useCallback } from "react";
-
-import { getProjects, getVersions } from "@/lib/api/modrinth/sdk.gen";
+import type { Id } from "react-toastify";
+import type { NotificationCenterItem } from "react-toastify/addons/use-notification-center";
 import type { ToastData } from "@/components/ui/toast";
+import { getProjects, getVersions } from "@/lib/api/modrinth/sdk.gen";
 import { queryClient } from "@/lib/api/queryClient";
 import { useModrinth } from "./useModrinth";
 

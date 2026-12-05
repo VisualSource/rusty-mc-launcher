@@ -1,7 +1,7 @@
-import { queryOptions, useSuspenseQuery } from "@tanstack/react-query";
-import { Setting } from "@lib/models/settings";
-import { CATEGORIES_KEY } from "./keys";
 import { query } from "@lib/api/plugins/query";
+import { Setting } from "@lib/models/settings";
+import { queryOptions, useSuspenseQuery } from "@tanstack/react-query";
+import { CATEGORIES_KEY } from "./keys";
 
 export const categoriesQueryOptions = queryOptions({
 	queryKey: [CATEGORIES_KEY],

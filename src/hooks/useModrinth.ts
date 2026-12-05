@@ -1,6 +1,6 @@
-import { useCallback, useContext, useSyncExternalStore } from "react";
 import { modrinthContext } from "@lib/context/ModrinthContext";
 import { useQuery } from "@tanstack/react-query";
+import { useCallback, useContext, useSyncExternalStore } from "react";
 
 export const useModrinth = () => {
 	const ctx = useContext(modrinthContext);

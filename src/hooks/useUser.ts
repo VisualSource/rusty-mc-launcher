@@ -1,5 +1,5 @@
-import { useAccount, useMsal, useMsalAuthentication } from "@azure/msal-react";
 import { InteractionStatus, InteractionType } from "@azure/msal-browser";
+import { useAccount, useMsal, useMsalAuthentication } from "@azure/msal-react";
 import { useCallback } from "react";
 import type { Account } from "@/lib/models/account";
 
