@@ -1,10 +1,9 @@
-import type { NotificationCenterItem } from "react-toastify/addons/use-notification-center";
 import { formatRelative } from "date-fns/formatRelative";
-import type { Id } from "react-toastify";
 import { X } from "lucide-react";
-
-import type { ToastData } from "../ui/toast";
+import type { Id } from "react-toastify";
+import type { NotificationCenterItem } from "react-toastify/addons/use-notification-center";
 import { Button } from "../ui/button";
+import type { ToastData } from "../ui/toast";
 
 const Description: React.FC<{ value: Partial<ToastData> }> = ({ value }) => {
 	if (
