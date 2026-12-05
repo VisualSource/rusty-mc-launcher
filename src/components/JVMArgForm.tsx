@@ -1,6 +1,6 @@
 import update, { type Spec } from "immutability-helper";
 import { Plus } from "lucide-react";
-import { Suspense, useCallback, useRef, useState } from "react";
+import { Suspense, useCallback, useState } from "react";
 import type { ControllerRenderProps } from "react-hook-form";
 import { argsToString, parseJVMArgs } from "@/lib/JvmArgs";
 import type { Profile } from "@/lib/models/profiles";
@@ -23,7 +23,6 @@ import { Separator } from "./ui/separator";
 export const JVMArgForm: React.FC<{
 	controller: ControllerRenderProps<Profile>;
 }> = ({ controller: { value, onChange } }) => {
-	const ref = useRef<HTMLDivElement>(null);
 	const [showDialog, setShowDialog] = useState(false);
 	const [argValue, setArgValue] = useState("");
 	const [state, setState] = useState(() => parseJVMArgs(value));
@@ -36,13 +35,12 @@ export const JVMArgForm: React.FC<{
 			const newData = update(s, action);
 			setState(newData);
 			onChange(argsToString(newData));
-			ref.current?.dispatchEvent(new Event("change", { bubbles: true }));
 		},
 		[onChange],
 	);
 
 	return (
-		<div className="space-y-4" ref={ref}>
+		<div className="space-y-4">
 			<Separator />
 			<div className="mb-8 flex flex-col items-center gap-4">
 				<Label className="w-full text-left">Max Memory</Label>

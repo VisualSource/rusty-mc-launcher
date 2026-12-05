@@ -1,6 +1,6 @@
 import { cn } from "cn";
 import { Check, ChevronsUpDown } from "lucide-react";
-import { useRef, useState } from "react";
+import { useState } from "react";
 import {
 	type ReleaseType,
 	useMinecraftVersions,
@@ -23,7 +23,6 @@ export const VersionSelector: React.FC<{
 	disabled?: boolean;
 	onChange?: (value: string) => void;
 }> = ({ onChange, defaultValue, type = "release", disabled }) => {
-	const btn = useRef<HTMLButtonElement>(null);
 	const { data, isLoading } = useMinecraftVersions(type, !disabled);
 	const [open, setOpen] = useState(false);
 	const [value, setValue] = useState(defaultValue);
@@ -33,7 +32,6 @@ export const VersionSelector: React.FC<{
 			<PopoverTrigger
 				render={
 					<Button
-						ref={btn}
 						disabled={isLoading || disabled}
 						aria-expanded={open}
 						className="disabled:cursor-not-allowed"
@@ -69,9 +67,6 @@ export const VersionSelector: React.FC<{
 										setValue(currentValue === value ? "" : currentValue);
 										setOpen(false);
 										onChange?.call(undefined, nextValue);
-										btn.current?.dispatchEvent(
-											new Event("change", { bubbles: true }),
-										);
 									}}
 								>
 									<Check

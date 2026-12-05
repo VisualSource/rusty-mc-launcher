@@ -1,22 +1,18 @@
 import {
 	copyProfile,
 	deleteProfile,
-	uninstallContentByFilename,
 } from "@lib/api/plugins/content";
-import { query, sqlValue } from "@lib/api/plugins/query";
 import { useSuspenseQuery } from "@tanstack/react-query";
 import { createFileRoute } from "@tanstack/react-router";
-import { ask } from "@tauri-apps/plugin-dialog";
-import { debounce } from "es-toolkit/function";
 import { Copy, FolderOpen, Trash2 } from "lucide-react";
-import { useEffect, useRef } from "react";
+import { useEffect } from "react";
 import { useForm } from "react-hook-form";
 import { JVMArgForm } from "@/components/JVMArgForm";
 import { Loading } from "@/components/Loading";
-import { ProfileIcon } from "@/components/shell/ProfileIcon";
-import { Panel, SettingRow } from "@/components/settings/SettingRow";
 import CategorySelect from "@/components/library/content/profile/CategorySelector";
 import { ProfileVersionSelector } from "@/components/library/content/profile/ProfileVersionSelector";
+import { Panel, SettingRow } from "@/components/settings/SettingRow";
+import { ProfileIcon } from "@/components/shell/ProfileIcon";
 import {
 	AlertDialog,
 	AlertDialogAction,
@@ -39,13 +35,9 @@ import {
 	FormMessage,
 } from "@/components/ui/form";
 import { Input } from "@/components/ui/input";
-import { CATEGORY_KEY, KEY_PROFILE } from "@/hooks/keys";
-import { queryClient } from "@/lib/api/queryClient";
-import { ContentItem } from "@/lib/models/content";
-import { ContentType, QueueItem } from "@/lib/models/download_queue";
 import type { Profile } from "@/lib/models/profiles";
 import { openProfileFolder } from "@/lib/profile/openProfileFolder";
-import { QueueItemState } from "@/lib/QueueItemState";
+import { watchProfileForm } from "@/lib/profile/saveProfileForm";
 import { toastError, toastSuccess } from "@/lib/toast";
 import { profileQueryOptions } from "../_profile.$id";
 
@@ -56,59 +48,8 @@ export const Route = createFileRoute(
 	pendingComponent: Loading,
 });
 
-const onFormChange = debounce(async (og: Profile, profile: Profile) => {
-	for (const key of Object.keys(og) as Array<keyof Profile>) {
-		if (og[key] !== profile[key]) {
-			if (key === "loader") {
-				if (og[key] !== "vanilla" && profile[key] !== "vanilla") {
-					const deleteMods = await ask(
-						"Changing the loader may cause installed content to not work. Would you like to delete all installed mods?",
-						{ title: "Loader Switch", kind: "warning" },
-					);
-					if (deleteMods) {
-						const mods =
-							await query`SELECT * FROM profile_content WHERE type = 'Mod' AND profile = ${og.id}`
-								.as(ContentItem)
-								.all();
-
-						await Promise.allSettled(
-							mods.map((e) =>
-								uninstallContentByFilename(e.type, og.id, e.file_name),
-							),
-						);
-					}
-				}
-				await QueueItem.insert({
-					id: crypto.randomUUID(),
-					display: true,
-					priority: 1,
-					display_name: `${profile.loader} ${profile.loader !== "vanilla" ? profile.loader_version : ""}`,
-					icon: profile.icon ?? null,
-					profile_id: profile.id,
-					content_type: ContentType.Client,
-					state: QueueItemState.PENDING,
-					created: new Date().toISOString(),
-					metadata: {
-						version: profile.version,
-						loader: profile.loader?.replace(
-							/^\w/,
-							profile.loader[0].toUpperCase(),
-						),
-						loader_version: profile.loader_version,
-					},
-				});
-			}
-
-			await query`UPDATE profiles SET ${sqlValue(key)} = ${profile[key]} WHERE id = ${og.id}`.run();
-		}
-	}
-	await queryClient.invalidateQueries({ queryKey: [KEY_PROFILE, og.id] });
-	await queryClient.invalidateQueries({ queryKey: [CATEGORY_KEY] });
-}, 500);
-
 function ProfileEdit() {
 	const navigate = Route.useNavigate();
-	const formRef = useRef<HTMLFormElement>(null);
 	const params = Route.useParams();
 	const profileQuery = useSuspenseQuery(profileQueryOptions(params.id));
 	const form = useForm<Profile>({
@@ -117,20 +58,14 @@ function ProfileEdit() {
 
 	const isModpack = (profileQuery.data.is_modpack?.length ?? 0) > 1;
 
-	useEffect(() => {
-		const callback = () => onFormChange(profileQuery.data, form.getValues());
-		if (formRef.current) {
-			formRef.current.addEventListener("change", callback);
-		}
-		return () => {
-			formRef.current?.removeEventListener("change", callback);
-		};
-	}, [form.getValues, profileQuery.data]);
+	useEffect(
+		() => watchProfileForm(form, profileQuery.data),
+		[form, profileQuery.data],
+	);
 
 	return (
 		<Form {...form}>
 			<form
-				ref={formRef}
 				className="flex flex-wrap items-start gap-6"
 				onSubmit={(ev) => ev.preventDefault()}
 			>

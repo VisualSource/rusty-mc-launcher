@@ -1,7 +1,7 @@
 import { useQuery } from "@tanstack/react-query";
 import { cn } from "cn";
 import { Check, ChevronsUpDown } from "lucide-react";
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useState } from "react";
 import type { UseFormReturn } from "react-hook-form";
 import { Button } from "@/components/ui/button";
 import {
@@ -40,7 +40,6 @@ export const LoaderVersionSelector: React.FC<{
 	stable: boolean;
 	disabled?: boolean;
 }> = ({ stable, form, disabled }) => {
-	const btn = useRef<HTMLButtonElement>(null);
 	const [open, setOpen] = useState(false);
 	const [loader, version] = form.watch(["loader", "version"]);
 	const { data, isError, isLoading } = useQuery({
@@ -122,7 +121,6 @@ export const LoaderVersionSelector: React.FC<{
 	useEffect(() => {
 		form.resetField("loader_version");
 		if (loader === "vanilla") form.setValue("loader_version", null);
-		btn.current?.dispatchEvent(new Event("change", { bubbles: true }));
 	}, [loader, form]);
 
 	if (loader === "vanilla") return null;
@@ -143,7 +141,6 @@ export const LoaderVersionSelector: React.FC<{
 							<PopoverTrigger
 								render={
 									<Button
-										ref={btn}
 										className="w-full disabled:cursor-not-allowed"
 										disabled={isError || field.disabled}
 										variant="outline"
@@ -175,9 +172,6 @@ export const LoaderVersionSelector: React.FC<{
 															: currentValue,
 													);
 													setOpen(false);
-													btn.current?.dispatchEvent(
-														new Event("change", { bubbles: true }),
-													);
 												}}
 											>
 												<Check

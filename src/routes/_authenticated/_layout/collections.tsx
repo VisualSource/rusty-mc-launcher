@@ -220,6 +220,12 @@ function Collections() {
 											type: "DELETE",
 											data: { id },
 										});
+										if (pinned) {
+											toggleCollectionOnHome(id);
+											queryClient.invalidateQueries({
+												queryKey: ["HOME_LAYOUT"],
+											});
+										}
 										setSelectedId(null);
 									}}
 								>
