@@ -178,7 +178,8 @@ impl Process {
                                 None => String::new(),
                             };
                             for x in complete.split('\n') {
-                                if x.contains("[Render thread/INFO]: Sound engine started") {
+                                // match the message only: newer versions (26.3+) changed the thread/logger prefix
+                                if x.contains("Sound engine started") {
                                     log::debug!("Game is ready!");
                                     if let Err(err) = on_ready.send("ok".to_string()) {
                                         log::error!("Failed to send on ready. {}", err);
