@@ -4,6 +4,7 @@ import {
 	type ToastClassName,
 	type ToastOptions,
 } from "react-toastify";
+import { createElement } from "react";
 import { cva } from "class-variance-authority";
 import { Toast, type ToastData } from "@/components/ui/toast";
 import { cn } from "cn";
@@ -34,7 +35,8 @@ export const createToast = ({
 	closeButton = false,
 	...opts
 }: ToastOptions<ToastData>) =>
-	toast(Toast as never, {
+	// element, not function: react-toastify calls functions directly, breaking compiler-injected hooks
+	toast(createElement(Toast as React.FC), {
 		...opts,
 		closeButton,
 		data: opts.data,

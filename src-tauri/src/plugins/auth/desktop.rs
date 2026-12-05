@@ -2,21 +2,19 @@
 //! https://docs.rs/oauth2/latest/oauth2/index.html#other-examples
 //! https://learn.microsoft.com/en-us/entra/identity-platform/v2-oauth2-auth-code-flow
 //! https://github.com/AzureAD/microsoft-authentication-library-for-js/blob/dev/lib/msal-browser/docs/login-user.md
-//! https://openid.net/specs/openid-connect-core-1_0.html#HybridIDToken
 //!
 use crate::error::{Error, Result};
 use openidconnect::{
-    AuthorizationCode, AuthorizationCodeHash, ClientId, CsrfToken, EmptyAdditionalClaims,
-    EmptyExtraTokenFields, EndpointMaybeSet, EndpointNotSet, EndpointSet, IdToken, IdTokenFields,
-    JsonWebKeySet, Nonce, PkceCodeChallenge, PkceCodeVerifier, RedirectUrl, Scope,
-    StandardErrorResponse, StandardTokenResponse,
+    ClientId, CsrfToken, EmptyAdditionalClaims, EmptyExtraTokenFields, EndpointMaybeSet,
+    EndpointNotSet, EndpointSet, IdTokenFields, Nonce, PkceCodeChallenge, PkceCodeVerifier,
+    RedirectUrl, Scope, StandardErrorResponse, StandardTokenResponse,
     core::{
-        CoreAuthenticationFlow, CoreClient, CoreErrorResponseType, CoreGenderClaim, CoreJsonWebKey,
+        CoreAuthenticationFlow, CoreClient, CoreErrorResponseType, CoreGenderClaim,
         CoreJweContentEncryptionAlgorithm, CoreJwsSigningAlgorithm, CoreProviderMetadata,
-        CoreResponseType, CoreTokenType,
+        CoreTokenType,
     },
 };
-use std::{collections::HashMap, str::FromStr};
+use std::collections::HashMap;
 use tauri::{Emitter, Manager, Url};
 use tauri_plugin_http::reqwest::{ClientBuilder, redirect::Policy};
 use tokio::sync::Mutex;
@@ -43,30 +41,8 @@ const SCOPES_SUBSET: &str = "XboxLive.SignIn XboxLive.offline_access openid prof
 pub const CALLBACK_URI: &str = "rmcl://ms/authorize";
 //pub const MODRINTH_CALLBACK_URI: &str = "rmcl://modrinth/authorize";
 //pub const MODRINTH_ENDPOINT: &str = "https://api.modrinth.com";
-struct FragmentParams(HashMap<String, String>);
-
-impl FragmentParams {
-    fn from_url(value: Url) -> Self {
-        if let Some(fragment) = value.fragment() {
-            let mut map = HashMap::with_capacity(3);
-
-            for item in fragment.split('&') {
-                if let Some((key, value)) = item.split_once('=') {
-                    map.insert(key.to_owned(), value.to_owned());
-                }
-            }
-
-            return Self(map);
-        }
-        Self(HashMap::with_capacity(0))
-    }
-    fn get_param(&self, param: &str) -> Option<&String> {
-        self.0.get(param)
-    }
-}
-
 pub struct AuthState {
-    pub flow: Option<(CsrfToken, PkceCodeVerifier, Nonce)>,
+    pub flow: Option<(CsrfToken, PkceCodeVerifier)>,
     pub client: CoreClient<
         EndpointSet,
         EndpointNotSet,
@@ -84,54 +60,21 @@ impl AuthState {
         let provider: CoreProviderMetadata =
             http_client.get(AUTHORITY).send().await?.json().await?;
 
-        let jwks: JsonWebKeySet<CoreJsonWebKey> = http_client
-            .get(provider.jwks_uri().to_string())
-            .send()
-            .await?
-            .json()
-            .await?;
-        let provider = provider.set_jwks(jwks);
-
         let client = CoreClient::from_provider_metadata(provider, client_id, None)
             .set_redirect_uri(RedirectUrl::new(CALLBACK_URI.to_string())?);
 
         Ok(Self { flow: None, client })
     }
 
-    fn is_code_valid(&self, raw_id_token: &str, raw_code: String, nonce: &Nonce) -> Result<bool> {
-        let id_token: IdToken<
-            openidconnect::EmptyAdditionalClaims,
-            CoreGenderClaim,
-            CoreJweContentEncryptionAlgorithm,
-            CoreJwsSigningAlgorithm,
-        > = IdToken::from_str(raw_id_token)?;
-        let code = AuthorizationCode::new(raw_code);
-
-        let id_token_verifer = self.client.id_token_verifier();
-        let claims = id_token.claims(&id_token_verifer, nonce)?;
-        if let Some(c_hash) = claims.code_hash() {
-            let hash = AuthorizationCodeHash::from_code(
-                &code,
-                id_token.signing_alg()?,
-                id_token.signing_key(&id_token_verifer)?,
-            )?;
-
-            return Ok(hash == *c_hash);
-        }
-
-        Ok(false)
-    }
-    /// generate login url for hybird flow
+    /// generate login url for the authorization code flow; the code comes back as query params
     pub fn generate_url(&mut self, scopes: Vec<Scope>) -> Result<Url> {
         let (pkce_challenge, pkce_verifier) = PkceCodeChallenge::new_random_sha256();
 
-        let (auth_url, csrf_token, nonce) = self
+        // nonce is required by the API but unchecked: the id token comes from the token endpoint over TLS, state + PKCE guard the code
+        let (auth_url, csrf_token, _) = self
             .client
             .authorize_url(
-                CoreAuthenticationFlow::Hybrid(vec![
-                    CoreResponseType::Code,
-                    CoreResponseType::IdToken,
-                ]),
+                CoreAuthenticationFlow::AuthorizationCode,
                 CsrfToken::new_random,
                 Nonce::new_random,
             )
@@ -139,7 +82,7 @@ impl AuthState {
             .set_pkce_challenge(pkce_challenge)
             .url();
 
-        self.flow = Some((csrf_token, pkce_verifier, nonce));
+        self.flow = Some((csrf_token, pkce_verifier));
 
         // the url scopes get concated with '+' by the url package but microsoft oauth expects a space sepearted list of scopes.
         // so we replace '+' with url expected space
@@ -150,10 +93,10 @@ impl AuthState {
     }
 
     pub async fn validate(&mut self, url: Url) -> Result<AuthResponse> {
-        let fragment = FragmentParams::from_url(url);
-        if let Some(code) = fragment.get_param("error") {
-            let description = fragment
-                .get_param("error_description")
+        let query: HashMap<String, String> = url.query_pairs().into_owned().collect();
+        if let Some(code) = query.get("error") {
+            let description = query
+                .get("error_description")
                 .map_or("Unknown Error".to_string(), |x| x.to_owned());
 
             return Err(Error::Reason(format!(
@@ -162,27 +105,21 @@ impl AuthState {
             )));
         }
 
-        let code = fragment
-            .get_param("code")
-            .ok_or_else(|| Error::Reason("Failed to get param 1".to_string()))?;
-        let id_token = fragment
-            .get_param("id_token")
-            .ok_or_else(|| Error::Reason("Failed to get param 2".to_string()))?;
-        let state = fragment
-            .get_param("state")
-            .ok_or_else(|| Error::Reason("Failed to get param 3".to_string()))?;
+        let code = query
+            .get("code")
+            .ok_or_else(|| Error::Reason("Missing code".to_string()))?;
+        let state = query
+            .get("state")
+            .ok_or_else(|| Error::Reason("Missing state".to_string()))?;
 
         let http_client = ClientBuilder::new().redirect(Policy::none()).build()?;
-        let (crsf, pkce_verifier, nonce) = self
+        let (crsf, pkce_verifier) = self
             .flow
             .take()
             .ok_or_else(|| Error::Reason("Invalid flow".to_string()))?;
 
         if crsf.secret() != state {
             return Err(Error::Reason("Invalid state".to_string()));
-        }
-        if !self.is_code_valid(id_token, code.clone(), &nonce)? {
-            return Err(Error::Reason("Invalid code".to_string()));
         }
 
         let token_url = self
@@ -288,6 +225,7 @@ pub async fn validate_code<R: tauri::Runtime>(app: tauri::AppHandle<R>, url: Url
             }
         }
         Err(error) => {
+            log::error!("Microsoft login failed: {}", error);
             if let Err(err) = app.emit("rmcl-auth-login-error", error.to_string()) {
                 log::error!("{}", err);
             }

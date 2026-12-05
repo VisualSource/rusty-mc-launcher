@@ -7,8 +7,7 @@ use time::{Date, PrimitiveDateTime, Time};
 use crate::error::{Error, Result};
 use crate::models::setting::Setting;
 use indexmap::IndexMap;
-use sqlx::migrate::MigrateDatabase;
-use sqlx::sqlite::{Sqlite, SqlitePool, SqlitePoolOptions, SqliteValueRef};
+use sqlx::sqlite::{SqliteConnectOptions, SqlitePool, SqlitePoolOptions, SqliteValueRef};
 use sqlx::{Column, Row, TypeInfo, Value, ValueRef, migrate::Migrator};
 
 pub type RwDatabase = tokio::sync::RwLock<Database>;
@@ -42,22 +41,13 @@ impl Database {
         self.0.close().await;
     }
     pub async fn new(path: &std::path::Path, db_name: &str) -> Result<Database> {
-        let db_path = path.join(db_name);
-        let db_path_str = db_path
-            .to_str()
-            .ok_or_else(|| Error::Generic("Failed to convert path to str".into()))?;
+        tokio::fs::create_dir_all(path).await?;
 
-        let conn_str = db_path_str
-            .split_once(':')
-            .map(|(_, a)| format!("sqlite:{}", a))
-            .ok_or_else(|| Error::Generic("Failed to get database connection string".into()))?;
+        let options = SqliteConnectOptions::new()
+            .filename(path.join(db_name))
+            .create_if_missing(true);
 
-        if !Sqlite::database_exists(&conn_str).await? {
-            Sqlite::create_database(&conn_str).await?;
-        }
-
-        let db = SqlitePoolOptions::new().connect_lazy(&conn_str)?;
-        Ok(Self(db))
+        Ok(Self(SqlitePoolOptions::new().connect_lazy_with(options)))
     }
 
     pub async fn run_migrations(&self, migrations_path: &std::path::Path) -> Result<()> {
@@ -179,5 +169,22 @@ impl Database {
                 v.type_info().name()
             ))),
         }
+    }
+}
+
+#[cfg(test)]
+mod tests {
+
+    #[tokio::test]
+    async fn test_db_init() {
+        let dir = std::env::temp_dir().join(format!("rmcl-db-test-{}", std::process::id()));
+        let db = super::Database::new(&dir, "database.db")
+            .await
+            .expect("db init");
+        // the pool is lazy: acquire a connection so the file is really created
+        db.0.acquire().await.expect("db connect");
+        assert!(dir.join("database.db").exists());
+        db.close().await;
+        std::fs::remove_dir_all(&dir).ok();
     }
 }
