@@ -1,16 +1,16 @@
-import type { QueueItemState } from "@/lib/QueueItemState";
-import { queryClient } from "@/lib/api/queryClient";
+import { useQueue } from "@hook/useQueue";
 import { KEY_DOWNLOAD_QUEUE } from "@/hooks/keys";
 import { query } from "@/lib/api/plugins/query";
-import SectionDivider from "./SectionDivider";
-import { useQueue } from "@hook/useQueue";
-import DownloadItem from "./DownloadItem";
+import { queryClient } from "@/lib/api/queryClient";
+import type { QueueItemState } from "@/lib/QueueItemState";
 import { Button } from "../ui/button";
+import DownloadItem from "./DownloadItem";
+import SectionDivider from "./SectionDivider";
 
 export const DownloadSection: React.FC<{
 	label: string;
 	order?: "ASC" | "DESC";
-	orderBy?: "priority" | "completed" | "created",
+	orderBy?: "priority" | "completed" | "created";
 	group: keyof typeof QueueItemState;
 }> = ({ group, order, orderBy, label }) => {
 	const queue = useQueue(group, orderBy, order);
@@ -20,10 +20,11 @@ export const DownloadSection: React.FC<{
 	if (!queue.data?.length) return null;
 
 	return (
-		<section className="flex w-full flex-col">
+		<section className="flex flex-col gap-3">
 			<SectionDivider label={label} count={queue.data.length}>
 				<Button
 					size="sm"
+					variant="ghost"
 					onClick={() => {
 						query`DELETE FROM download_queue WHERE state = ${group}`
 							.run()
@@ -37,7 +38,7 @@ export const DownloadSection: React.FC<{
 					Clear
 				</Button>
 			</SectionDivider>
-			<div className="flex flex-col gap-2 pt-2 pl-4">
+			<div className="bg-card divide-y rounded-xl border">
 				{queue.data.map((item) => (
 					<DownloadItem key={item.id} {...item} />
 				))}

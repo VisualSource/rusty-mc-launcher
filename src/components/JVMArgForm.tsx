@@ -1,8 +1,11 @@
-import { Suspense, useCallback, useRef, useState } from "react";
-import type { ControllerRenderProps } from "react-hook-form";
 import update, { type Spec } from "immutability-helper";
 import { Plus } from "lucide-react";
-
+import { Suspense, useCallback, useRef, useState } from "react";
+import type { ControllerRenderProps } from "react-hook-form";
+import { argsToString, parseJVMArgs } from "@/lib/JvmArgs";
+import type { Profile } from "@/lib/models/profiles";
+import { Badge } from "./ui/badge";
+import { Button } from "./ui/button";
 import {
 	Dialog,
 	DialogContent,
@@ -12,14 +15,10 @@ import {
 	DialogTitle,
 	DialogTrigger,
 } from "./ui/dialog";
-import type { Profile } from "@/lib/models/profiles";
-import { parseJVMArgs, argsToString } from "@/lib/JvmArgs";
+import { Input } from "./ui/input";
+import { Label } from "./ui/label";
 import { MemorySlider } from "./ui/memory-slider";
 import { Separator } from "./ui/separator";
-import { Button } from "./ui/button";
-import { Label } from "./ui/label";
-import { Badge } from "./ui/badge";
-import { Input } from "./ui/input";
 
 export const JVMArgForm: React.FC<{
 	controller: ControllerRenderProps<Profile>;
@@ -60,11 +59,9 @@ export const JVMArgForm: React.FC<{
 				<div className="flex items-center justify-between">
 					<Label>Other Jvm Args</Label>
 					<Dialog onOpenChange={setShowDialog} open={showDialog}>
-						<DialogTrigger asChild>
-							<Button type="button" size="sm">
-								{" "}
-								<Plus className="h-4 w-4" /> Add
-							</Button>
+						<DialogTrigger render={<Button type="button" size="sm" />}>
+							{" "}
+							<Plus className="h-4 w-4" /> Add
 						</DialogTrigger>
 						<DialogContent>
 							<DialogHeader>

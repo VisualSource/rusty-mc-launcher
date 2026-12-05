@@ -13,6 +13,7 @@ import { createFileRoute } from '@tanstack/react-router'
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as AuthenticatedRouteImport } from './routes/_authenticated'
 import { Route as AuthenticatedLayoutRouteImport } from './routes/_authenticated/_layout'
+import { Route as AuthenticatedPatchNotesRouteImport } from './routes/_authenticated/patch-notes'
 import { Route as AuthenticatedSettingsRouteImport } from './routes/_authenticated/settings'
 import { Route as AuthenticatedLayoutCollectionsRouteImport } from './routes/_authenticated/_layout/collections'
 import { Route as AuthenticatedSettingsIndexRouteImport } from './routes/_authenticated/settings/index'
@@ -29,9 +30,6 @@ const AuthenticatedCreateProfileLazyRouteImport = createFileRoute(
 )()
 const AuthenticatedDownloadsLazyRouteImport = createFileRoute(
   '/_authenticated/downloads',
-)()
-const AuthenticatedPatchNotesLazyRouteImport = createFileRoute(
-  '/_authenticated/patch-notes',
 )()
 const AuthenticatedSkinsLazyRouteImport = createFileRoute(
   '/_authenticated/skins',
@@ -73,14 +71,13 @@ const AuthenticatedDownloadsLazyRoute =
   } as any).lazy(() =>
     import('./routes/_authenticated/downloads.lazy').then((d) => d.Route),
   )
-const AuthenticatedPatchNotesLazyRoute =
-  AuthenticatedPatchNotesLazyRouteImport.update({
-    id: '/patch-notes',
-    path: '/patch-notes',
-    getParentRoute: () => AuthenticatedRoute,
-  } as any).lazy(() =>
-    import('./routes/_authenticated/patch-notes.lazy').then((d) => d.Route),
-  )
+const AuthenticatedPatchNotesRoute = AuthenticatedPatchNotesRouteImport.update({
+  id: '/patch-notes',
+  path: '/patch-notes',
+  getParentRoute: () => AuthenticatedRoute,
+} as any).lazy(() =>
+  import('./routes/_authenticated/patch-notes.lazy').then((d) => d.Route),
+)
 const AuthenticatedSettingsRoute = AuthenticatedSettingsRouteImport.update({
   id: '/settings',
   path: '/settings',
@@ -198,10 +195,10 @@ const AuthenticatedLayoutProfileProfileIdScreenshotsRoute =
 
 export interface FileRoutesByFullPath {
   '/': typeof AuthenticatedLayoutIndexLazyRoute
+  '/patch-notes': typeof AuthenticatedPatchNotesRoute
   '/settings': typeof AuthenticatedSettingsRouteWithChildren
   '/create-profile': typeof AuthenticatedCreateProfileLazyRoute
   '/downloads': typeof AuthenticatedDownloadsLazyRoute
-  '/patch-notes': typeof AuthenticatedPatchNotesLazyRoute
   '/skins': typeof AuthenticatedSkinsLazyRoute
   '/workshop/search': typeof AuthenticatedWorkshopSearchRouteRoute
   '/collections': typeof AuthenticatedLayoutCollectionsRoute
@@ -218,9 +215,9 @@ export interface FileRoutesByFullPath {
 }
 export interface FileRoutesByTo {
   '/': typeof AuthenticatedLayoutIndexLazyRoute
+  '/patch-notes': typeof AuthenticatedPatchNotesRoute
   '/create-profile': typeof AuthenticatedCreateProfileLazyRoute
   '/downloads': typeof AuthenticatedDownloadsLazyRoute
-  '/patch-notes': typeof AuthenticatedPatchNotesLazyRoute
   '/skins': typeof AuthenticatedSkinsLazyRoute
   '/workshop/search': typeof AuthenticatedWorkshopSearchRouteRoute
   '/collections': typeof AuthenticatedLayoutCollectionsRoute
@@ -238,10 +235,10 @@ export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/_authenticated': typeof AuthenticatedRouteWithChildren
   '/_authenticated/_layout': typeof AuthenticatedLayoutRouteWithChildren
+  '/_authenticated/patch-notes': typeof AuthenticatedPatchNotesRoute
   '/_authenticated/settings': typeof AuthenticatedSettingsRouteWithChildren
   '/_authenticated/create-profile': typeof AuthenticatedCreateProfileLazyRoute
   '/_authenticated/downloads': typeof AuthenticatedDownloadsLazyRoute
-  '/_authenticated/patch-notes': typeof AuthenticatedPatchNotesLazyRoute
   '/_authenticated/skins': typeof AuthenticatedSkinsLazyRoute
   '/_authenticated/workshop/search': typeof AuthenticatedWorkshopSearchRouteRoute
   '/_authenticated/_layout/collections': typeof AuthenticatedLayoutCollectionsRoute
@@ -261,10 +258,10 @@ export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
   fullPaths:
     | '/'
+    | '/patch-notes'
     | '/settings'
     | '/create-profile'
     | '/downloads'
-    | '/patch-notes'
     | '/skins'
     | '/workshop/search'
     | '/collections'
@@ -281,9 +278,9 @@ export interface FileRouteTypes {
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
+    | '/patch-notes'
     | '/create-profile'
     | '/downloads'
-    | '/patch-notes'
     | '/skins'
     | '/workshop/search'
     | '/collections'
@@ -300,10 +297,10 @@ export interface FileRouteTypes {
     | '__root__'
     | '/_authenticated'
     | '/_authenticated/_layout'
+    | '/_authenticated/patch-notes'
     | '/_authenticated/settings'
     | '/_authenticated/create-profile'
     | '/_authenticated/downloads'
-    | '/_authenticated/patch-notes'
     | '/_authenticated/skins'
     | '/_authenticated/workshop/search'
     | '/_authenticated/_layout/collections'
@@ -358,7 +355,7 @@ declare module '@tanstack/react-router' {
       id: '/_authenticated/patch-notes'
       path: '/patch-notes'
       fullPath: '/patch-notes'
-      preLoaderRoute: typeof AuthenticatedPatchNotesLazyRouteImport
+      preLoaderRoute: typeof AuthenticatedPatchNotesRouteImport
       parentRoute: typeof AuthenticatedRoute
     }
     '/_authenticated/settings': {
@@ -529,10 +526,10 @@ const AuthenticatedSettingsRouteWithChildren =
 
 interface AuthenticatedRouteChildren {
   AuthenticatedLayoutRoute: typeof AuthenticatedLayoutRouteWithChildren
+  AuthenticatedPatchNotesRoute: typeof AuthenticatedPatchNotesRoute
   AuthenticatedSettingsRoute: typeof AuthenticatedSettingsRouteWithChildren
   AuthenticatedCreateProfileLazyRoute: typeof AuthenticatedCreateProfileLazyRoute
   AuthenticatedDownloadsLazyRoute: typeof AuthenticatedDownloadsLazyRoute
-  AuthenticatedPatchNotesLazyRoute: typeof AuthenticatedPatchNotesLazyRoute
   AuthenticatedSkinsLazyRoute: typeof AuthenticatedSkinsLazyRoute
   AuthenticatedWorkshopSearchRouteRoute: typeof AuthenticatedWorkshopSearchRouteRoute
   AuthenticatedWorkshopCurseforgeIdRouteRoute: typeof AuthenticatedWorkshopCurseforgeIdRouteRoute
@@ -541,10 +538,10 @@ interface AuthenticatedRouteChildren {
 
 const AuthenticatedRouteChildren: AuthenticatedRouteChildren = {
   AuthenticatedLayoutRoute: AuthenticatedLayoutRouteWithChildren,
+  AuthenticatedPatchNotesRoute: AuthenticatedPatchNotesRoute,
   AuthenticatedSettingsRoute: AuthenticatedSettingsRouteWithChildren,
   AuthenticatedCreateProfileLazyRoute: AuthenticatedCreateProfileLazyRoute,
   AuthenticatedDownloadsLazyRoute: AuthenticatedDownloadsLazyRoute,
-  AuthenticatedPatchNotesLazyRoute: AuthenticatedPatchNotesLazyRoute,
   AuthenticatedSkinsLazyRoute: AuthenticatedSkinsLazyRoute,
   AuthenticatedWorkshopSearchRouteRoute: AuthenticatedWorkshopSearchRouteRoute,
   AuthenticatedWorkshopCurseforgeIdRouteRoute:

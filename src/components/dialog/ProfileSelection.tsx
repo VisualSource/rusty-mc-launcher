@@ -1,14 +1,12 @@
 import { useQuery } from "@tanstack/react-query";
-import { useEffect, useReducer } from "react";
+import { cn } from "cn";
 import { Book, Check } from "lucide-react";
-
-import {
-	Dialog,
-	DialogContent,
-	DialogFooter,
-	DialogHeader,
-	DialogTitle,
-} from "../ui/dialog";
+import { useEffect, useReducer } from "react";
+import { query } from "@/lib/api/plugins/query";
+import { Profile } from "@/lib/models/profiles";
+import { Avatar, AvatarFallback, AvatarImage } from "../ui/avatar";
+import { Button } from "../ui/button";
+import { Checkbox } from "../ui/checkbox";
 import {
 	Command,
 	CommandEmpty,
@@ -17,12 +15,13 @@ import {
 	CommandList,
 	CommandLoading,
 } from "../ui/command";
-import { Profile } from "@/lib/models/profiles";
-import { Avatar, AvatarFallback, AvatarImage } from "../ui/avatar";
-import { query } from "@/lib/api/plugins/query";
-import { Checkbox } from "../ui/checkbox";
-import { Button } from "../ui/button";
-import { cn } from "cn";
+import {
+	Dialog,
+	DialogContent,
+	DialogFooter,
+	DialogHeader,
+	DialogTitle,
+} from "../ui/dialog";
 
 const KEY = "rmcl://select-profile";
 const RETURN_KEY = "rmcl://select-profile/return";
@@ -201,7 +200,7 @@ const SelectProfile: React.FC = () => {
 						onCheckedChange={(e) =>
 							dispatch({
 								type: "showall",
-								value: e === "indeterminate" ? false : e,
+								value: e,
 							})
 						}
 						id="terms"
