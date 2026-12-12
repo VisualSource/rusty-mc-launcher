@@ -82,7 +82,10 @@ pub async fn get_installer_download_url(
         get_latest_neoforge_version(minecraft).await?
     };
 
-    let url = format!("https://maven.neoforged.net/releases/net/neoforged/neoforge/{0}/neoforge-{0}-installer.jar",loader_version);
+    let url = format!(
+        "https://maven.neoforged.net/releases/net/neoforged/neoforge/{0}/neoforge-{0}-installer.jar",
+        loader_version
+    );
 
     Ok((loader_version, url))
 }
@@ -178,7 +181,7 @@ pub async fn run_installer(
     let modded_version = format!("neoforge-{}", loader_version);
 
     let modded_directory = runtime_directory.join("versions").join(&modded_version);
-    let modded_manifest = modded_directory.join(format!("{}.json", &modded_version));
+    let modded_manifest = modded_directory.join(format!("{}.json", modded_version));
     let modded_jar = modded_directory.join(format!("{}.jar", modded_version));
     let vanilla_jar = runtime_directory
         .join("versions")

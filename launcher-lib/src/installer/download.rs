@@ -191,9 +191,9 @@ pub async fn download_libraries(
                 None => {
                     let url = format!(
                         "{}{}",
-                        &lib.url
+                        lib.url
                             .unwrap_or("https://libraries.minecraft.net/".to_string()),
-                        &artifact_path
+                        artifact_path
                     );
                     utils::download_file(&url, &path, None, lib.sha1.as_deref()).await?;
                 }
@@ -217,7 +217,7 @@ pub async fn download_libraries(
                     let file = classifier
                         .url
                         .split('/')
-                        .last()
+                        .next_back()
                         .ok_or(Error::Generic("Failed to get file name".to_string()))?;
                     let temp = std::env::temp_dir();
                     let path = temp.join(file).normalize();

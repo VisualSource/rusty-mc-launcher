@@ -164,7 +164,7 @@ pub async fn run_fabric_like_installer(
     fs::remove_file(&installer_file).await?;
 
     let modded_directory = runtime_directory.join("versions").join(modded_version);
-    let modded_manifest = modded_directory.join(format!("{}.json", &modded_version));
+    let modded_manifest = modded_directory.join(format!("{}.json", modded_version));
     let modded_jar = modded_directory.join(format!("{}.jar", modded_version));
 
     if modded_jar.exists() && modded_jar.is_file() {

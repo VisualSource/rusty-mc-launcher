@@ -10,7 +10,7 @@ use std::env::consts;
 use std::path::PathBuf;
 
 use crate::error::Error;
-use crate::launcher::arguments::{parse_rules, Arguments, RuleCondition};
+use crate::launcher::arguments::{Arguments, RuleCondition, parse_rules};
 
 /// struct reps of the download for minecraft assets
 pub mod asset_index {
@@ -56,29 +56,27 @@ impl Manifest {
         let manifest_raw = tokio::fs::read_to_string(&manifest_dir).await?;
         let mut manifest = serde_json::from_str::<Manifest>(&manifest_raw)?;
 
-        if do_inhert {
-            if let Some(inherts) = &manifest.inherits_from {
-                log::debug!("Inherting manifest from {}", inherts);
-                let root_dir = manifest_dir
-                    .parent()
-                    .ok_or_else(|| Error::Generic("Failed to get parent dir".into()))?
-                    .parent()
-                    .ok_or_else(|| Error::Generic("Failed to get parent dir".into()))?;
+        if do_inhert && let Some(inherts) = &manifest.inherits_from {
+            log::debug!("Inherting manifest from {}", inherts);
+            let root_dir = manifest_dir
+                .parent()
+                .ok_or_else(|| Error::Generic("Failed to get parent dir".into()))?
+                .parent()
+                .ok_or_else(|| Error::Generic("Failed to get parent dir".into()))?;
 
-                if !root_dir.exists() {
-                    return Err(Error::NotFound(
-                        "Failed to find parent manifest".to_string(),
-                    ));
-                }
-
-                // Load base manifest
-                let path = root_dir.join(format!("{0}/{0}.json", inherts));
-
-                let raw = tokio::fs::read_to_string(&path).await?;
-                let base_manifest = serde_json::from_str::<Manifest>(&raw)?;
-
-                manifest = base_manifest.inherit(manifest)?;
+            if !root_dir.exists() {
+                return Err(Error::NotFound(
+                    "Failed to find parent manifest".to_string(),
+                ));
             }
+
+            // Load base manifest
+            let path = root_dir.join(format!("{0}/{0}.json", inherts));
+
+            let raw = tokio::fs::read_to_string(&path).await?;
+            let base_manifest = serde_json::from_str::<Manifest>(&raw)?;
+
+            manifest = base_manifest.inherit(manifest)?;
         }
 
         Ok(manifest)
@@ -293,11 +291,7 @@ pub struct Library {
 
 impl Library {
     pub fn get_class_sep() -> &'static str {
-        if consts::OS == "windows" {
-            ";"
-        } else {
-            ":"
-        }
+        if consts::OS == "windows" { ";" } else { ":" }
     }
     /// creates the absuolte path to this file
     fn get_lib(&self, root: &std::path::Path) -> Result<Option<String>, Error> {

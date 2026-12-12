@@ -1,7 +1,7 @@
 use crate::{database::RwDatabase, error::Result, utils::current_timestamp};
 use serde::{Deserialize, Serialize};
 
-#[derive(Debug, Clone, Serialize, Deserialize)]
+#[derive(Default, Debug, Clone, Serialize, Deserialize)]
 pub enum QueueType {
     Client,
     Modpack,
@@ -11,13 +11,8 @@ pub enum QueueType {
     Datapack,
     CurseforgeModpack,
     Update,
+    #[default]
     Unknown,
-}
-
-impl Default for QueueType {
-    fn default() -> Self {
-        Self::Unknown
-    }
 }
 
 impl From<String> for QueueType {
@@ -36,20 +31,15 @@ impl From<String> for QueueType {
     }
 }
 
-#[derive(Debug, Serialize, Deserialize)]
+#[derive(Default, Debug, Serialize, Deserialize)]
 pub enum QueueState {
+    #[default]
     Pending,
     Errored,
     Current,
     Postponed,
     Completed,
     Unknown,
-}
-
-impl Default for QueueState {
-    fn default() -> Self {
-        Self::Pending
-    }
 }
 
 impl std::fmt::Display for QueueState {
@@ -116,10 +106,10 @@ impl QueueItem {
             }
         };
 
-        if let Some(item) = &result {
-            if !was_existing {
-                QueueItem::set_state(&item.id, QueueState::Current, rwdb).await?;
-            }
+        if let Some(item) = &result
+            && !was_existing
+        {
+            QueueItem::set_state(&item.id, QueueState::Current, rwdb).await?;
         }
 
         Ok(result)

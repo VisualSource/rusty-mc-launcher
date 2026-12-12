@@ -1,4 +1,4 @@
-use async_zip::base::read::seek::ZipFileReader;
+use async_zip::base::read1::{ZipOptions, seek::ZipArchiveReader};
 use futures::AsyncReadExt;
 use log::debug;
 use normalize_path::NormalizePath;
@@ -12,24 +12,18 @@ use tokio_util::compat::{Compat, TokioAsyncReadCompatExt, TokioAsyncWriteCompatE
 
 use crate::error::{Error, Result};
 
-type Archive = ZipFileReader<Compat<BufReader<File>>>;
+type Archive = ZipArchiveReader<Compat<BufReader<File>>>;
 
 /// Gets the main class from the MANIFEST.MF inside of a java jar file
 pub async fn get_mainclass(file: &Path) -> Result<String> {
-    let mut archive = open_archive(File::open(file).await?).await?;
+    let archive = open_archive(File::open(file).await?).await?;
 
-    let file_index = archive
-        .file()
-        .entries()
-        .iter()
-        .position(|item| {
-            item.filename()
-                .as_str()
-                .is_ok_and(|x| x.ends_with("MANIFEST.MF"))
-        })
-        .ok_or(Error::NotFound("Failed to get index of file".to_string()))?;
+    let idx = archive
+        .find(b"META-INF/MANIFEST.MF")?
+        .next()
+        .ok_or(Error::NotFound("Failed to get index of file".to_string()))?; // could be lowercase, tools should have it uppercase, just going to ignore for now.
 
-    let mut entry_reader = archive.reader_without_entry(file_index).await?;
+    let mut entry_reader = archive.file_oneshot(idx).await?;
 
     let mut buffer = String::new();
     let bytes = entry_reader.read_to_string(&mut buffer).await?;
@@ -45,30 +39,29 @@ pub async fn get_mainclass(file: &Path) -> Result<String> {
 /// open archive
 pub async fn open_archive(file: File) -> Result<Archive> {
     let archive = tokio::io::BufReader::new(file).compat();
-    ZipFileReader::new(archive).await.map_err(Error::from)
+    ZipArchiveReader::open_with_options(archive, ZipOptions::untrusted())
+        .await
+        .map_err(Error::from)
 }
 
 /// extract a file from archive and parse json.
-pub async fn parse_extract<T>(
-    reader: &mut ZipFileReader<Compat<BufReader<File>>>,
-    filename: &str,
-) -> Result<T>
+pub async fn parse_extract<T>(archive: &mut Archive, filepath: &str) -> Result<T>
 where
     T: DeserializeOwned,
 {
-    let file_index = reader
-        .file()
-        .entries()
-        .iter()
-        .position(|item| item.filename().as_str().is_ok_and(|x| x == filename))
+    let idx = archive
+        .find(filepath.as_bytes())?
+        .next()
         .ok_or(Error::NotFound("Failed to get index of file".to_string()))?;
 
-    let mut entry_reader = reader.reader_without_entry(file_index).await?;
+    let mut entry = archive.file(idx).await?;
 
-    let mut buffer = Vec::new();
-    let bytes = entry_reader.read_to_end(&mut buffer).await?;
+    let size = entry.lf().uncompressed_size()?;
 
-    debug!("Read {} bytes from archive", bytes);
+    let mut buffer = Vec::with_capacity(size as usize);
+    let bytes = entry.read_to_end(&mut buffer).await?;
+
+    debug!("Read {} bytes from archive, expected size {}", bytes, size);
 
     serde_json::from_slice::<T>(&buffer).map_err(Error::from)
 }
@@ -81,10 +74,8 @@ pub async fn extract_file_to(
     override_file: bool,
 ) -> Result<u64> {
     let file_index = archive
-        .file()
-        .entries()
-        .iter()
-        .position(|item| item.filename().as_str().is_ok_and(|x| x == filename))
+        .find(filename.as_bytes())?
+        .next()
         .ok_or(Error::NotFound("Failed to get index of file".to_string()))?;
 
     extract_file_at(archive, file_index, outdir, "", override_file).await
@@ -97,17 +88,16 @@ pub async fn extract_dir(
     outdir: &Path,
     override_files: bool,
 ) -> Result<()> {
-    for index in 0..archive.file().entries().len() {
-        let entry = archive
-            .file()
-            .entries()
-            .get(index)
-            .ok_or(Error::Generic("Failed to get entry".to_string()))?;
+    let inner = archive.inner().clone();
+    for (idx, cdr) in inner.cdrs().iter().enumerate() {
+        let name = cdr
+            .insecure_file_name
+            .as_str()
+            .ok_or(Error::Generic("Failed to get archive path".to_string()))?;
 
-        let file_name = entry.filename().as_str()?;
-        if file_name.starts_with(dir) {
-            debug!("Extracting file {}", file_name);
-            extract_file_at(archive, index, outdir, dir, override_files).await?;
+        if name.starts_with(dir) {
+            debug!("Extracting file {}", name);
+            extract_file_at(archive, idx, outdir, dir, override_files).await?;
         }
     }
 
@@ -116,8 +106,9 @@ pub async fn extract_dir(
 
 /// Extract all files from archive
 pub async fn extract_all(archive: &mut Archive, outdir: &Path, override_files: bool) -> Result<()> {
-    for index in 0..archive.file().entries().len() {
-        extract_file_at(archive, index, outdir, "", override_files).await?;
+    let inner = archive.inner().clone();
+    for (idx, _) in inner.cdrs().iter().enumerate() {
+        extract_file_at(archive, idx, outdir, "", override_files).await?;
     }
 
     Ok(())
@@ -130,20 +121,23 @@ async fn extract_file_at(
     strip_prefix: &str,
     override_file: bool,
 ) -> Result<u64> {
-    let entry = archive
-        .file()
-        .entries()
-        .get(index)
-        .ok_or(Error::Generic("Failed to get entry".to_string()))?;
+    let mut entry = archive.file(index).await?;
 
-    let filename = entry.filename().as_str()?;
+    let header = entry.lf();
 
-    let filename = filename.strip_prefix(strip_prefix).unwrap_or(filename);
-    let file_path = outdir.join(sanitize_file_path(filename)).normalize();
+    let unsafe_filename = header
+        .insecure_file_name
+        .as_str()
+        .ok_or(Error::Generic("Failed to get filename".to_string()))?;
+
+    let is_dir = unsafe_filename.ends_with('/');
+
+    let filename = sanitize_file_path(unsafe_filename.trim_prefix(strip_prefix));
+    let file_path = outdir.join(filename).normalize();
 
     debug!("Extracting file to {}", file_path.to_string_lossy());
 
-    if entry.dir()? {
+    if is_dir {
         if !file_path.exists() {
             fs::create_dir_all(&file_path).await?;
         }
@@ -156,20 +150,19 @@ async fn extract_file_at(
             tokio::fs::remove_file(&file_path).await?;
         }
 
-        if let Some(parent) = file_path.parent() {
-            if !parent.exists() {
-                fs::create_dir_all(&parent).await?;
-            }
+        if let Some(parent) = file_path.parent()
+            && !parent.exists()
+        {
+            fs::create_dir_all(&parent).await?;
         }
 
-        let mut entry_reader = archive.reader_without_entry(index).await?;
         let writer = OpenOptions::new()
             .write(true)
             .create_new(true)
             .open(&file_path)
             .await?;
 
-        let bytes = futures::io::copy(&mut entry_reader, &mut writer.compat_write()).await?;
+        let bytes = futures::io::copy(&mut entry, &mut writer.compat_write()).await?;
         debug!("Extracted {} bytes from archive", bytes);
 
         Ok(bytes)
@@ -188,43 +181,208 @@ fn sanitize_file_path(path: &str) -> PathBuf {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use std::env::temp_dir;
+    use async_zip::{Compression, ZipEntryBuilder, tokio::write::ZipFileWriter};
 
-    use tokio::fs::File;
+    /// Fresh empty dir per test, so tests don't need fixture files and can run in parallel.
+    async fn test_dir(name: &str) -> PathBuf {
+        let dir = std::env::temp_dir().join(format!("rmcl-compression-{name}"));
+        let _ = fs::remove_dir_all(&dir).await;
+        fs::create_dir_all(&dir).await.unwrap();
+        dir
+    }
+
+    /// Writes a zip at `path` with the given (name, contents) entries. Names ending in '/' are dirs.
+    async fn make_zip(path: &Path, entries: &[(&str, &str)]) {
+        let mut writer = ZipFileWriter::with_tokio(File::create(path).await.unwrap());
+        for (name, data) in entries {
+            let entry = ZipEntryBuilder::new((*name).into(), Compression::Deflate);
+            writer
+                .write_entry_whole(entry, data.as_bytes())
+                .await
+                .unwrap();
+        }
+        writer.close().await.unwrap();
+    }
+
+    async fn open(path: &Path) -> Archive {
+        open_archive(File::open(path).await.unwrap()).await.unwrap()
+    }
+
+    async fn read(path: impl AsRef<Path>) -> String {
+        fs::read_to_string(path).await.unwrap()
+    }
 
     #[tokio::test]
-    async fn test_open() {
-        let temp = std::env::temp_dir().join("runtime\\versions\\1.20.6\\1.20.6.jar");
+    async fn test_open_archive() {
+        let dir = test_dir("open").await;
+        let zip = dir.join("a.zip");
+        make_zip(&zip, &[("a.txt", "a"), ("b/c.txt", "c")]).await;
 
-        let file = File::open(temp).await.expect("Failed to open file");
-
-        let archive = open_archive(file).await.expect("Failed to open");
-
-        println!("Files in archive: {}", archive.file().entries().len())
+        let archive = open(&zip).await;
+        assert!(archive.find(b"a.txt").unwrap().next().is_some());
+        assert!(archive.find(b"b/c.txt").unwrap().next().is_some());
+        assert!(archive.find(b"missing.txt").unwrap().next().is_none());
     }
 
     #[tokio::test]
     async fn test_get_mainclass() {
-        let file = temp_dir().join("forge-1.20.6-50.0.20-installer.jar");
+        let dir = test_dir("mainclass").await;
+        let jar = dir.join("installer.jar");
+        make_zip(
+            &jar,
+            &[(
+                "META-INF/MANIFEST.MF",
+                "Manifest-Version: 1.0\r\nMain-Class: net.minecraftforge.installer.SimpleInstaller\r\n",
+            )],
+        )
+        .await;
 
-        let main_class = get_mainclass(&file).await.expect("Failed to get mainclass");
-
+        let main_class = get_mainclass(&jar).await.unwrap();
         assert_eq!(main_class, "net.minecraftforge.installer.SimpleInstaller");
     }
 
     #[tokio::test]
-    async fn test_extract_dir() {
-        let file = temp_dir();
-        let mut archive = open_archive(
-            File::open(&file.join("forge-1.20.6-50.0.20-installer.jar"))
-                .await
-                .expect("Failed to open file."),
-        )
-        .await
-        .expect("Failed to open archive");
+    async fn test_get_mainclass_missing() {
+        let dir = test_dir("mainclass-missing").await;
+        let no_manifest = dir.join("a.jar");
+        make_zip(&no_manifest, &[("a.txt", "a")]).await;
+        assert!(get_mainclass(&no_manifest).await.is_err());
 
-        extract_dir(&mut archive, "maven", &file.join("libraries"), false)
+        let no_main = dir.join("b.jar");
+        make_zip(
+            &no_main,
+            &[("META-INF/MANIFEST.MF", "Manifest-Version: 1.0\r\n")],
+        )
+        .await;
+        assert!(get_mainclass(&no_main).await.is_err());
+    }
+
+    #[tokio::test]
+    async fn test_parse_extract() {
+        let dir = test_dir("parse").await;
+        let zip = dir.join("a.zip");
+        make_zip(
+            &zip,
+            &[("modrinth.index.json", r#"{"name":"pack","files":[1,2]}"#)],
+        )
+        .await;
+        let mut archive = open(&zip).await;
+
+        let value: serde_json::Value = parse_extract(&mut archive, "modrinth.index.json")
             .await
-            .expect("Failed to extract");
+            .unwrap();
+        assert_eq!(value, serde_json::json!({"name": "pack", "files": [1, 2]}));
+
+        assert!(
+            parse_extract::<serde_json::Value>(&mut archive, "missing.json")
+                .await
+                .is_err()
+        );
+    }
+
+    #[tokio::test]
+    async fn test_extract_file_to() {
+        let dir = test_dir("extract-file").await;
+        let zip = dir.join("a.zip");
+        let out = dir.join("out");
+        make_zip(
+            &zip,
+            &[("version.json", "new"), ("data/client.lzma", "lzma")],
+        )
+        .await;
+        let mut archive = open(&zip).await;
+
+        let bytes = extract_file_to(&mut archive, "data/client.lzma", &out, false)
+            .await
+            .unwrap();
+        assert_eq!(bytes, 4);
+        assert_eq!(read(out.join("data/client.lzma")).await, "lzma");
+
+        // existing file is kept unless override is set
+        fs::write(out.join("version.json"), "old").await.unwrap();
+        extract_file_to(&mut archive, "version.json", &out, false)
+            .await
+            .unwrap();
+        assert_eq!(read(out.join("version.json")).await, "old");
+
+        extract_file_to(&mut archive, "version.json", &out, true)
+            .await
+            .unwrap();
+        assert_eq!(read(out.join("version.json")).await, "new");
+
+        assert!(
+            extract_file_to(&mut archive, "missing.txt", &out, false)
+                .await
+                .is_err()
+        );
+    }
+
+    #[tokio::test]
+    async fn test_extract_dir() {
+        let dir = test_dir("extract-dir").await;
+        let zip = dir.join("a.zip");
+        let out = dir.join("out");
+        make_zip(
+            &zip,
+            &[
+                ("install_profile.json", "{}"),
+                ("maven/", ""),
+                ("maven/net/forge/a.jar", "a"),
+                ("maven/b.jar", "b"),
+                ("other/c.jar", "c"),
+            ],
+        )
+        .await;
+        let mut archive = open(&zip).await;
+
+        extract_dir(&mut archive, "maven", &out, false)
+            .await
+            .unwrap();
+
+        // prefix is stripped, only files under the dir are extracted
+        assert_eq!(read(out.join("net/forge/a.jar")).await, "a");
+        assert_eq!(read(out.join("b.jar")).await, "b");
+        assert!(!out.join("maven").exists());
+        assert!(!out.join("install_profile.json").exists());
+        assert!(!out.join("other").exists());
+    }
+
+    #[tokio::test]
+    async fn test_extract_all() {
+        let dir = test_dir("extract-all").await;
+        let zip = dir.join("a.zip");
+        let out = dir.join("out");
+        make_zip(&zip, &[("empty/", ""), ("a.txt", "a"), ("b/c.txt", "c")]).await;
+        let mut archive = open(&zip).await;
+
+        extract_all(&mut archive, &out, false).await.unwrap();
+
+        assert!(out.join("empty").is_dir());
+        assert_eq!(read(out.join("a.txt")).await, "a");
+        assert_eq!(read(out.join("b/c.txt")).await, "c");
+    }
+
+    #[tokio::test]
+    async fn test_extract_does_not_escape_outdir() {
+        let dir = test_dir("zip-slip").await;
+        let zip = dir.join("a.zip");
+        let out = dir.join("out");
+        make_zip(&zip, &[("../evil.txt", "x"), ("..\\evil2.txt", "x")]).await;
+
+        // rejecting the archive or entry is fine too; writing outside `out` is not
+        if let Ok(file) = File::open(&zip).await
+            && let Ok(mut archive) = open_archive(file).await
+        {
+            let _ = extract_all(&mut archive, &out, false).await;
+        }
+
+        assert!(!dir.join("evil.txt").exists());
+        assert!(!dir.join("evil2.txt").exists());
+    }
+
+    #[test]
+    fn test_sanitize_file_path() {
+        assert_eq!(sanitize_file_path("a\\b/c.txt"), PathBuf::from("a/b/c.txt"));
+        assert_eq!(sanitize_file_path("a/b:c.txt"), PathBuf::from("a/bc.txt"));
     }
 }

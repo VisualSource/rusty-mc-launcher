@@ -55,10 +55,10 @@ pub async fn download_file(
     auth: Option<&str>,
     sha1: Option<&str>,
 ) -> Result<()> {
-    if let Some(parent) = output_directory.parent() {
-        if !parent.exists() {
-            create_dir_all(&parent).await?;
-        }
+    if let Some(parent) = output_directory.parent()
+        && !parent.exists()
+    {
+        create_dir_all(&parent).await?;
     }
 
     if output_directory.exists() && output_directory.is_file() {
@@ -110,10 +110,10 @@ pub async fn download_file(
             }
             file.shutdown().await?;
 
-            if let Some(hash) = sha1 {
-                if hex::encode(hasher.finalize()) != hash {
-                    return Err(Error::Sha1Error);
-                }
+            if let Some(hash) = sha1
+                && hex::encode(hasher.finalize()) != hash
+            {
+                return Err(Error::Sha1Error);
             }
             Ok(())
         };

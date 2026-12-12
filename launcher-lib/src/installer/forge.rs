@@ -133,7 +133,7 @@ impl InstallProfile {
         let vanilla_jar = runtime_directory
             .join("versions")
             .join(&self.minecraft)
-            .join(format!("{}.jar", &self.minecraft))
+            .join(format!("{}.jar", self.minecraft))
             .normalize();
 
         let mut mappings = self.get_mappings(&library_directory)?;
@@ -263,7 +263,7 @@ pub async fn run_installer(
                 .await?;
 
         let version_directory = runtime_directory.join("versions").join(&profile.version);
-        let modded_manifest_path = version_directory.join(format!("{}.json", &profile.version));
+        let modded_manifest_path = version_directory.join(format!("{}.json", profile.version));
 
         log::debug!("Extracting version.json");
         // extract version manifest and rename
@@ -323,7 +323,7 @@ pub async fn run_installer(
     let modded_jar = runtime_directory
         .join("versions")
         .join(&profile.version)
-        .join(format!("{}.jar", &profile.version));
+        .join(format!("{}.jar", profile.version));
     let copyed = fs::copy(&vanilla_jar, &modded_jar).await?;
 
     log::debug!(

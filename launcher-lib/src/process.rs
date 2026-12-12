@@ -1,4 +1,5 @@
 use log::error;
+//use modrinth_sandbox::SandboxEnv;
 use std::{collections::HashMap, path::Path, time::Duration};
 use tokio::{
     process::{Child, Command},
@@ -79,6 +80,34 @@ pub struct Process {
 }
 
 impl Process {
+    /*pub async fn spawn_sandboxed(
+        profile_id: String,
+        cmd: modrinth_sandbox::SandboxCommand,
+        on_ready: tokio::sync::oneshot::Sender<String>,
+    ) -> Result<Self> {
+        let mut sbox = modrinth_sandbox::SandboxEnv::new().await?;
+        let process = sbox.spawn(cmd).await?;
+
+        let inst = InstanceType::Sandbox(process);
+        process.run_on_finish(Box::new(move || {
+            if let Err(err) = on_ready.send("ok".to_string()) {
+                log::error!("Failed to send on ready. {}", err);
+            }
+        }));
+
+        process.try_wait()?;
+
+        process.Ok(Self {
+            pid: process.id().unwrap_or_default().as_u32() as i64,
+            uuid: Uuid::new_v4().to_string(),
+            name: "mc-sandbox".to_string(),
+            exe: "".to_string(),
+            profile_id,
+            child,
+            startup_watcher: None,
+        })
+    }*/
+
     pub async fn spawn(
         exe: String,
         args: Vec<String>,
@@ -231,6 +260,9 @@ impl Process {
     pub async fn status(&mut self) -> Result<Option<i32>> {
         match &mut self.child {
             InstanceType::Unknown => Ok(None),
+            /*InstanceType::Sandbox(child) => {
+                Ok(child.try_wait()?.map(|x| x.code().unwrap_or_default()))
+            }*/
             InstanceType::Full(child) => {
                 Ok(child.try_wait()?.map(|x| x.code().unwrap_or_default()))
             }
@@ -261,15 +293,16 @@ impl Process {
 
         match &mut self.child {
             InstanceType::Unknown => Err(Error::Generic("No active instance".to_string())),
+            // InstanceType::Sandbox(child) => Ok(child.kill().await?),
             InstanceType::Full(child) => Ok(child.kill().await?),
             InstanceType::Partial(pid) => {
                 let mut system =
                     sysinfo::System::new().map_err(|err| Error::Generic(err.to_string()))?;
                 let id = sysinfo::Pid::from_u32(*pid);
-                if system.refresh_processes(sysinfo::ProcessesToUpdate::Some(&[id]), true) == 1 {
-                    if let Some(process) = system.process(id) {
-                        process.kill();
-                    }
+                if system.refresh_processes(sysinfo::ProcessesToUpdate::Some(&[id]), true) == 1
+                    && let Some(process) = system.process(id)
+                {
+                    process.kill();
                 }
                 Ok(())
             }
@@ -278,21 +311,30 @@ impl Process {
     pub fn pid(&self) -> Option<u32> {
         match &self.child {
             InstanceType::Unknown => None,
+            //InstanceType::Sandbox(child) => child.id(),
             InstanceType::Full(child) => child.id(),
             InstanceType::Partial(pid) => Some(*pid),
         }
     }
 }
 
-#[derive(Debug)]
+#[derive(Default)]
 pub enum InstanceType {
+    #[default]
     Unknown,
     Full(Child),
     Partial(u32),
+    // Sandbox(modrinth_sandbox::SandboxChild),
 }
 
-impl Default for InstanceType {
-    fn default() -> Self {
-        Self::Unknown
+impl std::fmt::Debug for InstanceType {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        match self {
+            InstanceType::Unknown => write!(f, "Instance(Unknown)"),
+            InstanceType::Full(child) => {
+                write!(f, "Instance(Full:{})", child.id().unwrap_or_default())
+            }
+            InstanceType::Partial(p) => write!(f, "Instance(Partial:{})", p),
+        }
     }
 }

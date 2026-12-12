@@ -1,4 +1,5 @@
 {
+  "rust-analyzer.cargo.targetDir": "target/analyzer",
   "[javascript]": {
     "editor.defaultFormatter": "biomejs.biome"
   },

@@ -184,7 +184,7 @@ pub async fn start_game(
     let manifest_directory = runtime_directory
         .join("versions")
         .join(&version_id)
-        .join(format!("{}.json", &version_id))
+        .join(format!("{}.json", version_id))
         .normalize();
     if !manifest_directory.exists() || !manifest_directory.is_file() {
         return Err(Error::NotFound(format!(

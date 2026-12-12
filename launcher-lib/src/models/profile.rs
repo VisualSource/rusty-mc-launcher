@@ -6,9 +6,10 @@ use serde::{Deserialize, Serialize};
 use std::fmt::Display;
 
 #[derive(
-    Debug, Deserialize, Serialize, PartialEq, Eq, PartialOrd, Ord, Clone, Copy, sqlx::Type,
+    Default, Debug, Deserialize, Serialize, PartialEq, Eq, PartialOrd, Ord, Clone, Copy, sqlx::Type,
 )]
 pub enum Loader {
+    #[default]
     Vanilla,
     Forge,
     Fabric,
@@ -29,12 +30,6 @@ impl Display for Loader {
                 Loader::Neoforge => "Neoforge",
             }
         )
-    }
-}
-
-impl Default for Loader {
-    fn default() -> Self {
-        Self::Vanilla
     }
 }
 
