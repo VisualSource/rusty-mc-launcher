@@ -62,11 +62,10 @@ export const VersionSelector: React.FC<{
 									key={item.id}
 									value={item.id}
 									onSelect={(currentValue) => {
-										const nextValue =
-											currentValue === value ? "" : currentValue;
-										setValue(currentValue === value ? "" : currentValue);
 										setOpen(false);
-										onChange?.call(undefined, nextValue);
+										if (currentValue === value) return;
+										setValue(currentValue);
+										onChange?.call(undefined, currentValue);
 									}}
 								>
 									<Check
