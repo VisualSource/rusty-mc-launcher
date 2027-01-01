@@ -29,6 +29,8 @@ export const ProfileVersionSelector: React.FC<{
 	form: UseFormReturn<Profile>;
 }> = ({ form, isModpack }) => {
 	const [showSnapshots, setShowSnapshots] = useState(false);
+	// without a loader version the installer takes the newest one
+	const clearLoaderVersion = () => form.setValue("loader_version", null);
 
 	return (
 		<>
@@ -56,7 +58,13 @@ export const ProfileVersionSelector: React.FC<{
 								<div className="flex w-full flex-col space-y-2">
 									<VersionSelector
 										disabled={field.disabled}
-										onChange={field.onChange}
+										onChange={(version) => {
+											field.onChange(version);
+											// forge and neoforge builds are tied to one game version
+											const loader = form.getValues("loader");
+											if (loader === "forge" || loader === "neoforge")
+												clearLoaderVersion();
+										}}
 										defaultValue={field.value}
 										type={showSnapshots ? "both" : "release"}
 									/>
@@ -97,7 +105,11 @@ export const ProfileVersionSelector: React.FC<{
 									}}
 									disabled={field.disabled}
 									value={field.value}
-									onValueChange={field.onChange}
+									onValueChange={(loader) => {
+										if (loader === field.value) return;
+										field.onChange(loader);
+										clearLoaderVersion();
+									}}
 								>
 									<SelectTrigger className="w-full">
 										<SelectValue />

@@ -1,6 +1,6 @@
 import { createFormControl } from "react-hook-form";
 import { afterEach, beforeEach, describe, expect, test, vi } from "vitest";
-import type { Profile } from "@/lib/models/profiles";
+import { Profile } from "@/lib/models/profiles";
 
 const db = vi.hoisted(() => ({ runs: [] as { sql: string; values: unknown[] }[] }));
 
@@ -46,9 +46,9 @@ const profile = {
 } as unknown as Profile;
 
 /** useForm mounts the form in an effect; reset() does the same outside React. */
-function mountedForm() {
-	const form = createFormControl<Profile>({ defaultValues: profile });
-	form.reset(profile);
+function mountedForm(values = profile) {
+	const form = createFormControl<Profile>({ defaultValues: values });
+	form.reset(values);
 	return form;
 }
 
@@ -77,6 +77,84 @@ describe("profile settings autosave", () => {
 			}),
 		);
 		expect(QueueItem.insert).toHaveBeenCalledOnce();
+		stop();
+	});
+
+	test.each([
+		["version", "1.21.5"],
+		["loader_version", "0.16.14"],
+	] as const)("changing the %s saves it and queues the client", async (key, value) => {
+		// an instance, like the one the page gets from the database
+		const og = new Profile(profile);
+		const form = mountedForm(og);
+		const stop = watchProfileForm(form, og);
+
+		form.setValue(key, value);
+		await vi.runAllTimersAsync();
+
+		await vi.waitFor(() => expect(QueueItem.insert).toHaveBeenCalledOnce());
+		expect(db.runs).toEqual([
+			{
+				sql: "UPDATE profiles SET ? = ? WHERE id = ?",
+				values: [key, value, profile.id],
+			},
+		]);
+		expect(vi.mocked(QueueItem.insert).mock.lastCall?.[0]).toMatchObject({
+			profile_id: profile.id,
+			metadata: {
+				version: "1.21.4",
+				loader: "Fabric",
+				loader_version: "0.16.10",
+				[key]: value,
+			},
+		});
+		stop();
+	});
+
+	test("a loader version cleared for the new game version is saved", async () => {
+		const og = new Profile({
+			...profile,
+			loader: "forge",
+			loader_version: "54.1.0",
+		});
+		const form = mountedForm(og);
+		const stop = watchProfileForm(form, og);
+
+		form.setValue("version", "1.21.5");
+		form.setValue("loader_version", null);
+		await vi.runAllTimersAsync();
+
+		await vi.waitFor(() => expect(QueueItem.insert).toHaveBeenCalledOnce());
+		expect(db.runs.map((e) => e.values)).toEqual([
+			["version", "1.21.5", profile.id],
+			["loader_version", null, profile.id],
+		]);
+		expect(vi.mocked(QueueItem.insert).mock.lastCall?.[0]).toMatchObject({
+			metadata: { version: "1.21.5", loader: "Forge", loader_version: null },
+		});
+		stop();
+	});
+
+	test("what the installer wrote since the page was opened is kept", async () => {
+		const form = mountedForm({
+			...profile,
+			loader_version: null,
+			state: "INSTALLING",
+		});
+		const stop = watchProfileForm(form, profile);
+
+		form.setValue("name", "Renamed");
+		await vi.runAllTimersAsync();
+
+		await vi.waitFor(() =>
+			expect(db.runs).toEqual([
+				{
+					sql: "UPDATE profiles SET ? = ? WHERE id = ?",
+					values: ["name", "Renamed", profile.id],
+				},
+			]),
+		);
+		expect(QueueItem.insert).not.toHaveBeenCalled();
 		stop();
 	});
 

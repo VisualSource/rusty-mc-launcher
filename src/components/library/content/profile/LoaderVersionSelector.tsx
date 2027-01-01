@@ -1,8 +1,8 @@
 import { useQuery } from "@tanstack/react-query";
 import { cn } from "cn";
 import { Check, ChevronsUpDown } from "lucide-react";
-import { useEffect, useState } from "react";
-import type { UseFormReturn } from "react-hook-form";
+import { useState } from "react";
+import { type UseFormReturn, useWatch } from "react-hook-form";
 import { Button } from "@/components/ui/button";
 import {
 	Command,
@@ -41,7 +41,10 @@ export const LoaderVersionSelector: React.FC<{
 	disabled?: boolean;
 }> = ({ stable, form, disabled }) => {
 	const [open, setOpen] = useState(false);
-	const [loader, version] = form.watch(["loader", "version"]);
+	const [loader, version] = useWatch({
+		control: form.control,
+		name: ["loader", "version"],
+	});
 	const { data, isError, isLoading } = useQuery({
 		enabled: loader !== "vanilla" && !!version && !disabled,
 		queryKey: ["MODLOADER_VERSION", loader, version, stable],
@@ -118,11 +121,6 @@ export const LoaderVersionSelector: React.FC<{
 		},
 	});
 
-	useEffect(() => {
-		form.resetField("loader_version");
-		if (loader === "vanilla") form.setValue("loader_version", null);
-	}, [loader, form]);
-
 	if (loader === "vanilla") return null;
 	return (
 		<FormField
@@ -166,11 +164,7 @@ export const LoaderVersionSelector: React.FC<{
 												key={version}
 												value={version}
 												onSelect={(currentValue) => {
-													field.onChange(
-														field.value === currentValue
-															? undefined
-															: currentValue,
-													);
+													field.onChange(currentValue);
 													setOpen(false);
 												}}
 											>

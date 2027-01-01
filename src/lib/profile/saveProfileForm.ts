@@ -12,8 +12,20 @@ import { QueueItemState } from "@/lib/QueueItemState";
 
 export const saveProfileChanges = debounce(
 	async (og: Profile, profile: Profile) => {
+		let install = false;
 		for (const key of Object.keys(og) as Array<keyof Profile>) {
 			if (og[key] !== profile[key]) {
+				// the installer writes these, the form only has the old value
+				// (an empty loader_version counts if version or loader changed too)
+				if (
+					key === "state" ||
+					(key === "loader_version" &&
+						!install &&
+						!profile[key] &&
+						profile.loader !== "vanilla")
+				)
+					continue;
+
 				if (key === "loader") {
 					if (og[key] !== "vanilla" && profile[key] !== "vanilla") {
 						const deleteMods = await ask(
@@ -33,30 +45,37 @@ export const saveProfileChanges = debounce(
 							);
 						}
 					}
-					await QueueItem.insert({
-						id: crypto.randomUUID(),
-						display: true,
-						priority: 1,
-						display_name: `${profile.loader} ${profile.loader !== "vanilla" ? profile.loader_version : ""}`,
-						icon: profile.icon ?? null,
-						profile_id: profile.id,
-						content_type: ContentType.Client,
-						state: QueueItemState.PENDING,
-						created: new Date().toISOString(),
-						metadata: {
-							version: profile.version,
-							loader: profile.loader?.replace(
-								/^\w/,
-								profile.loader[0].toUpperCase(),
-							),
-							loader_version: profile.loader_version,
-						},
-					});
 				}
+
+				if (key === "version" || key === "loader" || key === "loader_version")
+					install = true;
 
 				await query`UPDATE profiles SET ${sqlValue(key)} = ${profile[key]} WHERE id = ${og.id}`.run();
 			}
 		}
+
+		if (install) {
+			await QueueItem.insert({
+				id: crypto.randomUUID(),
+				display: true,
+				priority: 1,
+				display_name: `Minecraft ${profile.loader} ${profile.version}`,
+				icon: profile.icon ?? null,
+				profile_id: profile.id,
+				content_type: ContentType.Client,
+				state: QueueItemState.PENDING,
+				created: new Date().toISOString(),
+				metadata: {
+					version: profile.version,
+					loader: profile.loader?.replace(
+						/^\w/,
+						profile.loader[0].toUpperCase(),
+					),
+					loader_version: profile.loader_version,
+				},
+			});
+		}
+
 		await queryClient.invalidateQueries({ queryKey: [KEY_PROFILE, og.id] });
 		await queryClient.invalidateQueries({ queryKey: [CATEGORY_KEY] });
 	},
@@ -68,6 +87,8 @@ export function watchProfileForm(
 	form: Pick<UseFormReturn<Profile>, "watch" | "getValues">,
 	og: Profile,
 ) {
-	const sub = form.watch(() => saveProfileChanges(og, form.getValues()));
+	// react-hook-form edits a Profile instance in place, so compare with a copy
+	const saved = { ...og };
+	const sub = form.watch(() => saveProfileChanges(saved, form.getValues()));
 	return () => sub.unsubscribe();
 }
